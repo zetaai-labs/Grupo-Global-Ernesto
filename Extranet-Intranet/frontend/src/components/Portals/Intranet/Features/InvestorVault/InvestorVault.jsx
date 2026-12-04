@@ -2,12 +2,15 @@ import { useCallback, useEffect, useState } from 'react'
 import api from '../../../../../api/client'
 import { useT, dateLocale } from '../../../../../i18n'
 import './InvestorVault.css'
+import ProspectsTab, { RoomMatches } from './ProspectsTab'
+import { money } from './prospectFormat'
 import { translateServer } from '../../../../../i18n/serverMessages'
 
 const SECTOR_LABELS = { FINTECH: 'Fintech', REAL_ESTATE: 'Real estate', HEALTHCARE: 'Healthcare', CYBERSECURITY: 'Cybersecurity', CROSS_BORDER_TRADE: 'Cross-border trade' }
 const TICKETS = ['EUR 100K-500K', 'EUR 500K-1M', 'EUR 1M-5M', 'EUR 5M+']
 const EMPTY_INVESTOR = { org_id: '', investment_ticket_range: 'EUR 1M-5M', sector_focus: [], nda_signed: false, full_name: '', email: '', phone: '', nationality: '', bank_name: '', iban: '', notes: '' }
-const EMPTY_ROOM = { title: '', summary: '', sector: 'FINTECH', ticket_range: '' }
+const EMPTY_ROOM = { title: '', summary: '', sector: 'REAL_ESTATE', ticket_range: '', target_amount_eur: '', location: '', keywords: '' }
+const roomFacts = (form) => ({ target_amount_eur: form.target_amount_eur ? Number(form.target_amount_eur) : null, location: form.location || null, keywords: form.keywords || null })
 
 /** Super Administrator console for the Confidential Investor Vault (Schema Document §4.4). */
 function InvestorVault() {
@@ -22,6 +25,10 @@ function InvestorVault() {
   const [roomForm, setRoomForm] = useState(EMPTY_ROOM)
   const [showForm, setShowForm] = useState(false)
   const [notice, setNotice] = useState('')
+  const [prospectCount, setProspectCount] = useState(null)
+  const [focusProspect, setFocusProspect] = useState(null)
+  const [facts, setFacts] = useState(EMPTY_ROOM)
+  const clearFocus = useCallback(() => setFocusProspect(null), [])
 
   const load = useCallback(async () => {
     try {
@@ -62,7 +69,9 @@ function InvestorVault() {
 
   const openRoom = async (id) => {
     try {
-      setRoom((await api.get(`/vault/rooms/${id}`)).data?.data)
+      const data = (await api.get(`/vault/rooms/${id}`)).data?.data
+      setRoom(data)
+      setFacts({ ...EMPTY_ROOM, target_amount_eur: data?.target_amount_eur ? String(Number(data.target_amount_eur)) : '', location: data?.location || '', keywords: data?.keywords || '' })
     } catch (error) {
       setNotice(error.response?.data?.message || 'Could not open this deal room.')
     }
@@ -90,7 +99,7 @@ function InvestorVault() {
 
   const createRoom = async (event) => {
     event.preventDefault()
-    const response = await call(() => api.post('/vault/rooms', { ...roomForm, ticket_range: roomForm.ticket_range || null, summary: roomForm.summary || null }), t('Deal room created.'))
+    const response = await call(() => api.post('/vault/rooms', { ...roomForm, ...roomFacts(roomForm), ticket_range: roomForm.ticket_range || null, summary: roomForm.summary || null }), t('Deal room created.'))
     if (response) {
       setRoomForm(EMPTY_ROOM)
       setShowForm(false)
@@ -108,6 +117,18 @@ function InvestorVault() {
     openRoom(room.room_id)
   }
 
+  const saveFacts = async (event) => {
+    event.preventDefault()
+    await call(() => api.patch(`/vault/rooms/${room.room_id}`, roomFacts(facts)), t('Deal room updated.'))
+    openRoom(room.room_id)
+  }
+
+  const openProspect = (id) => {
+    setFocusProspect(id)
+    setTab('prospects')
+    setShowForm(false)
+  }
+
   const roomInvestors = (roomId) => rooms.find((item) => item.room_id === roomId)?.investors || []
 
   return (
@@ -118,9 +139,11 @@ function InvestorVault() {
           <h1>{t('Investor Vault')}</h1>
           <p>{t('Isolated, separately encrypted investor records and tier-1 deal rooms. Every access is logged.')}</p>
         </div>
-        <button type="button" className="primary-action" onClick={() => setShowForm((value) => !value)}>
-          ＋ {tab === 'investors' ? t('New investor') : t('New deal room')}
-        </button>
+        {tab !== 'prospects' && (
+          <button type="button" className="primary-action" onClick={() => setShowForm((value) => !value)}>
+            ＋ {tab === 'investors' ? t('New investor') : t('New deal room')}
+          </button>
+        )}
       </div>
 
       <div className="vault-banner" role="note">
@@ -130,7 +153,7 @@ function InvestorVault() {
       {notice && <div className="cloud-notice vault-notice" role="status"><span>{translateServer(notice)}</span><button type="button" onClick={() => setNotice('')} aria-label="Dismiss">✕</button></div>}
 
       <div className="vault-tabs" role="tablist">
-        {[['investors', `${t('Investors')} (${investors.length})`], ['rooms', `${t('Deal rooms')} (${rooms.length})`]].map(([key, label]) => (
+        {[['investors', `${t('Investors')} (${investors.length})`], ['prospects', `${t('Prospects')}${prospectCount === null ? '' : ` (${prospectCount})`}`], ['rooms', `${t('Deal rooms')} (${rooms.length})`]].map(([key, label]) => (
           <button key={key} type="button" role="tab" aria-selected={tab === key} className={tab === key ? 'active' : ''} onClick={() => { setTab(key); setShowForm(false) }}>{label}</button>
         ))}
       </div>
@@ -174,6 +197,9 @@ function InvestorVault() {
             <option value="">{t('Any ticket size')}</option>
             {TICKETS.map((ticket) => <option key={ticket} value={ticket}>{ticket}</option>)}
           </select>
+          <input type="number" min="0" step="1000" value={roomForm.target_amount_eur} onChange={(e) => setRoomForm({ ...roomForm, target_amount_eur: e.target.value })} placeholder={t('Amount to raise (€)')} aria-label={t('Amount to raise (€)')} />
+          <input value={roomForm.location} onChange={(e) => setRoomForm({ ...roomForm, location: e.target.value })} placeholder={t('Where, e.g. Spain, Europe')} aria-label={t('Where')} />
+          <input value={roomForm.keywords} onChange={(e) => setRoomForm({ ...roomForm, keywords: e.target.value })} placeholder={t('Keywords, e.g. hotel, hospitality')} aria-label={t('Keywords')} />
           <textarea value={roomForm.summary} onChange={(e) => setRoomForm({ ...roomForm, summary: e.target.value })} placeholder={t('Investment summary')} rows="3" />
           <div className="vault-actions"><button type="submit" className="primary-action">{t('Create room')}</button><button type="button" onClick={() => setShowForm(false)}>{t('Cancel')}</button></div>
         </form>
@@ -215,12 +241,16 @@ function InvestorVault() {
         </div>
       )}
 
+      {tab === 'prospects' && (
+        <ProspectsTab t={t} setNotice={setNotice} focusId={focusProspect} onFocusDone={clearFocus} onChanged={load} onCount={setProspectCount} />
+      )}
+
       {tab === 'rooms' && (
         <div className="vault-layout">
           <div className="feature-panel vault-list">
             {rooms.map((item) => (
               <button type="button" key={item.room_id} className={`vault-row ${room?.room_id === item.room_id ? 'selected' : ''}`} onClick={() => openRoom(item.room_id)}>
-                <span><strong>{item.title}</strong><small>{t(SECTOR_LABELS[item.sector])} · {item.ticket_range || t('any ticket')} · {item.documents} {t('documents')}</small></span>
+                <span><strong>{item.title}</strong><small>{[t(SECTOR_LABELS[item.sector]), money(item.target_amount_eur) || item.ticket_range || t('any ticket'), item.location, `${item.documents} ${t('documents')}`].filter(Boolean).join(' · ')}</small></span>
                 <span className="vault-pill">{item.investors.length} {t('investors')}</span>
               </button>
             ))}
@@ -230,6 +260,16 @@ function InvestorVault() {
             <aside className="feature-panel vault-detail">
               <header><h2>{room.title}</h2><button type="button" onClick={() => setRoom(null)} aria-label={t('Close')}>✕</button></header>
               {room.summary && <p className="vault-notes">{room.summary}</p>}
+              <form className="vault-form room-facts" onSubmit={saveFacts}>
+                <h3>{t('Project facts (used to find the best investors)')}</h3>
+                <input type="number" min="0" step="1000" value={facts.target_amount_eur} onChange={(e) => setFacts({ ...facts, target_amount_eur: e.target.value })} placeholder={t('Amount to raise (€)')} aria-label={t('Amount to raise (€)')} />
+                <input value={facts.location} onChange={(e) => setFacts({ ...facts, location: e.target.value })} placeholder={t('Where, e.g. Spain, Europe')} aria-label={t('Where')} />
+                <input value={facts.keywords} onChange={(e) => setFacts({ ...facts, keywords: e.target.value })} placeholder={t('Keywords, e.g. hotel, hospitality')} aria-label={t('Keywords')} />
+                <div className="vault-actions"><button type="submit">{t('Save')}</button></div>
+              </form>
+              <h3>{t('Best-fit investors')}</h3>
+              <p className="vault-muted">{t('Ranked from the Prospects list: match score, sector, investment size and region. Click one to open it.')}</p>
+              <RoomMatches room={room} t={t} onOpen={openProspect} />
               <h3>{t('Documents')}</h3>
               <ul className="vault-docs">
                 {room.documents.map((doc) => <li key={doc.document_id}>{doc.original_name}<small>{Math.round(doc.size_bytes / 1024)} KB</small></li>)}

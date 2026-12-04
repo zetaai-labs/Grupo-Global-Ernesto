@@ -1,0 +1,194 @@
+import { describe, it } from 'node:test'
+import assert from 'node:assert/strict'
+import ExcelJS from 'exceljs'
+import request from 'supertest'
+import { app, loginAs } from './helpers.js'
+import { query } from '../src/config/database.js'
+import {
+  parseTicket, parseScore, parseContacts, emailIssues, baseDomain, readProspectRows, rankProspect, ticketBand,
+} from '../src/services/prospects.service.js'
+
+const auth = (session) => ({ Authorization: `Bearer ${session.token}` })
+
+const HEADERS = ['Firm Name', 'Match Score', 'Verdict', 'Location', 'Website', 'LinkedIn', 'Matched Stages', 'Matched Sectors',
+  'Investment Focus', 'Ticket Size', 'Target Locations', 'Description', 'Investment Thesis', 'Related Portfolio Companies',
+  'Portfolio Companies', 'Why Match', 'Evidence', 'Possible Competitor', 'Primary Contact', 'Primary Title', 'Primary Email',
+  'Primary LinkedIn', 'All Contacts', 'Draft Outreach']
+
+/** A small file in the same shape as Gatsbie's "Match Results" export: two title lines, a blank line, then the table. */
+async function matchFile(stamp) {
+  const workbook = new ExcelJS.Workbook()
+  const sheet = workbook.addWorksheet('Match Results')
+  sheet.addRow(['Created by Gatsbie · gatsbie.net'])
+  sheet.addRow(['Questions or need more? Contact us'])
+  sheet.addRow([])
+  sheet.addRow(HEADERS)
+  const row = (values) => sheet.addRow(HEADERS.map((header) => values[header] ?? null))
+  row({
+    'Firm Name': `Costa Hotel Capital ${stamp}`, 'Match Score': '74%', Verdict: 'Strong Buy', Location: 'Madrid, Spain',
+    Website: 'https://www.costahotel.example', 'Matched Sectors': 'Hospitality, Real estate, Lodging', 'Ticket Size': '€5M - €25M',
+    'Target Locations': 'Spain, Portugal', 'Why Match': 'Invests in hotels in southern Spain.',
+    'Primary Contact': 'Lucia Ruiz', 'Primary Title': 'Partner', 'Primary Email': 'lucia.ruiz@costahotel.example',
+    'All Contacts': 'Lucia Ruiz (Partner) - lucia.ruiz@costahotel.example | Marc Vidal (Analyst (Hotels)) - marc.vidal@costahotel.example',
+    'Draft Outreach': 'To: lucia.ruiz@costahotel.example\nSubject: Torremolinos hotel',
+  })
+  row({
+    'Firm Name': `Nordic Fintech Fund ${stamp}`, 'Match Score': '33% (quick score)', Location: 'Oslo, Norway',
+    Website: 'nordicfin.example', 'Matched Sectors': 'Fintech, Payments', 'Ticket Size': '$500K - $2M', 'Target Locations': 'Nordics',
+    'All Contacts': 'Dr. Ola Berg (Partner) - dr..berg@nordicfin.example | The Team (Investment Team) - the@nordicfin.example',
+  })
+  row({ 'Firm Name': `Unknown Ticket Partners ${stamp}`, 'Match Score': '50% (quick score)', 'Ticket Size': 'Not specified', Website: 'utp.example' })
+  row({ 'Firm Name': null, 'Match Score': '40%' })
+  return Buffer.from(await workbook.xlsx.writeBuffer())
+}
+
+describe('Investor prospects: reading the matching list', () => {
+  it('reads ticket sizes in several formats as euros', () => {
+    assert.deepEqual(parseTicket('€5M - €25M'), { min: 5_000_000, max: 25_000_000 })
+    assert.deepEqual(parseTicket('$10-50 m'), { min: 9_200_000, max: 46_000_000 })
+    assert.deepEqual(parseTicket('$500,000 to $10 million'), { min: 460_000, max: 9_200_000 })
+    assert.deepEqual(parseTicket('200.000 Euro'), { min: 200_000, max: 200_000 })
+    assert.deepEqual(parseTicket('$25 – $250+ million'), { min: 23_000_000, max: 230_000_000 })
+    assert.equal(parseTicket('Typical deals of $10-50 million; valuation $500M-$1B').max, 46_000_000)
+    assert.equal(parseTicket('Unknown'), null)
+    assert.equal(parseTicket(null), null)
+  })
+
+  it('reads scores and contacts, and flags broken or guessed emails', () => {
+    assert.deepEqual(parseScore('33% (quick score)'), { score: 33, quick: true })
+    assert.deepEqual(parseScore('62%'), { score: 62, quick: false })
+    assert.deepEqual(parseScore(0.7), { score: 70, quick: false })
+    assert.deepEqual(parseContacts('Ana (Head (RE)) - ana@x.com | Bo - bo@x.com'), [
+      { name: 'Ana', title: 'Head (RE)', email: 'ana@x.com' }, { name: 'Bo', title: null, email: 'bo@x.com' },
+    ])
+    assert.equal(baseDomain('https://www.grosvenor.co.uk/en'), 'grosvenor.co.uk')
+    assert.deepEqual(emailIssues('dr..henke@corecam.com', 'corecam.com'), ['BAD_EMAIL'])
+    assert.deepEqual(emailIssues('s( )@atinuminvest.co.kr', null), ['BAD_EMAIL'])
+    assert.deepEqual(emailIssues('the@bfbelmont.com', 'bfbelmont.com'), ['GUESSED_EMAIL'])
+    assert.deepEqual(emailIssues('g.k@other.com', 'fabisman.com'), ['OTHER_DOMAIN'])
+    assert.deepEqual(emailIssues('ana@capitaland.com', 'capitaland.com'), [])
+    assert.equal(ticketBand(11_000_000), 'EUR 5M+')
+    assert.equal(ticketBand(null), 'EUR 100K-500K')
+  })
+
+  it('finds the header under the title lines and ranks a hotel fund first for a hotel room', async () => {
+    const workbook = new ExcelJS.Workbook()
+    await workbook.xlsx.load(await matchFile('unit'))
+    const rows = []
+    workbook.worksheets[0].eachRow({ includeEmpty: false }, (row) => rows.push({ rowNumber: row.number, cells: row.values.slice(1) }))
+    const parsed = await readProspectRows(rows)
+    assert.equal(parsed.source, 'GATSBIE')
+    assert.equal(parsed.headerRow, 4)
+    assert.equal(parsed.prospects.length, 3)
+    assert.equal(parsed.skipped.length, 1)
+    const [hotel, fintech] = parsed.prospects
+    assert.equal(hotel.contacts.length, 2)
+    assert.equal(hotel.contacts[0].primary, true)
+    assert.deepEqual(hotel.data_issues, [])
+    assert.deepEqual(fintech.data_issues.sort(), ['BAD_EMAIL', 'GUESSED_EMAIL'])
+
+    const room = { sector: 'REAL_ESTATE', target_amount_eur: 11_790_000, location: 'Spain, Europe', keywords: 'hotel, hospitality' }
+    const hotelFit = rankProspect(hotel, room)
+    const fintechFit = rankProspect(fintech, room)
+    assert.ok(hotelFit.fit > fintechFit.fit)
+    assert.deepEqual(hotelFit.reasons.map((reason) => reason.code), ['SECTOR', 'TICKET_FITS', 'REGION'])
+    assert.ok(fintechFit.reasons.some((reason) => reason.code === 'TICKET_OFF'))
+  })
+})
+
+describe('Investor prospects in the vault', { skip: !process.env.VAULT_ENCRYPTION_KEY && 'VAULT_ENCRYPTION_KEY not set' }, () => {
+  it('previews, imports encrypted, tracks, ranks per deal room, promotes and deletes; admin only', async () => {
+    const admin = await loginAs('admin@gmail.com')
+    const employee = await loginAs('employee@gmail.com')
+    const stamp = Date.now()
+    const file = await matchFile(stamp)
+    let roomId
+    let investorId
+
+    try {
+      // Staff other than the Super Admin cannot see or import prospects.
+      assert.equal((await request(app).get('/api/vault/prospects').set(auth(employee))).status, 403)
+      assert.equal((await request(app).post('/api/vault/prospects/import').set(auth(employee)).attach('file', file, 'matches.xlsx')).status, 403)
+
+      // Preview: nothing is saved, problems are counted.
+      const preview = await request(app).post('/api/vault/prospects/import').set(auth(admin))
+        .field('dry_run', 'true').attach('file', file, 'investor_matches.xlsx')
+      assert.equal(preview.status, 200, JSON.stringify(preview.body))
+      assert.equal(preview.body.data.dry_run, true)
+      assert.equal(preview.body.data.total, 3)
+      assert.equal(preview.body.data.ready, 1)
+      assert.equal(preview.body.data.needs_check, 2)
+      assert.equal(preview.body.data.skipped, 1)
+      assert.equal(preview.body.data.issue_counts.BAD_EMAIL, 1)
+      const notSaved = await query('SELECT COUNT(*)::int AS n FROM vault_prospects WHERE firm_name LIKE $1', [`%${stamp}`])
+      assert.equal(notSaved.rows[0].n, 0)
+
+      // Import: contacts are encrypted at rest.
+      const imported = await request(app).post('/api/vault/prospects/import').set(auth(admin)).attach('file', file, 'investor_matches.xlsx')
+      assert.equal(imported.status, 201, JSON.stringify(imported.body))
+      assert.equal(imported.body.data.inserted, 3)
+      const stored = await query('SELECT prospect_id, encrypted_contacts, ticket_min_eur FROM vault_prospects WHERE firm_name = $1', [`Costa Hotel Capital ${stamp}`])
+      assert.equal(stored.rows[0].encrypted_contacts.includes('lucia'), false, 'no plaintext contacts in the database')
+      assert.equal(Number(stored.rows[0].ticket_min_eur), 5_000_000)
+      const prospectId = stored.rows[0].prospect_id
+
+      // Importing the same file again updates instead of duplicating, and keeps the stage.
+      await request(app).patch(`/api/vault/prospects/${prospectId}`).set(auth(admin)).send({ stage: 'CONTACTED' })
+      const again = await request(app).post('/api/vault/prospects/import').set(auth(admin)).attach('file', file, 'investor_matches.xlsx')
+      assert.deepEqual([again.body.data.inserted, again.body.data.updated], [0, 3])
+
+      // The list has no contact details; the detail view decrypts them.
+      const list = await request(app).get('/api/vault/prospects').set(auth(admin))
+      const listed = list.body.data.find((item) => item.prospect_id === prospectId)
+      assert.equal(listed.stage, 'CONTACTED')
+      assert.equal(listed.contact_count, 2)
+      assert.equal(JSON.stringify(list.body).includes('lucia.ruiz'), false)
+
+      const note = await request(app).post(`/api/vault/prospects/${prospectId}/notes`).set(auth(admin)).send({ body: 'Called Lucia, wants the hotel data room.' })
+      assert.equal(note.status, 201)
+      const storedNote = await query('SELECT encrypted_body FROM vault_prospect_notes WHERE prospect_id = $1', [prospectId])
+      assert.equal(storedNote.rows[0].encrypted_body.includes('Lucia'), false)
+
+      const detail = await request(app).get(`/api/vault/prospects/${prospectId}`).set(auth(admin))
+      assert.equal(detail.body.data.contacts[0].email, 'lucia.ruiz@costahotel.example')
+      assert.match(detail.body.data.draft_outreach, /Torremolinos/)
+      assert.equal(detail.body.data.notes[0].body, 'Called Lucia, wants the hotel data room.')
+      assert.equal((await request(app).patch(`/api/vault/prospects/${prospectId}`).set(auth(admin)).send({ stage: 'MAYBE' })).status, 400)
+
+      // A deal room with the project facts ranks the hotel fund first.
+      const room = await request(app).post('/api/vault/rooms').set(auth(admin)).send({
+        title: `Torremolinos hotel ${stamp}`, sector: 'REAL_ESTATE', target_amount_eur: 11790000, location: 'Spain, Europe', keywords: 'hotel, hospitality',
+      })
+      assert.equal(room.status, 201, JSON.stringify(room.body))
+      roomId = room.body.data.room_id
+      const matches = await request(app).get(`/api/vault/rooms/${roomId}/matches`).set(auth(admin)).query({ limit: 200 })
+      const mine = matches.body.data.filter((item) => item.firm_name.endsWith(String(stamp)))
+      assert.equal(mine[0].firm_name, `Costa Hotel Capital ${stamp}`)
+      assert.ok(mine[0].reasons.some((reason) => reason.code === 'TICKET_FITS'))
+      assert.equal((await request(app).patch(`/api/vault/rooms/${roomId}`).set(auth(admin)).send({ location: 'Andalucia' })).status, 200)
+
+      // An interested prospect becomes an investor record that can get deal-room access.
+      const promoted = await request(app).post(`/api/vault/prospects/${prospectId}/investor`).set(auth(admin)).send({})
+      assert.equal(promoted.status, 201, JSON.stringify(promoted.body))
+      investorId = promoted.body.data.investor_id
+      const investor = await request(app).get(`/api/vault/investors/${investorId}`).set(auth(admin))
+      assert.equal(investor.body.data.profile.email, 'lucia.ruiz@costahotel.example')
+      assert.equal(investor.body.data.investment_ticket_range, 'EUR 5M+')
+      assert.equal((await request(app).post(`/api/vault/prospects/${prospectId}/investor`).set(auth(admin)).send({})).status, 409)
+      assert.equal((await request(app).post(`/api/vault/rooms/${roomId}/access`).set(auth(admin)).send({ investor_id: investorId })).status, 201)
+
+      // Erasure removes the prospect and its notes.
+      assert.equal((await request(app).delete(`/api/vault/prospects/${prospectId}`).set(auth(admin))).status, 200)
+      const gone = await query('SELECT COUNT(*)::int AS n FROM vault_prospect_notes WHERE prospect_id = $1', [prospectId])
+      assert.equal(gone.rows[0].n, 0)
+
+      const audit = await query("SELECT action FROM audit_logs WHERE action IN ('VAULT_IMPORT_PROSPECTS', 'VAULT_VIEW_PROSPECT', 'VAULT_DELETE_PROSPECT') AND created_at > now() - interval '5 minutes'")
+      assert.equal(new Set(audit.rows.map((row) => row.action)).size, 3)
+    } finally {
+      await query('DELETE FROM vault_prospects WHERE firm_name LIKE $1', [`%${stamp}`])
+      if (roomId) await query('DELETE FROM vault_deal_rooms WHERE room_id = $1', [roomId])
+      if (investorId) await query('DELETE FROM investors_vault WHERE investor_id = $1', [investorId])
+      await query("DELETE FROM notifications WHERE title LIKE 'Security alert: unauthorised Investor Vault%'")
+    }
+  })
+})

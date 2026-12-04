@@ -7,6 +7,7 @@ import {
   updateInvestor,
   listRooms,
   createRoom,
+  updateRoom,
   grantRoom,
   revokeRoom,
   uploadRoomDocument,
@@ -14,6 +15,17 @@ import {
   downloadRoomDocument,
   myVault,
 } from '../controllers/vault.controller.js'
+import {
+  prospectUpload,
+  listProspects,
+  importProspects,
+  getProspect,
+  updateProspect,
+  addProspectNote,
+  promoteProspect,
+  deleteProspect,
+  roomMatches,
+} from '../controllers/prospects.controller.js'
 import { upload, persistUpload } from '../middleware/upload.js'
 
 // Mounted behind authenticate. Anyone other than the Super Admin or an investor is
@@ -27,9 +39,20 @@ router.post('/investors', createInvestor)
 router.get('/investors/:id', getInvestor)
 router.patch('/investors/:id', updateInvestor)
 
+// Investor prospects: funds from an investor-matching list that have not joined the platform.
+router.get('/prospects', listProspects)
+router.post('/prospects/import', prospectUpload.single('file'), importProspects)
+router.get('/prospects/:id', getProspect)
+router.patch('/prospects/:id', updateProspect)
+router.post('/prospects/:id/notes', addProspectNote)
+router.post('/prospects/:id/investor', promoteProspect)
+router.delete('/prospects/:id', deleteProspect)
+
 router.get('/rooms', listRooms)
 router.post('/rooms', createRoom)
 router.get('/rooms/:roomId', getRoom)
+router.patch('/rooms/:roomId', updateRoom)
+router.get('/rooms/:roomId/matches', roomMatches)
 router.post('/rooms/:roomId/access', grantRoom)
 router.delete('/rooms/:roomId/access/:investorId', revokeRoom)
 router.post('/rooms/:roomId/documents', upload.single('file'), persistUpload, uploadRoomDocument)

@@ -183,18 +183,44 @@ const roomSchema = z.object({
   summary: z.string().trim().max(5000).optional().nullable(),
   sector: z.enum(SECTORS),
   ticket_range: z.enum(TICKET_RANGES).optional().nullable(),
+  // Project facts used to rank best-fit investors for the room.
+  target_amount_eur: z.coerce.number().positive().max(1e12).optional().nullable(),
+  location: z.string().trim().max(255).optional().nullable(),
+  keywords: z.string().trim().max(1000).optional().nullable(),
 })
 
 export async function createRoom(req, res) {
   if (!(await requireAdmin(req, res))) return undefined
   const parsed = roomSchema.safeParse(req.body || {})
   if (!parsed.success) return fail(res, 400, parsed.error.issues[0]?.message || 'Invalid deal room.')
+  const data = parsed.data
   const { rows } = await query(
-    'INSERT INTO vault_deal_rooms (title, summary, sector, ticket_range, created_by) VALUES ($1, $2, $3, $4, $5) RETURNING room_id',
-    [parsed.data.title, parsed.data.summary || null, parsed.data.sector, parsed.data.ticket_range || null, req.user.sub],
+    `INSERT INTO vault_deal_rooms (title, summary, sector, ticket_range, target_amount_eur, location, keywords, created_by)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING room_id`,
+    [data.title, data.summary || null, data.sector, data.ticket_range || null, data.target_amount_eur || null, data.location || null, data.keywords || null, req.user.sub],
   )
   await logVaultAccess(req, null, 'CREATE_ROOM', { room_id: rows[0].room_id })
   return res.status(201).json({ data: rows[0] })
+}
+
+const ROOM_FIELDS = ['title', 'summary', 'sector', 'ticket_range', 'target_amount_eur', 'location', 'keywords']
+
+/** Edit a deal room, e.g. to add the project facts to a room made before they existed. */
+export async function updateRoom(req, res) {
+  if (!(await requireAdmin(req, res))) return undefined
+  if (!uuid.safeParse(req.params.roomId).success) return fail(res, 400, 'Invalid deal room id.')
+  const parsed = roomSchema.partial().safeParse(req.body || {})
+  if (!parsed.success) return fail(res, 400, parsed.error.issues[0]?.message || 'Invalid deal room.')
+  const fields = ROOM_FIELDS.filter((field) => parsed.data[field] !== undefined)
+  if (!fields.length) return fail(res, 400, 'Nothing to update.')
+  const values = fields.map((field) => (parsed.data[field] === '' ? null : parsed.data[field]))
+  const { rowCount } = await query(
+    `UPDATE vault_deal_rooms SET ${fields.map((field, index) => `${field} = $${index + 2}`).join(', ')} WHERE room_id = $1`,
+    [req.params.roomId, ...values],
+  )
+  if (!rowCount) return fail(res, 404, 'Deal room not found.')
+  await logVaultAccess(req, null, 'UPDATE_ROOM', { room_id: req.params.roomId, fields })
+  return res.json({ message: 'Deal room updated.' })
 }
 
 export async function grantRoom(req, res) {
@@ -257,7 +283,7 @@ export async function getRoom(req, res) {
     if (access.reason === 'nda') return fail(res, 403, 'Accept the confidentiality agreement (NDA) to open deal rooms.')
     return denyAndAlert(req, res)
   }
-  const room = await query('SELECT room_id, title, summary, sector, ticket_range, status, created_at FROM vault_deal_rooms WHERE room_id = $1', [req.params.roomId])
+  const room = await query('SELECT room_id, title, summary, sector, ticket_range, target_amount_eur, location, keywords, status, created_at FROM vault_deal_rooms WHERE room_id = $1', [req.params.roomId])
   if (!room.rows[0]) return fail(res, 404, 'Deal room not found.')
   const docs = await query('SELECT document_id, original_name, size_bytes, mime_type, created_at FROM vault_documents WHERE room_id = $1 ORDER BY created_at', [req.params.roomId])
   await logVaultAccess(req, access.investorId, 'OPEN_ROOM', { room_id: req.params.roomId })
