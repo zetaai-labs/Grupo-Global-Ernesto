@@ -3,6 +3,7 @@ import cors from 'cors'
 import helmet from 'helmet'
 
 import { config } from './config/env.js'
+import { frontendDir, serveFrontend } from './frontendStatic.js'
 import authRoutes from './routes/auth.routes.js'
 import userRoutes from './routes/users.routes.js'
 import folderRoutes from './routes/folders.routes.js'
@@ -94,7 +95,8 @@ export function createApp() {
   // Keep the raw body so signed webhooks (HMAC-SHA256) can be verified byte-for-byte.
   app.use(express.json({ limit: '1mb', verify: (req, _res, buffer) => { req.rawBody = buffer.toString('utf8') } }))
 
-  app.get('/', (_req, res) => res.send('Extranet-Intranet backend is running!'))
+  const frontend = frontendDir()
+  if (!frontend) app.get('/', (_req, res) => res.send('Extranet-Intranet backend is running!'))
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'success', message: 'Intranet/Extranet backend is running' })
@@ -168,6 +170,9 @@ export function createApp() {
   app.use('/api/webhooks', paymentWebhookRoutes)
   app.use('/api/webhooks', videoWebhookRoutes)
   app.use('/api/public/certificates', publicCertificateRoutes)
+
+  // Single-app hosting (Plesk): the built screens, only when FRONTEND_DIST is set.
+  if (frontend) serveFrontend(app, frontend)
 
   app.use(errorHandler)
 
