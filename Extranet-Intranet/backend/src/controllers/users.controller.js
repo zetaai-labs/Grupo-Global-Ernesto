@@ -41,6 +41,11 @@ export async function createUser(req, res) {
   if (PRIVILEGED_ROLES.includes(role.rows[0].name) && req.user.role !== 'admin') {
     return res.status(403).json({ message: 'Only the Super Administrator can create administrator accounts.' })
   }
+  // Schema Document §3: the Super Administrator account is restricted to the President. There is one,
+  // created once with `npm run admin:create`; it can never be added from the app.
+  if (role.rows[0].name === 'admin') {
+    return res.status(409).json({ message: 'There can be only one Super Administrator. Choose another role.' })
+  }
   if (req.user.role === 'hr') {
     if (!HR_MANAGED_ROLES.includes(role.rows[0].name)) {
       return res.status(403).json({ message: 'HR can only create employee and manager accounts.' })

@@ -25,7 +25,8 @@ function UserManagement() {
   const isHr = currentRole === 'hr'
   const canManage = isHr || ['admin', 'tech_admin'].includes(currentRole)
   const isSuperAdmin = currentRole === 'admin'
-  const canAssignRole = (name) => (isHr ? HR_MANAGED_ROLES.includes(name) : isSuperAdmin || !['admin', 'tech_admin'].includes(name))
+  // There is only one Super Administrator (Schema Document §3), so that role is never offered.
+  const canAssignRole = (name) => name !== 'admin' && (isHr ? HR_MANAGED_ROLES.includes(name) : isSuperAdmin || name !== 'tech_admin')
   const canChangeStatus = (user) => canManage
     && !['erased', 'expelled'].includes(user.status)
     && user.email !== getUser()?.email

@@ -123,6 +123,21 @@ describe('HR account management', () => {
     assert.equal(own.status, 400)
   })
 
+  it('never lets anyone add a second Super Admin, but still lets the Super Admin add a Technical Admin', async () => {
+    const admin = await loginAs('admin@gmail.com')
+    const second = await request(app)
+      .post('/api/users')
+      .set('Authorization', `Bearer ${admin.token}`)
+      .send(newUser('admin'))
+    assert.equal(second.status, 409)
+    assert.match(second.body.message, /only one Super Administrator/)
+    const tech = await request(app)
+      .post('/api/users')
+      .set('Authorization', `Bearer ${admin.token}`)
+      .send(newUser('tech_admin'))
+    assert.equal(tech.status, 201)
+  })
+
   it('still denies employees account management', async () => {
     const employee = await loginAs('employee@gmail.com')
     const response = await request(app)

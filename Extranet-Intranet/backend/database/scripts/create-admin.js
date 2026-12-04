@@ -43,6 +43,11 @@ async function main() {
     await client.query('BEGIN')
     const exists = await client.query('SELECT 1 FROM users WHERE LOWER(email) = LOWER($1)', [args.email])
     if (exists.rowCount) throw new Error('A user with this email already exists. Nothing was changed.')
+    // Schema Document §3: one Super Administrator only (the President).
+    const current = await client.query(
+      `SELECT 1 FROM users u JOIN roles r ON r.id = u.role_id WHERE r.name = 'admin' AND u.status NOT IN ('erased', 'expelled')`,
+    )
+    if (current.rowCount) throw new Error('A Super Administrator already exists. There can be only one. Nothing was changed.')
 
     let parent = (await client.query(`SELECT org_id, legal_name FROM organizations WHERE org_type = 'PARENT' ORDER BY created_at LIMIT 1`)).rows[0]
     if (!parent) {
