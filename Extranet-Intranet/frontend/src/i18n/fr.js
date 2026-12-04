@@ -10,10 +10,12 @@ import { membershipFr } from './membership'
 import { assistantFr } from './assistant'
 import { auditFr } from './audit'
 import { callCenterFr } from './callcenter'
+import { prospectsFr } from './prospects'
+import { simpleHomeFr } from './simplehome'
 import { privateChatFr } from './privatechat'
 import { userMgmtFr } from './usermgmt'
 import { presidentialFr } from './presidential'
 import { extranetHubFr } from './extranethub'
 import { onboardingFormFr } from './onboardingform'
 
-export default { ...fr1, ...fr2, ...fr3, ...fr4, ...fr5, ...fr6, ...privacyFr, ...membershipFr, ...assistantFr, ...auditFr, ...callCenterFr, ...privateChatFr, ...userMgmtFr, ...presidentialFr, ...extranetHubFr, ...onboardingFormFr }
+export default { ...fr1, ...fr2, ...fr3, ...fr4, ...fr5, ...fr6, ...privacyFr, ...membershipFr, ...assistantFr, ...auditFr, ...prospectsFr, ...simpleHomeFr, ...callCenterFr, ...privateChatFr, ...userMgmtFr, ...presidentialFr, ...extranetHubFr, ...onboardingFormFr }

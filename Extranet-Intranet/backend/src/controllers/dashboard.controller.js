@@ -100,14 +100,48 @@ async function attentionItems() {
   ].filter((item) => item.count > 0)
 }
 
-/** The latest operations on the platform, for the Super Admin's home page. */
+/**
+ * Business actions worth showing on the home page, in plain words. Sign-ins, views, exports and
+ * system jobs stay in the Audit Log only, so the home page reads like a short news feed.
+ */
+const ACTIVITY_LABELS = {
+  USER_CREATED: 'Added a user',
+  ORGANIZATION_CREATED: 'Added a company',
+  KYC_PRE_REGISTRATION: 'Registered a company',
+  KYC_SUBMITTED: 'Sent company documents for approval',
+  ORGANIZATION_APPROVED: 'Approved a company',
+  ORGANIZATION_REJECTED: 'Rejected a company',
+  FILE_UPLOADED: 'Uploaded a file',
+  FOLDER_CREATED: 'Created a folder',
+  CRM_RELATIONSHIP_CREATED: 'Added a business contact',
+  PROJECT_CREATED: 'Created a project',
+  WORKFLOW_CREATED: 'Sent an approval request',
+  WORKFLOW_STEP_DECIDED: 'Answered an approval request',
+  ZX_QUOTE_CREATED: 'Created a quote',
+  ZX_QUOTE_SENT: 'Sent a quote',
+  ZX_QUOTE_ACCEPTED: 'A quote was accepted',
+  ZX_INVOICE_REFUNDED: 'Refunded an invoice',
+  ZX_POS_SALE: 'Made a shop sale',
+  BILLING_PAYMENT_RECEIVED: 'Received a payment',
+  BILLING_SUBSCRIPTION_CREATED: 'Started a membership',
+  COURSE_CREATED: 'Created a course',
+  COURSE_PASSED: 'Passed a course',
+  DATA_IMPORT_CONFIRMED: 'Imported business contacts',
+  VAULT_IMPORT_PROSPECTS: 'Imported an investor list',
+  ETHICS_SANCTION_TIER_1: 'Gave an ethics warning',
+  ETHICS_SANCTION_TIER_2: 'Suspended an account for ethics',
+}
+
+/** The latest business actions on the platform, for the Super Admin's home page. */
 async function recentActivity() {
   const { rows } = await query(
     `SELECT a.id, a.action, a.entity, a.created_at, u.name AS user_name
      FROM audit_logs a LEFT JOIN users u ON u.id = a.user_id
-     ORDER BY a.created_at DESC, a.id DESC LIMIT 8`,
+     WHERE a.action = ANY($1::text[])
+     ORDER BY a.created_at DESC, a.id DESC LIMIT 5`,
+    [Object.keys(ACTIVITY_LABELS)],
   )
-  return rows
+  return rows.map((row) => ({ ...row, label: ACTIVITY_LABELS[row.action] }))
 }
 
 async function devOpsConsole() {

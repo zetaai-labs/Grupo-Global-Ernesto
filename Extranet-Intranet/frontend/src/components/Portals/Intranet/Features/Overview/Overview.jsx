@@ -33,15 +33,14 @@ function RoleOverview({ user }) {
     <section className="feature-page">
       <div className="feature-heading">
         <div>
-          <div className="feature-eyebrow">{t('WORKSPACE')}</div>
           <h1>{t('Welcome, {name}', { name: (user?.name || '').split(' ')[0] })}</h1>
           <p>{t('Here is your workspace at a glance.')}</p>
         </div>
       </div>
 
-      {PORTAL_ROLES.intranet.includes(user?.role) && <ClockCard showLeave />}
-
       <RoleConsole />
+
+      {PORTAL_ROLES.intranet.includes(user?.role) && <ClockCard showLeave />}
 
       <div className="feature-panel">
         <div className="panel-heading">

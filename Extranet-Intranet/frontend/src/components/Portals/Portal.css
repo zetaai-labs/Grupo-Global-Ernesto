@@ -791,3 +791,41 @@
     display: none;
   }
 }
+
+/* Simple sidebar: main links on top, the rest in groups that open on click. */
+.nav-main { margin-bottom: 14px; }
+.nav-more-label {
+  margin: 0 0 6px 11px;
+  color: var(--tc-fg-a1a1b0, #a1a1b0);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+}
+.nav-fold { margin-bottom: 2px; }
+.nav-fold-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 34px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--muted, #64748b);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+.nav-fold-toggle:hover { background: var(--tc-bg-f7f6fb, #f7f6fb); color: var(--text); }
+.nav-fold-toggle > .nav-fold-name { flex: 1; }
+.nav-fold-count { color: var(--tc-fg-a1a1b0, #a1a1b0); font-size: 11px; font-weight: 700; }
+.nav-fold-arrow { display: inline-block; transition: transform 0.15s; }
+.nav-fold.is-open .nav-fold-arrow { transform: rotate(90deg); }
+.nav-fold.is-open { margin-bottom: 8px; }
+.nav-fold .sidebar-link { padding-inline-start: 22px; }
+.nav-fold-name { text-transform: lowercase; }
+.nav-fold-name::first-letter { text-transform: uppercase; }

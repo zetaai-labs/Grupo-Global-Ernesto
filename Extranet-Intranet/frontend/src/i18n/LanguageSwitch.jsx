@@ -1,25 +1,24 @@
 import { LANGUAGES, setLanguage, useLanguage } from './index'
 import './LanguageSwitch.css'
 
-/** Compact EN | ES toggle. */
+/** One small language menu (EN ▾) instead of a row of buttons. */
 function LanguageSwitch({ className = '' }) {
   const current = useLanguage()
   return (
-    <div className={`language-switch ${className}`} role="group" aria-label="Language / Idioma">
-      {LANGUAGES.map((language) => (
-        <button
-          key={language.code}
-          type="button"
-          lang={language.code}
-          title={language.name}
-          aria-pressed={current === language.code}
-          className={current === language.code ? 'active' : ''}
-          onClick={() => setLanguage(language.code)}
-        >
-          {language.label}
-        </button>
-      ))}
-    </div>
+    <label className={`language-switch ${className}`} title="Language / Idioma">
+      <span aria-hidden="true">🌐</span>
+      <select
+        aria-label="Language / Idioma"
+        value={current}
+        onChange={(event) => setLanguage(event.target.value)}
+      >
+        {LANGUAGES.map((language) => (
+          <option key={language.code} value={language.code} lang={language.code}>
+            {language.name}
+          </option>
+        ))}
+      </select>
+    </label>
   )
 }
 
