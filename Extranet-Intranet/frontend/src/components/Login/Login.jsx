@@ -10,8 +10,9 @@ import './Login.css'
 import { translateServer } from '../../i18n/serverMessages'
 import AssistantWidget from '../Portals/Shared/assistant/AssistantWidget'
 
-// Demo one-click sign-in: only in development or when VITE_DEMO_LOGIN=true (removed from normal production builds).
-const DemoLogins = import.meta.env.DEV || import.meta.env.VITE_DEMO_LOGIN === 'true' ? lazy(() => import('./DemoLogins')) : null
+// Local development only: /login?as=<role> signs in for the role launcher. Nothing shows on the page,
+// and production builds do not contain it.
+const DemoLogins = import.meta.env.DEV ? lazy(() => import('./DemoLogins')) : null
 
 const REGIONS = [
   { label: 'Spain', icon: '📍' },
@@ -436,19 +437,26 @@ function Login() {
                 {t('Continue with {provider}', { provider: ssoProvider })}
               </a>
             )}
-            <div className="login-register">
-              <p>
-                <strong>{t('New company?')}</strong>{' '}
-                <Link to="/onboarding">{t('Register your organisation')}</Link>
-              </p>
-              <small>{t('Customers, partners and suppliers apply here. Our compliance team reviews every request and emails your access.')} {t('Employees get their account from HR.')}</small>
+            <div className="login-join">
+              <p className="login-join-title">{t('New to Grupo Global?')}</p>
+              <Link to="/onboarding" className="login-join-button">
+                <span className="login-join-shine" aria-hidden="true" />
+                <span>{t('Register your company')}</span>
+                <span className="login-join-arrow" aria-hidden="true">→</span>
+              </Link>
+              <ul className="login-join-perks">
+                <li>{t('Verified business network')}</li>
+                <li>{t('Partners, deals and investors')}</li>
+                <li>{t('Spain · Europe · India · Global')}</li>
+              </ul>
+              <small>{t('Our compliance team reviews every request and emails your access.')} {t('Employees get their account from HR.')}</small>
             </div>
           </form>
           )}
 
           {DemoLogins && !mfaToken && (
             <Suspense fallback={null}>
-              <DemoLogins onPick={pickDemo} disabled={loading} requested={searchParams.get('as')} />
+              <DemoLogins onPick={pickDemo} requested={searchParams.get('as')} />
             </Suspense>
           )}
 

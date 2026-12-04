@@ -29,6 +29,18 @@ const TEXTS = {
   'Imported an investor list': ['Importó una lista de inversores', 'استورد قائمة مستثمرين', 'Импортировал список инвесторов', 'A importé une liste d’investisseurs'],
   'Gave an ethics warning': ['Dio un aviso ético', 'أصدر تحذيرًا أخلاقيًا', 'Вынес этическое предупреждение', 'A donné un avertissement éthique'],
   'Suspended an account for ethics': ['Suspendió una cuenta por ética', 'علّق حسابًا لأسباب أخلاقية', 'Приостановил аккаунт по этике', 'A suspendu un compte pour éthique'],
+  // Login page: register call to action
+  'New to Grupo Global?': ['¿Nuevo en Grupo Global?', 'جديد في Grupo Global؟', 'Впервые в Grupo Global?', 'Nouveau chez Grupo Global ?'],
+  'Register your company': ['Registra tu empresa', 'سجّل شركتك', 'Зарегистрируйте компанию', 'Inscrivez votre entreprise'],
+  'Verified business network': ['Red empresarial verificada', 'شبكة أعمال موثّقة', 'Проверенная деловая сеть', 'Réseau d’affaires vérifié'],
+  'Partners, deals and investors': ['Socios, negocios e inversores', 'شركاء وصفقات ومستثمرون', 'Партнёры, сделки и инвесторы', 'Partenaires, affaires et investisseurs'],
+  'Spain · Europe · India · Global': ['España · Europa · India · Global', 'إسبانيا · أوروبا · الهند · عالمي', 'Испания · Европа · Индия · Весь мир', 'Espagne · Europe · Inde · Monde'],
+  'Our compliance team reviews every request and emails your access.': [
+    'Nuestro equipo de cumplimiento revisa cada solicitud y te envía el acceso por correo.',
+    'يراجع فريق الامتثال كل طلب ويرسل إليك بيانات الدخول بالبريد الإلكتروني.',
+    'Наша служба комплаенса проверяет каждую заявку и присылает доступ по почте.',
+    'Notre équipe conformité examine chaque demande et vous envoie vos accès par e-mail.',
+  ],
 }
 
 const pick = (index) => Object.fromEntries(Object.entries(TEXTS).map(([key, values]) => [key, values[index]]))

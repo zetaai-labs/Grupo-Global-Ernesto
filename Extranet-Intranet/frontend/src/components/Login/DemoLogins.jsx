@@ -1,50 +1,22 @@
 import { useEffect, useRef } from 'react'
-import { useT } from '../../i18n'
 
 /**
- * One-click sign-in with the seeded demo accounts. Loaded only in development or when
- * VITE_DEMO_LOGIN=true, so a normal production build does not contain this file.
- * Direct link: /login?as=<key>, for example /login?as=finance.
+ * Local development only: /login?as=<key> signs in as a seeded demo account (used by the local
+ * role launcher). It shows nothing on the page, and a production build does not contain this file.
  */
 const PASSWORD = import.meta.env.VITE_DEMO_PASSWORD || 'Demo@12345'
-const DEMO_ACCOUNTS = [
-  ['admin', 'Super Admin', 'Intranet'],
-  ['techadmin', 'Tech Admin', 'Intranet'],
-  ['hr', 'HR', 'Intranet'],
-  ['finance', 'Finance', 'Intranet'],
-  ['manager', 'Manager', 'Intranet'],
-  ['employee', 'Employee', 'Intranet'],
-  ['partner', 'Partner', 'Extranet'],
-  ['customer', 'Customer', 'Extranet'],
-  ['supplier', 'Supplier', 'Extranet'],
-  ['investor', 'Investor', 'Extranet'],
-]
+const DEMO_KEYS = ['admin', 'techadmin', 'hr', 'finance', 'manager', 'employee', 'partner', 'customer', 'supplier', 'investor']
 
-function DemoLogins({ onPick, disabled, requested }) {
-  const t = useT()
+function DemoLogins({ onPick, requested }) {
   const started = useRef(false)
 
   useEffect(() => {
-    if (started.current || !requested) return
-    if (DEMO_ACCOUNTS.some(([key]) => key === requested)) {
-      started.current = true
-      onPick(`${requested}@gmail.com`, PASSWORD)
-    }
+    if (started.current || !DEMO_KEYS.includes(requested)) return
+    started.current = true
+    onPick(`${requested}@gmail.com`, PASSWORD)
   }, [requested, onPick])
 
-  return (
-    <div className="login-demo" aria-label={t('Demo accounts')}>
-      <p>{t('Demo accounts: one click to sign in')}</p>
-      <div>
-        {DEMO_ACCOUNTS.map(([key, label, portal]) => (
-          <button key={key} type="button" disabled={disabled} onClick={() => onPick(`${key}@gmail.com`, PASSWORD)} title={`${key}@gmail.com`}>
-            <strong>{t(label)}</strong>
-            <small>{t(portal)}</small>
-          </button>
-        ))}
-      </div>
-    </div>
-  )
+  return null
 }
 
 export default DemoLogins
