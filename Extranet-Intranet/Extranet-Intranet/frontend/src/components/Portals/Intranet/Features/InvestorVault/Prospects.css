@@ -1,0 +1,251 @@
+.prospect-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.prospect-toolbar p {
+  margin: 0;
+  font-size: 12px;
+}
+
+.prospect-toolbar button,
+.prospect-filters button,
+.prospect-note button,
+.prospect-more button {
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--tc-bg-ffffff, #ffffff);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.prospect-import {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.prospect-import h3,
+.prospect-import p {
+  margin: 0;
+}
+
+.prospect-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.prospect-summary div {
+  display: grid;
+  gap: 2px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.prospect-summary strong {
+  font-size: 18px;
+}
+
+.prospect-summary span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.prospect-issues,
+.prospect-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+}
+
+.prospect-flagged summary,
+.prospect-more summary {
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.prospect-flagged .vault-docs {
+  max-height: 260px;
+  overflow: auto;
+}
+
+.prospect-error {
+  margin: 0;
+  color: var(--tc-fg-b91c1c, #b91c1c);
+  font-size: 12px;
+}
+
+.prospect-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.prospect-filters input:not([type='checkbox']),
+.prospect-filters select,
+.prospect-stage select,
+.prospect-note textarea,
+.prospect-note input {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--tc-bd-cbd5e1, #cbd5e1);
+  border-radius: 8px;
+  background: var(--tc-bg-ffffff, #ffffff);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+}
+
+.prospect-filters .vault-muted {
+  font-size: 12px;
+}
+
+.prospect-stage {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.prospect-contacts {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prospect-contacts li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.prospect-contacts small {
+  color: var(--muted);
+}
+
+.prospect-more {
+  display: grid;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.prospect-more p {
+  margin: 6px 0;
+  line-height: 1.5;
+}
+
+.prospect-draft {
+  max-height: 260px;
+  margin: 6px 0;
+  padding: 10px;
+  overflow: auto;
+  border-radius: 8px;
+  background: var(--background);
+  font-size: 11px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.prospect-note {
+  display: grid;
+  gap: 8px;
+}
+
+.prospect-note p {
+  margin: 0;
+  font-size: 12px;
+}
+
+.prospect-note button {
+  justify-self: start;
+}
+
+.prospect-delete {
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.prospect-matches {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prospect-matches button {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.prospect-matches button:hover {
+  background: var(--tc-bg-f1f5f9, #f1f5f9);
+}
+
+.prospect-matches button > span:last-child {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.prospect-matches small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.prospect-fit {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--tc-bg-0f172a, #0f172a);
+  color: var(--tc-fg-ffffff, #ffffff);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.room-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.room-facts h3 {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 640px) {
+  .prospect-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
