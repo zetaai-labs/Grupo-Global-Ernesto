@@ -13,7 +13,7 @@ export const PURPOSE_LABELS = {
 }
 export const REGION_LABELS = {
   GLOBAL: 'Global (all corridors)', SPAIN_EU: 'Spain / European Union', INDIA: 'India', UAE_DUBAI: 'UAE / Dubai',
-  LATAM: 'Latin America', USA_CAN: 'United States & Canada', MOROCCO: 'Morocco',
+  LATAM: 'Latin America', USA_CAN: 'United States & Canada', MOROCCO: 'Morocco', AFRICA: 'Africa',
 }
 
 export const minutes = (seconds) => `${Math.round((Number(seconds) || 0) / 60)} min`

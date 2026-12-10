@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import './dark.css'
+import './contrast.css'
 
 /** Light / dark theme. Starts from the saved choice or the device setting, and is remembered per browser. */
 

@@ -1,11 +1,14 @@
 import { z } from 'zod'
 import { query } from '../config/database.js'
 import { notify } from '../services/notification.service.js'
-import { sendStoredFile } from '../services/storage.service.js'
+import { sendStoredFile, readStoredFile, contentDisposition } from '../services/storage.service.js'
+import { watermarkPdf } from '../services/watermark.service.js'
+import { writeAudit } from '../services/audit.js'
 import { sealProfile, openProfile, logVaultAccess, denyAndAlert } from '../services/vault.service.js'
+import { SECTORS } from '../config/sectors.js'
 
 export const TICKET_RANGES = ['EUR 100K-500K', 'EUR 500K-1M', 'EUR 1M-5M', 'EUR 5M+']
-export const SECTORS = ['FINTECH', 'REAL_ESTATE', 'HEALTHCARE', 'CYBERSECURITY', 'CROSS_BORDER_TRADE']
+export { SECTORS }
 
 const uuid = z.string().uuid()
 const fail = (res, status, message) => res.status(status).json({ message })
@@ -300,6 +303,25 @@ export async function downloadRoomDocument(req, res) {
   const { rows } = await query('SELECT original_name, stored_name, mime_type FROM vault_documents WHERE document_id = $1 AND room_id = $2', [req.params.docId, req.params.roomId])
   if (!rows[0]) return fail(res, 404, 'Document not found.')
   await logVaultAccess(req, access.investorId, 'DOWNLOAD_DOCUMENT', { room_id: req.params.roomId, document_id: req.params.docId })
+  // Investors get PDFs stamped with their name, email and the time, so a leaked copy shows who shared it.
+  if (!isVaultAdmin(req.user) && rows[0].mime_type === 'application/pdf') {
+    let original
+    try {
+      original = await readStoredFile(rows[0].stored_name)
+    } catch {
+      return fail(res, 404, 'File is missing from storage.')
+    }
+    const stamped = await watermarkPdf(original, { name: req.user.name, email: req.user.email })
+    if (stamped) {
+      res.setHeader('Content-Disposition', contentDisposition(rows[0].original_name))
+      res.setHeader('X-Content-Type-Options', 'nosniff')
+      res.setHeader('Content-Type', 'application/pdf')
+      res.setHeader('Cache-Control', 'no-store')
+      return res.send(stamped)
+    }
+    // Password-protected or damaged PDF: sent as is, and recorded so the admin can replace it.
+    await writeAudit(req.user.sub, 'VAULT_WATERMARK_SKIPPED', 'vault_documents', null, { room_id: req.params.roomId, document_id: req.params.docId })
+  }
   const sent = await sendStoredFile(res, rows[0].stored_name, rows[0].original_name, rows[0].mime_type)
   if (!sent) return fail(res, 404, 'File is missing from storage.')
   return undefined

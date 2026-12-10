@@ -115,7 +115,7 @@ function DataImport() {
     const body = {}
     if (!spanish) {
       body.country = window.prompt(t('Country code (3 letters, for example MEX)'))?.trim()
-      body.region_corridor = window.prompt(t('Corridor: SPAIN_EU, INDIA, UAE_DUBAI, LATAM, USA_CAN or MOROCCO'))?.trim().toUpperCase()
+      body.region_corridor = window.prompt(t('Corridor: SPAIN_EU, INDIA, UAE_DUBAI, LATAM, USA_CAN, MOROCCO or AFRICA'))?.trim().toUpperCase()
       if (!body.country || !body.region_corridor) return
     }
     try {

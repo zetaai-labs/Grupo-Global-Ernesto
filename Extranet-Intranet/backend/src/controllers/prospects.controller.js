@@ -8,6 +8,7 @@ import { query, withTransaction } from '../config/database.js'
 import { readSpreadsheet } from '../imports/parser.js'
 import { sealProfile, openProfile, logVaultAccess, denyAndAlert } from '../services/vault.service.js'
 import { readProspectRows, rankProspect, roomKeywords, sectorsFor, ticketBand } from '../services/prospects.service.js'
+import { saveProspects } from '../services/prospectImport.service.js'
 import { SECTORS } from './vault.controller.js'
 
 /**
@@ -17,6 +18,8 @@ import { SECTORS } from './vault.controller.js'
  */
 
 export const STAGES = ['NOT_CONTACTED', 'CONTACTED', 'INTERESTED', 'NDA_SIGNED', 'IN_DEAL_ROOM', 'NOT_INTERESTED']
+/** Information filter: list data is not trusted until Grupo Global checks it. */
+export const VERIFICATION = ['UNVERIFIED', 'VERIFIED', 'MISMATCH']
 const uuid = z.string().uuid()
 const fail = (res, status, message) => res.status(status).json({ message })
 
@@ -38,16 +41,18 @@ export const prospectUpload = multer({
 
 const LIST_COLUMNS = `p.prospect_id, p.source, p.firm_name, p.match_score, p.quick_score, p.verdict, p.location, p.website,
   p.stages, p.sectors, p.ticket_text, p.ticket_min_eur, p.ticket_max_eur, p.target_locations, p.why_match,
-  p.contact_count, p.data_issues, p.stage, p.investor_id, p.created_at, p.updated_at`
+  p.contact_count, p.data_issues, p.stage, p.investor_id, p.verification_status, p.verified_at, p.created_at, p.updated_at`
 
 const numberOrNull = (value) => (value === null || value === undefined ? null : Number(value))
 const present = (row) => ({ ...row, ticket_min_eur: numberOrNull(row.ticket_min_eur), ticket_max_eur: numberOrNull(row.ticket_max_eur) })
 
 export async function listProspects(req, res) {
   if (!(await requireAdmin(req, res))) return undefined
-  const { rows } = await query(`SELECT ${LIST_COLUMNS} FROM vault_prospects p ORDER BY p.match_score DESC NULLS LAST, p.firm_name`)
+  const { rows } = await query(`SELECT ${LIST_COLUMNS}, p.thesis, p.description FROM vault_prospects p ORDER BY p.match_score DESC NULLS LAST, p.firm_name`)
   await logVaultAccess(req, null, 'LIST_PROSPECTS', { count: rows.length })
-  return res.json({ data: rows.map(present), meta: { stages: STAGES } })
+  // Platform sectors (including the Gasbit categories) read from the fund's own description, for filtering.
+  const data = rows.map(({ thesis, description, ...row }) => ({ ...present(row), categories: sectorsFor({ ...row, thesis, description }) }))
+  return res.json({ data, meta: { stages: STAGES, sectors: SECTORS, verification: VERIFICATION } })
 }
 
 /** Upload an investor-matching export. With dry_run the file is only checked; nothing is saved. */
@@ -98,42 +103,7 @@ export async function importProspects(req, res) {
     return res.json({ data: { ...summary, dry_run: true, preview } })
   }
 
-  // Encrypt first (a key service may be remote), then write everything in one transaction.
-  const sealed = []
-  for (let index = 0; index < parsed.prospects.length; index += 10) {
-    const batch = parsed.prospects.slice(index, index + 10)
-    sealed.push(...await Promise.all(batch.map(async (item) => ({
-      ...item,
-      encrypted_contacts: await sealProfile({ contacts: item.contacts, draft_outreach: item.draft_outreach }),
-    }))))
-  }
-  const counts = await withTransaction(async (client) => {
-    let inserted = 0
-    for (const item of sealed) {
-      const { rows } = await client.query(
-        `INSERT INTO vault_prospects (source, firm_name, match_score, quick_score, verdict, location, website, linkedin, stages, sectors,
-           ticket_text, ticket_min_eur, ticket_max_eur, target_locations, description, thesis, why_match, evidence, portfolio,
-           contact_count, encrypted_contacts, data_issues, created_by)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23)
-         ON CONFLICT (source, lower(firm_name)) DO UPDATE SET
-           firm_name = EXCLUDED.firm_name, match_score = EXCLUDED.match_score, quick_score = EXCLUDED.quick_score,
-           verdict = EXCLUDED.verdict, location = EXCLUDED.location, website = EXCLUDED.website, linkedin = EXCLUDED.linkedin,
-           stages = EXCLUDED.stages, sectors = EXCLUDED.sectors, ticket_text = EXCLUDED.ticket_text,
-           ticket_min_eur = EXCLUDED.ticket_min_eur, ticket_max_eur = EXCLUDED.ticket_max_eur,
-           target_locations = EXCLUDED.target_locations, description = EXCLUDED.description, thesis = EXCLUDED.thesis,
-           why_match = EXCLUDED.why_match, evidence = EXCLUDED.evidence, portfolio = EXCLUDED.portfolio,
-           contact_count = EXCLUDED.contact_count, encrypted_contacts = EXCLUDED.encrypted_contacts,
-           data_issues = EXCLUDED.data_issues, updated_at = now()
-         RETURNING (xmax = 0) AS inserted`,
-        [parsed.source, item.firm_name, item.match_score, item.quick_score, item.verdict, item.location, item.website, item.linkedin,
-          item.stages, item.sectors, item.ticket_text, item.ticket_min_eur, item.ticket_max_eur, item.target_locations,
-          item.description, item.thesis, item.why_match, item.evidence, item.portfolio, item.contacts.length,
-          item.encrypted_contacts, JSON.stringify(item.data_issues), req.user.sub],
-      )
-      if (rows[0].inserted) inserted += 1
-    }
-    return { inserted, updated: sealed.length - inserted }
-  })
+  const counts = await saveProspects(parsed, req.user.sub)
   await logVaultAccess(req, null, 'IMPORT_PROSPECTS', { file: fileName, source: parsed.source, ...counts })
   return res.status(201).json({ data: { ...summary, ...counts, dry_run: false }, message: 'Investor list imported.' })
 }
@@ -172,17 +142,37 @@ export async function getProspect(req, res) {
   })
 }
 
-const updateSchema = z.object({ stage: z.enum(STAGES) })
+const updateSchema = z.object({
+  stage: z.enum(STAGES).optional(),
+  verification_status: z.enum(VERIFICATION).optional(),
+  // Why it was verified or what did not match; kept as an encrypted note.
+  verification_note: z.string().trim().max(4000).optional(),
+}).refine((body) => body.stage || body.verification_status, 'Nothing to change.')
 
 export async function updateProspect(req, res) {
   if (!(await requireAdmin(req, res))) return undefined
   if (!uuid.safeParse(req.params.id).success) return fail(res, 400, 'Invalid prospect id.')
   const parsed = updateSchema.safeParse(req.body || {})
   if (!parsed.success) return fail(res, 400, 'Choose a valid stage.')
-  const { rowCount } = await query('UPDATE vault_prospects SET stage = $2, updated_at = now() WHERE prospect_id = $1', [req.params.id, parsed.data.stage])
+  const { stage, verification_status: verification, verification_note: note } = parsed.data
+  if (verification === 'MISMATCH' && !note) return fail(res, 400, 'Write what did not match.')
+  const { rowCount } = await query(
+    `UPDATE vault_prospects SET stage = COALESCE($2, stage),
+       verification_status = COALESCE($3, verification_status),
+       verified_by = CASE WHEN $3::text IS NULL THEN verified_by WHEN $3 = 'UNVERIFIED' THEN NULL ELSE $4 END,
+       verified_at = CASE WHEN $3::text IS NULL THEN verified_at WHEN $3 = 'UNVERIFIED' THEN NULL ELSE now() END,
+       updated_at = now()
+     WHERE prospect_id = $1`,
+    [req.params.id, stage || null, verification || null, req.user.sub],
+  )
   if (!rowCount) return fail(res, 404, 'Prospect not found.')
-  await logVaultAccess(req, null, 'UPDATE_PROSPECT', { prospect_id: req.params.id, stage: parsed.data.stage })
-  return res.json({ message: 'Stage updated.' })
+  if (verification && note) {
+    const label = { VERIFIED: 'Verified', MISMATCH: 'Does not match', UNVERIFIED: 'Back to not verified' }[verification]
+    await query('INSERT INTO vault_prospect_notes (prospect_id, encrypted_body, created_by) VALUES ($1, $2, $3)',
+      [req.params.id, await sealProfile({ body: `${label}: ${note}` }), req.user.sub])
+  }
+  await logVaultAccess(req, null, 'UPDATE_PROSPECT', { prospect_id: req.params.id, stage, verification })
+  return res.json({ message: verification ? 'Verification saved.' : 'Stage updated.' })
 }
 
 const noteSchema = z.object({ body: z.string().trim().min(1).max(4000) })
@@ -215,6 +205,8 @@ export async function promoteProspect(req, res) {
   const row = await findProspect(req.params.id)
   if (!row) return fail(res, 404, 'Prospect not found.')
   if (row.investor_id) return fail(res, 409, 'This prospect already has an investor record.')
+  // Information filter: nothing from an outside list enters the vault before it is checked.
+  if (row.verification_status !== 'VERIFIED') return fail(res, 409, "Verify this investor's details before creating an investor record.")
   const parsed = promoteSchema.safeParse(req.body || {})
   if (!parsed.success) return fail(res, 400, 'Enter a valid email address.')
   const secret = row.encrypted_contacts ? await openOrError(row.encrypted_contacts) : {}

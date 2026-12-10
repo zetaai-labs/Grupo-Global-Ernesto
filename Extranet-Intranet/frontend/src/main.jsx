@@ -48,6 +48,8 @@ const Landing = page(() => import('./components/Landing Page/Landing.jsx'))
 
 // Authentication
 import Login from './components/Login/Login.jsx'
+const Access = page(() => import('./components/Login/Access.jsx'))
+const Gasbit = page(() => import('./components/Portals/Shared/gasbit/Gasbit.jsx'))
 const ResetPassword = page(() => import('./components/Login/ResetPassword.jsx'))
 import ProtectedRoute from './components/Auth/ProtectedRoute.jsx'
 import Unauthorized from './components/Auth/Unauthorized.jsx'
@@ -123,6 +125,7 @@ const router = createBrowserRouter(
       <Route path="/" element={DEMO_AS ? <Navigate to={`/login?as=${encodeURIComponent(DEMO_AS)}`} replace /> : <Landing />} />
 
       {/* Authentication */}
+      <Route path="/access" element={<Access />} />
       <Route path="/login" element={<Login />} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/unauthorized" element={<Unauthorized />} />
@@ -165,6 +168,7 @@ const router = createBrowserRouter(
         <Route path="courses" element={<Courses />} />
         <Route path="community" element={<Community />} />
         <Route path="ethics" element={<Ethics />} />
+        <Route path="gasbit" element={<Gasbit />} />
         <Route
           path="investor-vault"
           element={
@@ -243,6 +247,7 @@ const router = createBrowserRouter(
         <Route path="courses" element={<Courses />} />
         <Route path="privacy" element={<Privacy />} />
         <Route path="security" element={<MfaSettings />} />
+        <Route path="gasbit" element={<Gasbit />} />
         <Route
           path="investor-vault"
           element={

@@ -172,10 +172,13 @@ export async function exportMyData(req, res) {
 export async function unlinkSso(req, res) {
   const id = Number(req.params.id)
   if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ message: 'Invalid user id.' })
-  const { rowCount } = await query(
+  const sso = await query(
     'UPDATE users SET oidc_issuer = NULL, oidc_subject = NULL, oidc_linked_at = NULL WHERE id = $1 AND oidc_subject IS NOT NULL',
     [id],
   )
+  // Google, Microsoft and LinkedIn links go too.
+  const others = await query('DELETE FROM user_identities WHERE user_id = $1', [id])
+  const rowCount = sso.rowCount + others.rowCount
   if (!rowCount) return res.status(404).json({ message: 'This user has no single sign-on link.' })
   await writeAudit(req.user.sub, 'SSO_ACCOUNT_UNLINKED', 'users', String(id))
   return res.json({ message: 'Single sign-on link removed.' })

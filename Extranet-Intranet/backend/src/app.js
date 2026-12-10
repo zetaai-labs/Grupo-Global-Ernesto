@@ -31,6 +31,7 @@ import privacyRoutes from './routes/privacy.routes.js'
 import courseRoutes, { publicCertificateRoutes, courseContentRoutes } from './routes/courses.routes.js'
 import governanceRoutes from './routes/governance.routes.js'
 import vaultRoutes from './routes/vault.routes.js'
+import gasbitRoutes from './routes/gasbit.routes.js'
 import projectRoutes from './routes/projects.routes.js'
 import videoRoutes from './routes/video.routes.js'
 import aiRoutes from './routes/ai.routes.js'
@@ -152,6 +153,7 @@ export function createApp() {
   app.use('/api/privacy', authenticate, privacyRoutes)
   app.use('/api/governance', authenticate, governanceRoutes)
   app.use('/api/vault', authenticate, vaultRoutes)
+  app.use('/api/gasbit', authenticate, gasbitRoutes)
   app.use('/api/video', authenticate, videoRoutes)
   app.use('/api/ai', authenticate, aiRoutes)
   app.use('/api/assistant', authenticate, assistantRoutes)

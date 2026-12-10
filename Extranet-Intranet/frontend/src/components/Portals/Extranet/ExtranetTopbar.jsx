@@ -1,6 +1,6 @@
 
 import { useLocation } from 'react-router-dom'
-import { getUser } from '../../../api/auth'
+import { getUser, PORTAL_ROLES } from '../../../api/auth'
 import NotificationBell from '../Shared/NotificationBell'
 import LanguageSwitch from '../../../i18n/LanguageSwitch'
 import ThemeSwitch from '../../../theme/ThemeSwitch'
@@ -28,6 +28,7 @@ const pageNames = {
   zylax: 'ZYLAX Extranet',
   resources: 'Resources',
   'investor-vault': 'Investor Vault',
+  gasbit: 'Grupo Global Gasbit',
   ethics: 'Ethics & Compliance',
   courses: 'Required Training',
   privacy: 'Privacy (GDPR)',
@@ -64,7 +65,7 @@ function ExtranetTopbar() {
 
         <div className="topbar-divider" />
 
-        <ProfileMenu portal="extranet" roleLabel={t(ROLE_LABELS[user?.role] || 'External collaborator')} />
+        <ProfileMenu portal="extranet" roleLabel={PORTAL_ROLES.intranet.includes(user?.role) ? undefined : t(ROLE_LABELS[user?.role] || 'External collaborator')} />
       </div>
     </header>
   )

@@ -3,7 +3,8 @@ import { config } from '../config/env.js'
 import { query } from '../config/database.js'
 import { MFA_REQUIRED_ROLES } from '../config/roles.js'
 import { audit, sessionResponse, USER_FIELDS } from './auth.controller.js'
-import { authorizationUrl, exchangeCode, oidcConfigured, oidcProviderName, verifyIdToken } from '../integrations/oidc/oidcClient.js'
+import { authorizationUrl, enabledProviders, exchangeCode, oidcConfigured, oidcProviderName, verifyIdToken } from '../integrations/oidc/oidcClient.js'
+import { providerSettings } from '../integrations/oidc/providers.js'
 
 /**
  * Single sign-on routes. The session token never appears in a URL: the callback leaves a short-lived
@@ -54,7 +55,9 @@ const cookieOptions = (maxAge) => ({
 })
 const clearCookie = (res, name) => res.clearCookie(name, { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: COOKIE_PATH })
 const loginPage = () => config.frontendOrigin.split(',')[0].trim().replace(/\/$/, '')
-const backToLogin = (res, code) => res.redirect(302, `${loginPage()}/login?sso_error=${code}`)
+const WORKSPACES = ['intranet', 'extranet']
+const workspaceParam = (value) => (WORKSPACES.includes(value) ? `&workspace=${value}` : '')
+const backToLogin = (res, code, workspace) => res.redirect(302, `${loginPage()}/login?sso_error=${code}${workspaceParam(workspace)}`)
 
 function sameValue(a, b) {
   const left = Buffer.from(String(a))
@@ -64,79 +67,113 @@ function sameValue(a, b) {
 
 const ssoAllowed = (user) => !SSO_NEEDS_MFA.includes(user.role) || Boolean(user.mfa_enabled)
 
+/** Which sign-in buttons to show. "enabled"/"provider" describe the Grupo Global SSO, as before. */
 export function oidcStatus(_req, res) {
-  const enabled = oidcConfigured()
-  return res.json({ data: { enabled, provider: enabled ? oidcProviderName() : null } })
+  const enabled = oidcConfigured('sso')
+  const providers = enabledProviders().map(({ id, label }) => ({ id, label }))
+  return res.json({ data: { enabled, provider: enabled ? oidcProviderName() : null, providers } })
 }
 
-export async function oidcStart(_req, res) {
-  if (!oidcConfigured()) return backToLogin(res, 'unavailable')
+/** /oidc/start and /oidc/callback are the Grupo Global SSO; /oidc/:provider/... are the others. */
+const providerFrom = (req) => providerSettings(req.params.provider || 'sso')
+
+async function findLinkedUser(provider, issuer, subject) {
+  if (provider.id === 'sso') {
+    return (await query(`${USER_FIELDS} WHERE u.oidc_issuer = $1 AND u.oidc_subject = $2 AND u.status = 'active'`, [issuer, subject])).rows[0]
+  }
+  return (await query(
+    `${USER_FIELDS} WHERE u.status = 'active' AND u.id = (SELECT user_id FROM user_identities WHERE issuer = $1 AND subject = $2)`,
+    [issuer, subject],
+  )).rows[0]
+}
+
+/** Binds the account to this provider identity. False if it is already bound to a different one. */
+async function linkUser(provider, user, issuer, subject) {
+  if (provider.id === 'sso') {
+    const linked = await query(
+      `UPDATE users SET oidc_issuer = $2, oidc_subject = $3, oidc_linked_at = now() WHERE id = $1 AND oidc_subject IS NULL`,
+      [user.id, issuer, subject],
+    )
+    return linked.rowCount > 0
+  }
+  const linked = await query(
+    `INSERT INTO user_identities (id, user_id, provider, issuer, subject) VALUES (gen_random_uuid(), $1, $2, $3, $4)
+     ON CONFLICT DO NOTHING`,
+    [user.id, provider.id, issuer, subject],
+  )
+  return linked.rowCount > 0
+}
+
+export async function oidcStart(req, res) {
+  const provider = providerFrom(req)
+  const workspace = WORKSPACES.includes(req.query.workspace) ? req.query.workspace : null
+  if (!provider || !oidcConfigured(provider)) return backToLogin(res, 'unavailable', workspace)
   const flow = {
+    provider: provider.id,
+    workspace,
     state: randomBytes(32).toString('base64url'),
     nonce: randomBytes(32).toString('base64url'),
     verifier: randomBytes(48).toString('base64url'),
   }
   try {
-    const url = await authorizationUrl(flow)
+    const url = await authorizationUrl(flow, provider)
     res.cookie(FLOW_COOKIE, seal(FLOW_COOKIE, flow, FLOW_SECONDS), cookieOptions(FLOW_SECONDS))
     return res.redirect(302, url)
   } catch {
-    return backToLogin(res, 'unavailable')
+    return backToLogin(res, 'unavailable', workspace)
   }
 }
 
 export async function oidcCallback(req, res) {
   const flow = unseal(FLOW_COOKIE, readCookie(req, FLOW_COOKIE))
   clearCookie(res, FLOW_COOKIE)
-  if (!oidcConfigured()) return backToLogin(res, 'unavailable')
-  if (!flow || typeof req.query.state !== 'string' || !sameValue(flow.state, req.query.state)) {
-    await audit(null, 'SSO_LOGIN_REJECTED', { reason: 'state' })
-    return backToLogin(res, 'failed')
+  const provider = providerFrom(req)
+  const workspace = flow?.workspace
+  if (!provider || !oidcConfigured(provider)) return backToLogin(res, 'unavailable', workspace)
+  if (!flow || flow.provider !== provider.id || typeof req.query.state !== 'string' || !sameValue(flow.state, req.query.state)) {
+    await audit(null, 'SSO_LOGIN_REJECTED', { reason: 'state', provider: provider.id })
+    return backToLogin(res, 'failed', workspace)
   }
-  if (req.query.error) return backToLogin(res, 'denied')
-  if (typeof req.query.code !== 'string' || !req.query.code || req.query.code.length > 4096) return backToLogin(res, 'failed')
+  if (req.query.error) return backToLogin(res, 'denied', workspace)
+  if (typeof req.query.code !== 'string' || !req.query.code || req.query.code.length > 4096) return backToLogin(res, 'failed', workspace)
 
   let claims
   try {
-    claims = await verifyIdToken(await exchangeCode(req.query.code, flow.verifier), flow.nonce)
+    claims = await verifyIdToken(await exchangeCode(req.query.code, flow.verifier, provider), flow.nonce, provider)
   } catch {
-    await audit(null, 'SSO_LOGIN_REJECTED', { reason: 'token' })
-    return backToLogin(res, 'failed')
+    await audit(null, 'SSO_LOGIN_REJECTED', { reason: 'token', provider: provider.id })
+    return backToLogin(res, 'failed', workspace)
   }
 
   // An account is bound to the provider's permanent subject on its first SSO sign-in.
   // After that only that subject can open it, whatever email the provider later reports.
   const issuer = String(claims.iss)
   const subject = String(claims.sub)
-  let user = (await query(`${USER_FIELDS} WHERE u.oidc_issuer = $1 AND u.oidc_subject = $2 AND u.status = 'active'`, [issuer, subject])).rows[0]
+  let user = await findLinkedUser(provider, issuer, subject)
 
   if (!user) {
     // First sign-in: only a provider-verified email can match an account. Accounts are never created here.
-    if (claims.email_verified !== true || typeof claims.email !== 'string') {
-      await audit(null, 'SSO_LOGIN_REJECTED', { reason: 'email_not_verified' })
-      return backToLogin(res, 'not_allowed')
+    if (!provider.emailTrusted(claims) || typeof claims.email !== 'string') {
+      await audit(null, 'SSO_LOGIN_REJECTED', { reason: 'email_not_verified', provider: provider.id })
+      return backToLogin(res, 'not_allowed', workspace)
     }
     user = (await query(`${USER_FIELDS} WHERE LOWER(u.email) = LOWER($1) AND u.status = 'active'`, [claims.email.trim()])).rows[0]
     if (user && ssoAllowed(user)) {
-      const linked = await query(
-        `UPDATE users SET oidc_issuer = $2, oidc_subject = $3, oidc_linked_at = now() WHERE id = $1 AND oidc_subject IS NULL`,
-        [user.id, issuer, subject],
-      )
-      if (!linked.rowCount) {
-        await audit(user.id, 'SSO_LOGIN_REJECTED', { reason: 'linked_to_another_identity' })
-        return backToLogin(res, 'not_allowed')
+      if (!(await linkUser(provider, user, issuer, subject))) {
+        await audit(user.id, 'SSO_LOGIN_REJECTED', { reason: 'linked_to_another_identity', provider: provider.id })
+        return backToLogin(res, 'not_allowed', workspace)
       }
-      await audit(user.id, 'SSO_ACCOUNT_LINKED')
+      await audit(user.id, 'SSO_ACCOUNT_LINKED', { provider: provider.id })
     }
   }
   if (!user || !ssoAllowed(user)) {
-    await audit(user?.id || null, 'SSO_LOGIN_REJECTED', { reason: user ? 'mfa_required' : 'no_account' })
-    return backToLogin(res, 'not_allowed')
+    await audit(user?.id || null, 'SSO_LOGIN_REJECTED', { reason: user ? 'mfa_required' : 'no_account', provider: provider.id })
+    return backToLogin(res, 'not_allowed', workspace)
   }
 
-  await audit(user.id, 'LOGIN_SUCCESS', { method: 'oidc' })
+  await audit(user.id, 'LOGIN_SUCCESS', { method: 'oidc', provider: provider.id })
   res.cookie(RESULT_COOKIE, seal(RESULT_COOKIE, { user_id: user.id }, RESULT_SECONDS), cookieOptions(RESULT_SECONDS))
-  return res.redirect(302, `${loginPage()}/login?sso=1`)
+  return res.redirect(302, `${loginPage()}/login?sso=1${workspaceParam(workspace)}`)
 }
 
 export async function oidcComplete(req, res) {

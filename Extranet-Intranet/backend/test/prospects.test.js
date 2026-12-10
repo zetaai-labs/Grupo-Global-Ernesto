@@ -167,7 +167,20 @@ describe('Investor prospects in the vault', { skip: !process.env.VAULT_ENCRYPTIO
       assert.ok(mine[0].reasons.some((reason) => reason.code === 'TICKET_FITS'))
       assert.equal((await request(app).patch(`/api/vault/rooms/${roomId}`).set(auth(admin)).send({ location: 'Andalucia' })).status, 200)
 
-      // An interested prospect becomes an investor record that can get deal-room access.
+      // Information filter: list data must be checked before it becomes an investor record.
+      assert.equal(listed.verification_status, 'UNVERIFIED')
+      assert.equal((await request(app).post(`/api/vault/prospects/${prospectId}/investor`).set(auth(admin)).send({})).status, 409)
+      const patchProspect = (body) => request(app).patch(`/api/vault/prospects/${prospectId}`).set(auth(admin)).send(body)
+      assert.equal((await patchProspect({ verification_status: 'MISMATCH' })).status, 400, 'a mismatch needs a reason')
+      assert.equal((await patchProspect({ verification_status: 'MISMATCH', verification_note: 'Ticket on call: €2M, not €5M.' })).status, 200)
+      assert.equal((await request(app).post(`/api/vault/prospects/${prospectId}/investor`).set(auth(admin)).send({})).status, 409)
+      assert.equal((await patchProspect({ verification_status: 'VERIFIED', verification_note: 'Confirmed by video call.' })).status, 200)
+      const checked = (await request(app).get(`/api/vault/prospects/${prospectId}`).set(auth(admin))).body.data
+      assert.equal(checked.verification_status, 'VERIFIED')
+      assert.ok(checked.verified_at)
+      assert.equal(checked.notes[0].body, 'Verified: Confirmed by video call.')
+
+      // An interested, verified prospect becomes an investor record that can get deal-room access.
       const promoted = await request(app).post(`/api/vault/prospects/${prospectId}/investor`).set(auth(admin)).send({})
       assert.equal(promoted.status, 201, JSON.stringify(promoted.body))
       investorId = promoted.body.data.investor_id

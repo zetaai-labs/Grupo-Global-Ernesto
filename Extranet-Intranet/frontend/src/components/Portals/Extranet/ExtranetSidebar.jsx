@@ -1,6 +1,6 @@
 
-import { NavLink } from 'react-router-dom'
-import { getUser } from '../../../api/auth'
+import { NavLink, useNavigate } from 'react-router-dom'
+import { getUser, PORTAL_ROLES } from '../../../api/auth'
 import { useT } from '../../../i18n'
 import { sidebarNavigation } from '../Shared/navigation'
 import { openHelp } from '../Shared/help/helpEvents'
@@ -15,8 +15,10 @@ const WORKSPACE_LABELS = {
 
 function ExtranetSidebar() {
   const t = useT()
+  const navigate = useNavigate()
   const role = String(getUser()?.role || '').toLowerCase()
-  const workspaceLabel = WORKSPACE_LABELS[role] || 'EXTERNAL WORKSPACE'
+  const isStaff = PORTAL_ROLES.intranet.includes(role)
+  const workspaceLabel = WORKSPACE_LABELS[role] || (isStaff ? 'ADMIN VIEW' : 'EXTERNAL WORKSPACE')
   const navigation = sidebarNavigation('extranet', role)
 
   return (
@@ -63,6 +65,12 @@ function ExtranetSidebar() {
             <span>{t('Get help with your workspace')}</span>
           </div>
         </button>
+
+        {isStaff && (
+          <button type="button" className="switch-workspace" onClick={() => navigate('/intranet')}>
+            <span>⇄</span> {t('Switch to Intranet')}
+          </button>
+        )}
 
         <div className="sidebar-version">
           GLOBAL GROUP · WORKSPACE

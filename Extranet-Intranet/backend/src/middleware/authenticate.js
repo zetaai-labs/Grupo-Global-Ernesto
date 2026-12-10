@@ -36,7 +36,7 @@ export async function authenticate(req, res, next) {
   }
 
   const { rows } = await query(
-    `SELECT u.id, u.uuid, u.name, u.email, u.status, u.org_id, u.session_version, u.privacy_version, r.name AS role, r.code AS role_code, rg.code AS region,
+    `SELECT u.id, u.uuid, u.name, u.email, u.status, u.org_id, u.session_version, u.login_session_version, u.privacy_version, r.name AS role, r.code AS role_code, rg.code AS region,
             o.verification_status AS org_status, o.org_type, o.parent_org_id
      FROM users u
      JOIN roles r ON r.id = u.role_id
@@ -53,6 +53,10 @@ export async function authenticate(req, res, next) {
 
   // Sessions issued before a password change, reset, suspension or "sign out everywhere" are no longer valid.
   if ((claims.sv ?? 0) !== user.session_version) {
+    // The latest change was a new sign-in elsewhere (one active session per account).
+    if (user.login_session_version === user.session_version) {
+      return res.status(401).json({ code: 'SESSION_REPLACED', message: 'This account signed in on another device, so this session was closed.' })
+    }
     return res.status(401).json({ message: 'Your session has ended. Please sign in again.' })
   }
 

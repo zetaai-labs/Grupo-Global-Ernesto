@@ -10,7 +10,7 @@ import './Community.css'
 import { translateServer } from '../../../../../i18n/serverMessages'
 import MatchSuggestions from '../../../Shared/MatchSuggestions'
 
-const CORRIDORS = ['GLOBAL', 'SPAIN_EU', 'INDIA', 'UAE_DUBAI', 'LATAM', 'USA_CAN', 'MOROCCO']
+const CORRIDORS = ['GLOBAL', 'SPAIN_EU', 'INDIA', 'UAE_DUBAI', 'LATAM', 'USA_CAN', 'MOROCCO', 'AFRICA']
 const initials = (name) => String(name || '?').split(' ').filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join('')
 
 /** Community: activity feed, corporate directory and sector committees (Technical Spec §1.2). */

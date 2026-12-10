@@ -10,6 +10,7 @@ import './Onboarding.css'
 import { translateServer } from '../../i18n/serverMessages'
 import AssistantWidget from '../Portals/Shared/assistant/AssistantWidget'
 import { COUNTRY_CORRIDOR, countryOptions } from './countries'
+import { SECTOR_OPTIONS } from '../Portals/Shared/sectors'
 
 const CORRIDORS = [
   ['SPAIN_EU', 'Spain / European Union'],
@@ -18,7 +19,11 @@ const CORRIDORS = [
   ['LATAM', 'Latin America'],
   ['USA_CAN', 'United States & Canada'],
   ['MOROCCO', 'Morocco'],
+  ['AFRICA', 'Africa'],
 ]
+// Region chosen on the /access page (?corridor=...): a starting country the applicant can change.
+const CORRIDOR_COUNTRY = { SPAIN_EU: 'ESP', INDIA: 'IND', UAE_DUBAI: 'ARE', LATAM: 'MEX', USA_CAN: 'USA', MOROCCO: 'MAR', AFRICA: 'ZAF' }
+
 const ORG_TYPES = [
   ['CLIENT', 'Client company'],
   ['STRATEGIC_PARTNER', 'Strategic partner'],
@@ -32,10 +37,7 @@ const DOCUMENTS = [
   ['DIRECTOR_ID', 'Director identity document', true],
   ['OPERATING_LICENSE', 'Operating licence', false],
 ]
-const SECTORS = [
-  ['FINTECH', 'Fintech'], ['REAL_ESTATE', 'Real estate'], ['HEALTHCARE', 'Healthcare'],
-  ['CYBERSECURITY', 'Cybersecurity'], ['CROSS_BORDER_TRADE', 'Cross-border trade'],
-]
+const SECTORS = SECTOR_OPTIONS
 const STAGES = ['Pre-registration', 'Legal documents', 'Automatic validation', 'AML / PEP screening', 'Approval & credentials']
 const EMPTY = {
   legal_name: '', tax_id: '', pic_code: '', country: 'ESP', region_corridor: 'SPAIN_EU', org_type: 'CLIENT',
@@ -51,7 +53,10 @@ function Onboarding() {
   const [searchParams] = useSearchParams()
   const token = searchParams.get('ref')
 
-  const [form, setForm] = useState(EMPTY)
+  const [form, setForm] = useState(() => {
+    const corridor = searchParams.get('corridor')
+    return CORRIDOR_COUNTRY[corridor] ? { ...EMPTY, region_corridor: corridor, country: CORRIDOR_COUNTRY[corridor] } : EMPTY
+  })
   const [status, setStatus] = useState(null)
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')

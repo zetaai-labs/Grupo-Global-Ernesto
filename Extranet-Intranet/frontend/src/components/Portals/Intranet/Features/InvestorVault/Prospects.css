@@ -87,10 +87,27 @@
 
 .prospect-filters {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  align-items: center;
   gap: 8px;
   margin-bottom: 14px;
+}
+
+.prospect-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.prospect-filter-row > * {
+  flex: 1 1 150px;
+}
+
+.prospect-filter-row > button {
+  flex: 0 0 auto;
+}
+
+.prospect-filter-row .prospect-search {
+  flex: 2 1 240px;
 }
 
 .prospect-filters input:not([type='checkbox']),
@@ -248,4 +265,233 @@
     flex-direction: column;
     align-items: stretch;
   }
+}
+
+/* Sectors read from the fund description, including the Gasbit categories. */
+.prospect-categories {
+  display: block;
+  margin-top: 2px;
+  color: var(--tc-fg-4338ca, #4338ca);
+  font-weight: 600;
+}
+
+/* Sections: one short list per kind of work. */
+.prospect-sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.prospect-sections button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.prospect-sections button b {
+  min-width: 26px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--background);
+  font-size: 12px;
+  text-align: center;
+}
+
+.prospect-sections button.active {
+  border-color: var(--purple);
+  background: var(--purple);
+  color: #ffffff;
+}
+
+.prospect-sections button.active b {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* Table with pages */
+.prospect-table-wrap {
+  padding: 0;
+  overflow: hidden;
+}
+
+.prospect-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.prospect-table th {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--background);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.prospect-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: middle;
+}
+
+.prospect-table .num {
+  text-align: right;
+}
+
+.prospect-table td[data-label] {
+  overflow-wrap: anywhere;
+}
+
+.prospect-table tbody tr {
+  cursor: pointer;
+}
+
+.prospect-table tbody tr:hover,
+.prospect-table tbody tr.selected {
+  background: var(--purple-soft);
+}
+
+.prospect-name {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.prospect-name:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
+}
+
+.prospect-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.prospect-tags em {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--purple-soft);
+  color: var(--tc-fg-4338ca, #4338ca);
+  font-size: 11px;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.prospect-empty {
+  padding: 24px;
+  text-align: center;
+}
+
+.prospect-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.prospect-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.prospect-pages button,
+.prospect-pager select {
+  min-width: 34px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.prospect-pages button.active {
+  border-color: var(--purple);
+  background: var(--purple);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.prospect-pages button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.prospect-gap {
+  padding: 0 4px;
+  color: var(--muted);
+}
+
+/* Details open in a side panel over the list. */
+.prospect-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.prospect-drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(10, 12, 24, 0.42);
+  cursor: pointer;
+}
+
+.prospect-drawer .vault-detail {
+  position: relative;
+  width: min(560px, 100%);
+  height: 100%;
+  margin: 0;
+  padding: 22px 24px 32px;
+  background: var(--surface);
+  overflow-y: auto;
+  border-radius: 0;
+  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.2);
+  animation: prospect-drawer-in 0.2s ease-out both;
+}
+
+@keyframes prospect-drawer-in {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prospect-drawer .vault-detail { animation: none; }
+}
+
+/* Phones: each row becomes a small card. */
+@media (max-width: 760px) {
+  .prospect-table thead { display: none; }
+  .prospect-table tr { display: grid; gap: 4px; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+  .prospect-table td { display: flex; justify-content: space-between; gap: 12px; padding: 0; border: 0; }
+  .prospect-table td::before { content: attr(data-label); color: var(--muted); font-size: 11px; }
+  .prospect-table td:first-child::before { content: none; }
+  .prospect-table .num { text-align: left; }
 }

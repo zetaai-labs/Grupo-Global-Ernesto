@@ -1,5 +1,6 @@
 import { query } from '../config/database.js'
 import { CORRIDORS } from '../config/roles.js'
+import { SECTOR_NAMES } from '../config/sectors.js'
 
 /**
  * B2B matchmaking (Technical Spec §2.2): every person becomes a vector built from their
@@ -25,7 +26,6 @@ export const complementary = (a, b) => Boolean(a && b && a !== b && (COMPLEMENTS
 
 const humanize = (code) => String(code || '').replaceAll('_', ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase())
 const CORRIDOR_NAMES = Object.fromEntries(CORRIDORS)
-const SECTOR_NAMES = { FINTECH: 'Fintech', REAL_ESTATE: 'Real estate', HEALTHCARE: 'Healthcare', CYBERSECURITY: 'Cybersecurity', CROSS_BORDER_TRADE: 'Cross-border trade' }
 const sectorName = (code) => SECTOR_NAMES[code] || humanize(code)
 const corridorName = (code) => CORRIDOR_NAMES[code] || humanize(code)
 

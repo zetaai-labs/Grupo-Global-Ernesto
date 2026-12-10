@@ -67,7 +67,24 @@ FRONTEND_ORIGIN=https://app.grupoglobalplataformabilateral.com.es
 FRONTEND_DIST=public
 TRUST_PROXY_HOPS=1
 WEBAUTHN_RP_ID=app.grupoglobalplataformabilateral.com.es
+MFA_ENFORCE=true
 ```
+
+`MFA_ENFORCE=true` makes two-step sign-in compulsory for Super Admin, Tech Admin, HR and Finance
+(Schema Document §4.2, Technical Spec §3.1). Never leave it off on the live server.
+
+**Sign in with Google / Microsoft / LinkedIn (optional, can be added any time).** Each button appears on the
+sign-in page only once its keys are set. Add `OAUTH_PUBLIC_URL=https://app.grupoglobalplataformabilateral.com.es`, then:
+
+| Provider | Where to create the app | Callback address to register | Settings |
+|---|---|---|---|
+| Google | Google Cloud Console → APIs & Services → Credentials → OAuth client (Web) | `…/api/auth/oidc/google/callback` | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
+| Microsoft | Entra admin center → App registrations (accounts in any directory + personal) | `…/api/auth/oidc/microsoft/callback` | `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` |
+| LinkedIn | LinkedIn Developers → app → "Sign In with LinkedIn using OpenID Connect" | `…/api/auth/oidc/linkedin/callback` | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` |
+
+Only people who already have an account can sign in this way (matched by a verified email); nobody gets an
+account from Google, Microsoft or LinkedIn alone. For Microsoft, add the optional claim `xms_edov` in the app's
+token configuration, and put Grupo Global's own tenant ID in `MICROSOFT_TRUSTED_TENANTS`.
 
 Then: **NPM install** → **Ejecutar script** → `db:migrate` → **Reiniciar app**.
 Never run `db:seed` on this server: it creates demo accounts.
@@ -80,15 +97,18 @@ Never run `db:seed` on this server: it creates demo accounts.
 npm run admin:create -- --email <Ernesto's email> --name "Ernesto Morilla Campos" --org "Grupo Global Plataforma Bilateral (A.M.M. Servicios)" --tax-id G29837838 --country ESP
 ```
 
-Confirm the legal name and tax ID with Ernesto first. After the first sign-in, change the password and set up
-two-step sign-in under **Security**. Remove `ADMIN_INITIAL_PASSWORD` afterwards.
+Confirm the legal name and tax ID with Ernesto first. On the first sign-in the platform forces two-step
+sign-in setup (authenticator app or security key) before anything else opens. Then change the password under
+**Security**. Remove `ADMIN_INITIAL_PASSWORD` afterwards.
 
 ## 6. Check
 
 - https://app.grupoglobalplataformabilateral.com.es/api/health → `{"status":"success"…}`
 - https://app.grupoglobalplataformabilateral.com.es → the login page, with the 🔒
 - Sign in as the admin, open **Team Chat** (live updates) and **Integrations** (what is still off)
-- Investor Vault → Prospects → **Import list** with the Gatsbie Excel
+- Investor Vault → Prospects → **Import list** with the Gatsbie Excel (`investor_matches_200_results.xlsx`).
+  Or by SSH in the `backend` folder: `npm run prospects:import -- --file /path/investor_matches_200_results.xlsx`.
+  Running it again updates the same firms; it never duplicates them. Delete the uploaded Excel from the server afterwards.
 
 ## Updating later
 

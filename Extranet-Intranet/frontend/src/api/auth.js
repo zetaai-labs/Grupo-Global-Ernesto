@@ -67,6 +67,12 @@ function forgetAlerts(token, apiBase) {
     .catch(() => {})
 }
 
+/** One active session per account: this device was signed out because the account signed in elsewhere. */
+export function leaveReplacedSession() {
+  clearSession()
+  if (!window.location.pathname.startsWith('/login')) window.location.assign('/login?ended=device')
+}
+
 export function clearSession() {
   const apiBase = import.meta.env.VITE_API_BASE_URL || '/api'
   forgetAlerts(getToken(), apiBase)
@@ -80,9 +86,15 @@ export function clearSession() {
   window.sessionStorage.removeItem(USER_KEY)
 }
 
+/** Staff who may also open the other portal, to see it as members do (Super Admin → Extranet). */
+export const PORTAL_VISITORS = {
+  intranet: [],
+  extranet: ['admin'],
+}
+
 export function canAccessPortal(portal, role) {
-  const allowed = PORTAL_ROLES[portal]
-  return Boolean(allowed && allowed.includes(String(role || '').toLowerCase()))
+  const who = String(role || '').toLowerCase()
+  return Boolean(PORTAL_ROLES[portal]?.includes(who) || PORTAL_VISITORS[portal]?.includes(who))
 }
 
 /** Updates the signed-in user's stored details (e.g. a new profile photo) in whichever storage holds them. */

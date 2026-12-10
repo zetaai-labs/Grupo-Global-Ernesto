@@ -5,10 +5,12 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { startAuthentication } from '@simplewebauthn/browser'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import api from '../../api/client'
-import { saveSession, PORTAL_ROLES } from '../../api/auth'
+import { saveSession, PORTAL_ROLES, canAccessPortal } from '../../api/auth'
 import './Login.css'
 import { translateServer } from '../../i18n/serverMessages'
 import AssistantWidget from '../Portals/Shared/assistant/AssistantWidget'
+import { PORTALS, readPortalChoice, regionLabel } from './portalChoice'
+import { PROVIDER_LOGOS } from './ProviderLogos'
 
 // Local development only: /login?as=<role> signs in for the role launcher. Nothing shows on the page,
 // and production builds do not contain it.
@@ -142,7 +144,8 @@ function ShieldIcon() {
 }
 
 function destinationFor(role, requested) {
-  if (requested === 'intranet' || requested === 'extranet') return `/${requested}`
+  // Only go to the chosen portal if this account may open it; otherwise its own portal (never a 403).
+  if ((requested === 'intranet' || requested === 'extranet') && canAccessPortal(requested, role)) return `/${requested}`
   if (PORTAL_ROLES.extranet.includes(String(role))) return '/extranet'
   return '/intranet'
 }
@@ -158,7 +161,10 @@ function Login() {
   const t = useT()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const requestedWorkspace = searchParams.get('workspace')
+  const choice = readPortalChoice()
+  // The side chosen on /access (or passed back by a provider sign-in), else no preference.
+  const requestedWorkspace = PORTALS[searchParams.get('workspace')] ? searchParams.get('workspace') : (choice?.workspace || null)
+  const chosenRegion = choice?.workspace === requestedWorkspace ? regionLabel(requestedWorkspace, choice.region) : ''
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -169,8 +175,10 @@ function Login() {
   const [mfaToken, setMfaToken] = useState('')
   const [mfaCode, setMfaCode] = useState('')
   const [mfaMethods, setMfaMethods] = useState({ totp: true, webauthn: false })
-  const [ssoProvider, setSsoProvider] = useState('')
+  const [providers, setProviders] = useState([])
   const ssoHandled = useRef(false)
+  const allowedWays = requestedWorkspace ? PORTALS[requestedWorkspace].providers : Object.keys(PROVIDER_LOGOS)
+  const signInWays = providers.filter((p) => allowedWays.includes(p.id))
 
   const finishLogin = (payload, keepSignedIn) => {
     if (payload.mfa_required) {
@@ -195,13 +203,16 @@ function Login() {
 
   useEffect(() => {
     api.get('/auth/oidc/status')
-      .then((response) => setSsoProvider(response.data?.data?.enabled ? response.data.data.provider : ''))
+      .then((response) => setProviders(response.data?.data?.providers || []))
       .catch(() => {})
     if (ssoHandled.current) return
     ssoHandled.current = true
     const failure = searchParams.get('sso_error')
     const consent = searchParams.get('consent')
-    if (consent === 'declined' || consent === 'withdrawn') {
+    if (searchParams.get('ended') === 'device') {
+      setError(t('This account signed in on another device, so this session was closed. Only one session per account is allowed.'))
+      window.history.replaceState(null, '', '/login')
+    } else if (consent === 'declined' || consent === 'withdrawn') {
       setError(t(consent === 'declined'
         ? 'You declined the privacy policy, so you have been signed out. Sign in again whenever you are ready to accept it.'
         : 'Your acceptance was withdrawn and you have been signed out. To use the platform again, sign in and accept the privacy policy.'))
@@ -344,7 +355,36 @@ function Login() {
           <h2>{t('Welcome to Global Group')}</h2>
           <p className="login-subtitle">{t('Sign in to access your workspace.')}</p>
 
+          <div className="login-portal-chip">
+            {requestedWorkspace ? (
+              <span>
+                <b>{t(PORTALS[requestedWorkspace].title)}</b>
+                {chosenRegion && <> · {t(chosenRegion)}</>}
+              </span>
+            ) : (
+              <span>{t('Intranet or Extranet?')}</span>
+            )}
+            <Link to="/access">{requestedWorkspace ? t('Change') : t('Choose')}</Link>
+          </div>
+
           {error && <div className="login-error">{translateServer(error)}</div>}
+
+          {!mfaToken && signInWays.length > 0 && (
+            <div className="login-providers">
+              {signInWays.map(({ id, label }) => {
+                const Logo = PROVIDER_LOGOS[id]
+                const path = id === 'sso' ? '/auth/oidc/start' : `/auth/oidc/${id}/start`
+                const query = requestedWorkspace ? `?workspace=${requestedWorkspace}` : ''
+                return (
+                  <a key={id} className={`login-provider login-provider--${id}`} href={`${api.defaults.baseURL}${path}${query}`}>
+                    {Logo && <Logo />}
+                    <span>{t('Continue with {provider}', { provider: label })}</span>
+                  </a>
+                )
+              })}
+              <div className="login-or"><span /> {t('or with your email')} <span /></div>
+            </div>
+          )}
 
           {mfaToken ? (
             <form onSubmit={verifyMfa} className="login-form">
@@ -432,11 +472,7 @@ function Login() {
               <SignInIcon />
               {loading ? t('Signing in…') : t('Sign In')}
             </button>
-            {ssoProvider && (
-              <a className="login-sso" href={`${api.defaults.baseURL}/auth/oidc/start`}>
-                {t('Continue with {provider}', { provider: ssoProvider })}
-              </a>
-            )}
+            {requestedWorkspace !== 'intranet' && (
             <div className="login-join">
               <p className="login-join-title">{t('New to Grupo Global?')}</p>
               <Link to="/onboarding" className="login-join-button">
@@ -451,6 +487,8 @@ function Login() {
               </ul>
               <small>{t('Our compliance team reviews every request and emails your access.')} {t('Employees get their account from HR.')}</small>
             </div>
+            )}
+            {requestedWorkspace === 'intranet' && <p className="login-staff-note">{t('Employees get their account from HR.')}</p>}
           </form>
           )}
 

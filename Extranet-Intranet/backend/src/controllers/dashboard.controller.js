@@ -43,7 +43,7 @@ export async function getDashboard(req, res) {
 // ---------------------------------------------------------------------------
 
 async function presidentialConsole() {
-  const [orgs, crm, projects, investors, revenue, attention, recent] = await Promise.all([
+  const [orgs, crm, projects, investors, prospects, revenue, attention, recent] = await Promise.all([
     single(`SELECT COUNT(*) FILTER (WHERE verification_status = 'VERIFIED')::int AS verified,
                    COUNT(*) FILTER (WHERE verification_status = 'PENDING')::int AS pending FROM organizations`),
     single(`SELECT COALESCE(SUM(estimated_value_eur) FILTER (WHERE pipeline_stage IN ('LEAD', 'PROPOSAL', 'DUE_DILIGENCE')), 0)::float AS open_value,
@@ -51,6 +51,8 @@ async function presidentialConsole() {
             FROM crm_relationships`),
     single(`SELECT COUNT(*) FILTER (WHERE phase <> 'COMPLETED')::int AS active FROM projects_programs`),
     single("SELECT COUNT(*)::int AS total FROM investors_vault WHERE status = 'ACTIVE'"),
+    // Prospects from an imported investor list that are still open (not yet an investor record, not declined).
+    single("SELECT COUNT(*)::int AS total FROM vault_prospects WHERE investor_id IS NULL AND stage <> 'NOT_INTERESTED'"),
     single(`SELECT COALESCE(SUM(CASE WHEN kind = 'SALE' THEN amount_eur ELSE -amount_eur END), 0)::float AS total
             FROM membership_revenue_shares WHERE booked_at >= date_trunc('year', now())`),
     attentionItems(),
@@ -67,7 +69,7 @@ async function presidentialConsole() {
       { label: 'Open pipeline', value: crm.open_value, format: 'eur', note: 'Lead → due diligence', link: '/intranet/crm' },
       { label: 'Active contracts', value: crm.active_value, format: 'eur', note: 'CRM value', link: '/intranet/crm' },
       { label: 'Active projects', value: projects.active, note: 'Across corridors', link: '/intranet/projects' },
-      { label: 'Investors in vault', value: investors.total, note: 'Confidential records', link: '/intranet/investor-vault' },
+      { label: 'Investors in vault', value: investors.total + prospects.total, note: '{signed} signed · {prospects} prospects to contact', noteValues: { signed: investors.total, prospects: prospects.total }, link: '/intranet/investor-vault' },
     ],
   }
 }

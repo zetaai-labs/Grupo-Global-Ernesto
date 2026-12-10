@@ -16,7 +16,7 @@ const TABS = [
   ['customers', 'Customers'],
   ['distributors', 'Franchises & Distributors'],
 ]
-const TERRITORIES = ['GLOBAL', 'SPAIN_EU', 'INDIA', 'UAE_DUBAI', 'LATAM', 'USA_CAN', 'MOROCCO']
+const TERRITORIES = ['GLOBAL', 'SPAIN_EU', 'INDIA', 'UAE_DUBAI', 'LATAM', 'USA_CAN', 'MOROCCO', 'AFRICA']
 const STATUS_ACTION = { PROCESSING: 'Start processing', SHIPPED: 'Mark shipped', DELIVERED: 'Mark delivered', CANCELLED: 'Cancel order' }
 const inDays = (days) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10)
 const EMPTY_PRODUCT = { sku: '', name: '', category: 'General', unit_price_eur: '', tax_rate: 21, stock_qty: 0, description: '', specifications: '' }

@@ -100,7 +100,7 @@ export async function persistUpload(req, _res, next) {
   }
 }
 
-function contentDisposition(name) {
+export function contentDisposition(name) {
   const fallback = String(name).replace(/[^\x20-\x7e]/g, '_').replace(/"/g, "'")
   return `attachment; filename="${fallback}"; filename*=UTF-8''${encodeURIComponent(name)}`
 }

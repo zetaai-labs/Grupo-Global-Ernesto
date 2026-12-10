@@ -31,6 +31,7 @@ const pageNames = {
   zylax: 'ZYLAX Suite',
   projects: 'Projects & Programs',
   'investor-vault': 'Investor Vault',
+  gasbit: 'Grupo Global Gasbit',
   ethics: 'Ethics & Compliance',
   community: 'Community',
   courses: 'Courses & Events',

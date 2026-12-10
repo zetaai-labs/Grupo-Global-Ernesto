@@ -5,6 +5,7 @@ import { config } from '../config/env.js'
 import { writeAudit } from '../services/audit.js'
 import { notify, notifyRoles } from '../services/notification.service.js'
 import { orgPredicate } from '../services/scope.js'
+import { CORRIDORS } from '../config/roles.js'
 
 /** CRM relationships and pipelines (Schema Document §4.3). */
 
@@ -241,7 +242,7 @@ const leadSchema = z.object({
   contact_name: z.string().trim().min(2).max(255),
   contact_email: z.string().trim().email(),
   country: z.string().trim().length(3).default('ESP'),
-  region_corridor: z.enum(['SPAIN_EU', 'INDIA', 'UAE_DUBAI', 'LATAM', 'USA_CAN', 'MOROCCO']).default('SPAIN_EU'),
+  region_corridor: z.enum(CORRIDORS.map(([code]) => code).filter((code) => code !== 'GLOBAL')).default('SPAIN_EU'),
   interest: z.enum(CONTACT_TYPES).default('CLIENT'),
   message: z.string().trim().max(5000).optional(),
 })

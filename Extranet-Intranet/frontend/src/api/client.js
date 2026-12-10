@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { getToken, clearSession } from './auth'
+import { getToken, clearSession, leaveReplacedSession } from './auth'
 import { translate } from '../i18n'
 import { requireConsent } from '../components/Portals/Shared/privacy/consentEvents'
 
@@ -31,7 +31,9 @@ api.interceptors.response.use(
       const portal = window.location.pathname.startsWith('/extranet') ? 'extranet' : 'intranet'
       window.location.assign(`/${portal}/security?required=1`)
     }
-    if (error.response?.status === 401 && typeof window !== 'undefined') {
+    if (error.response?.status === 401 && data?.code === 'SESSION_REPLACED' && typeof window !== 'undefined') {
+      leaveReplacedSession()
+    } else if (error.response?.status === 401 && typeof window !== 'undefined') {
       clearSession()
       if (!window.location.pathname.startsWith('/login')) {
         window.location.assign('/login')

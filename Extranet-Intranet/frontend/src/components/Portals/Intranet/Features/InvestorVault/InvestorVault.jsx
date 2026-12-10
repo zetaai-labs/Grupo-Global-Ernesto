@@ -5,8 +5,8 @@ import './InvestorVault.css'
 import ProspectsTab, { RoomMatches } from './ProspectsTab'
 import { money } from './prospectFormat'
 import { translateServer } from '../../../../../i18n/serverMessages'
+import { SECTOR_LABELS } from '../../../Shared/sectors'
 
-const SECTOR_LABELS = { FINTECH: 'Fintech', REAL_ESTATE: 'Real estate', HEALTHCARE: 'Healthcare', CYBERSECURITY: 'Cybersecurity', CROSS_BORDER_TRADE: 'Cross-border trade' }
 const TICKETS = ['EUR 100K-500K', 'EUR 500K-1M', 'EUR 1M-5M', 'EUR 5M+']
 const EMPTY_INVESTOR = { org_id: '', investment_ticket_range: 'EUR 1M-5M', sector_focus: [], nda_signed: false, full_name: '', email: '', phone: '', nationality: '', bank_name: '', iban: '', notes: '' }
 const EMPTY_ROOM = { title: '', summary: '', sector: 'REAL_ESTATE', ticket_range: '', target_amount_eur: '', location: '', keywords: '' }
@@ -42,6 +42,14 @@ function InvestorVault() {
 
   useEffect(() => {
     load()
+    // Show the prospects count on its tab straight away, and open that tab while there are no investors yet.
+    Promise.all([api.get('/vault/prospects'), api.get('/vault/investors')])
+      .then(([prospects, investorList]) => {
+        const count = (prospects.data?.data || []).length
+        setProspectCount(count)
+        if (count > 0 && !(investorList.data?.data || []).length) setTab((current) => (current === 'investors' ? 'prospects' : current))
+      })
+      .catch(() => {})
     api.get('/organizations', { params: { type: 'INVESTOR', status: 'VERIFIED' } })
       .then((response) => setInvestorOrgs(response.data?.data || []))
       .catch(() => {})

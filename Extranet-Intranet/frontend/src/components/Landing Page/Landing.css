@@ -335,7 +335,7 @@
   margin: 20px auto 0;
   padding: 15px;
   text-align: left;
-  background: white;
+  background: var(--tc-bg-ffffff, #fff);
   border: 1px solid var(--border);
   border-radius: 14px;
   box-shadow: 0 10px 30px rgba(30, 25, 70, 0.06);
@@ -416,7 +416,7 @@
   padding: 10px 14px;
   border: 1px solid var(--border);
   border-radius: 30px;
-  background: white;
+  background: var(--tc-bg-ffffff, #fff);
   color: var(--tc-fg-747286, #747286);
   font-size: 9px;
   font-weight: 800;
@@ -1254,4 +1254,43 @@
   .landing-navbar {
     padding: 12px 12px;
   }
+}
+
+/* Dark mode: the page sets its own light-mode text colours above, so give dark ones back
+   and replace the fixed white panels (the client could not read titles and region cards). */
+:root[data-theme='dark'] .landing-page {
+  --text: #ececf4;
+  --muted: #a9abbe;
+  --border: #353540;
+  --green: #5fd3a5;
+}
+
+:root[data-theme='dark'] .landing-navbar {
+  border-bottom-color: rgba(53, 53, 64, 0.9);
+  background: rgba(20, 21, 28, 0.82);
+}
+
+:root[data-theme='dark'] .workspace-option,
+:root[data-theme='dark'] .landing-information,
+:root[data-theme='dark'] .landing-footer,
+:root[data-theme='dark'] .global-region-card {
+  background: rgba(30, 31, 42, 0.9);
+}
+
+:root[data-theme='dark'] .global-region-card.region-active,
+:root[data-theme='dark'] .global-region-detail {
+  background: #232436;
+}
+
+:root[data-theme='dark'] .region-flag {
+  color: var(--text);
+}
+
+:root[data-theme='dark'] .region-name {
+  color: #f2f2f8;
+}
+
+:root[data-theme='dark'] .region-label,
+:root[data-theme='dark'] .region-card-number {
+  color: #a9abbe;
 }

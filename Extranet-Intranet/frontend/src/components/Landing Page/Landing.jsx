@@ -187,7 +187,7 @@ function Landing() {
           <button
             type="button"
             className="landing-signin"
-            onClick={() => navigate('/login')}
+            onClick={() => navigate('/access')}
           >
             {t("Sign In")}
           </button>

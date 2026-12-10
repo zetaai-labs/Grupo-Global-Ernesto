@@ -3,6 +3,7 @@ import api from '../../../../../api/client'
 import { dateLocale } from '../../../../../i18n'
 import { money } from './prospectFormat'
 import './Prospects.css'
+import { SECTOR_LABELS, SECTOR_OPTIONS } from '../../../Shared/sectors'
 
 const STAGE_LABELS = {
   NOT_CONTACTED: 'Not contacted',
@@ -32,8 +33,72 @@ const REASON_LABELS = {
   GLOBAL: 'Invests globally',
 }
 
+// Information filter: what the list says is not trusted until Grupo Global checks it.
+const VERIFY_LABELS = {
+  UNVERIFIED: 'Not verified',
+  VERIFIED: 'Verified',
+  MISMATCH: 'Does not match',
+}
+
 const SCORE_FILTERS = [0, 40, 50, 60, 70]
-const EMPTY_FILTERS = { search: '', minScore: 0, stage: '', amount: '', sector: '', region: '', onlyIssues: false }
+const EMPTY_FILTERS = { search: '', minScore: 0, stage: '', category: '', verification: '', amount: '', sector: '', region: '' }
+
+// The list is split into sections, so each kind of work has its own short list.
+const IN_PROGRESS = ['CONTACTED', 'INTERESTED', 'NDA_SIGNED', 'IN_DEAL_ROOM']
+const SECTIONS = [
+  ['ALL', 'All', () => true],
+  ['READY', 'Ready to contact', (item) => !item.data_issues.length && item.stage === 'NOT_CONTACTED'],
+  ['CHECK', 'Needs checking', (item) => item.data_issues.length > 0],
+  ['VERIFIED', 'Verified', (item) => item.verification_status === 'VERIFIED'],
+  ['ACTIVE', 'In progress', (item) => IN_PROGRESS.includes(item.stage)],
+  ['CLOSED', 'Not interested', (item) => item.stage === 'NOT_INTERESTED'],
+]
+const SORTS = {
+  score: ['Best match first', (a, b) => (b.match_score ?? -1) - (a.match_score ?? -1)],
+  name: ['Name A–Z', (a, b) => a.firm_name.localeCompare(b.firm_name)],
+  ticket: ['Biggest investment first', (a, b) => (b.ticket_max_eur || b.ticket_min_eur || 0) - (a.ticket_max_eur || a.ticket_min_eur || 0)],
+}
+const PAGE_SIZES = [20, 50]
+
+/** Page numbers to show: first, last, and the ones around the current page. */
+function pageList(page, pages) {
+  const wanted = new Set([1, pages, page - 1, page, page + 1].filter((n) => n >= 1 && n <= pages))
+  const sorted = [...wanted].sort((a, b) => a - b)
+  return sorted.flatMap((n, index) => (index && n - sorted[index - 1] > 1 ? ['…', n] : [n]))
+}
+
+function VerifyPill({ status, t }) {
+  if (status === 'VERIFIED') return <span className="vault-pill ok">✓ {t('Verified')}</span>
+  if (status === 'MISMATCH') return <span className="vault-pill warn">≠ {t('Does not match')}</span>
+  return null
+}
+
+function VerificationBox({ item, t, act, load }) {
+  const [status, setStatus] = useState(item.verification_status === 'VERIFIED' ? 'MISMATCH' : 'VERIFIED')
+  const [note, setNote] = useState('')
+  const save = (event) => {
+    event.preventDefault()
+    act(() => api.patch(`/vault/prospects/${item.prospect_id}`, { verification_status: status, verification_note: note || undefined }), () => { setNote(''); load() })
+  }
+  return (
+    <div className="prospect-verify">
+      <h3>{t('Verification')}</h3>
+      <p className="vault-muted">
+        <strong>{t(VERIFY_LABELS[item.verification_status] || 'Not verified')}</strong>
+        {item.verified_at && ` · ${new Date(item.verified_at).toLocaleDateString(dateLocale())}`}
+        {' — '}{t('Check what the list says (investment size, location, people) against what the investor tells you before trusting it.')}
+      </p>
+      <form className="prospect-note" onSubmit={save}>
+        <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label={t('Verification')}>
+          {Object.entries(VERIFY_LABELS).map(([code, label]) => <option key={code} value={code}>{t(label)}</option>)}
+        </select>
+        <textarea value={note} onChange={(e) => setNote(e.target.value)} rows="2" maxLength={4000} required={status === 'MISMATCH'}
+          placeholder={status === 'MISMATCH' ? t('What did not match? e.g. Says €2M on the call, the list says €5M') : t('How was it checked? (optional) e.g. Video call with the partner on 9 Dec')} />
+        <button type="submit">{t('Save check')}</button>
+      </form>
+    </div>
+  )
+}
 
 const ticketRange = (item) => {
   const low = money(item.ticket_min_eur)
@@ -172,8 +237,10 @@ function ProspectDetail({ id, t, onClose, onChanged, setNotice }) {
       <p className="prospect-issues">
         {item.match_score !== null && <span className="vault-pill ok">{t('Match score')} {item.match_score}{item.quick_score ? ` (${t('quick')})` : ''}</span>}
         {item.verdict && <span className="vault-pill">{t(item.verdict)}</span>}
+        <VerifyPill status={item.verification_status} t={t} />
         <IssuePills codes={item.data_issues} t={t} />
       </p>
+      <VerificationBox key={`${item.prospect_id}-${item.verification_status}`} item={item} t={t} act={act} load={load} />
       <label className="prospect-stage">{t('Stage')}
         <select value={item.stage} onChange={(e) => act(() => api.patch(`/vault/prospects/${item.prospect_id}`, { stage: e.target.value }), load)}>
           {Object.entries(STAGE_LABELS).map(([code, label]) => <option key={code} value={code}>{t(label)}</option>)}
@@ -230,7 +297,9 @@ function ProspectDetail({ id, t, onClose, onChanged, setNotice }) {
       <h3>{t('Investor record')}</h3>
       {item.investor_id
         ? <p className="vault-muted">✓ {t('This fund has an investor record. Give it deal-room access from the Deal rooms tab.')}</p>
-        : (
+        : item.verification_status !== 'VERIFIED'
+          ? <p className="vault-muted">{t('Verify this fund first (Verification, above). Only checked investors can get an investor record.')}</p>
+          : (
           <form className="prospect-note" onSubmit={(e) => { e.preventDefault(); act(() => api.post(`/vault/prospects/${item.prospect_id}/investor`, email ? { email } : {}), load) }}>
             <p className="vault-muted">{t('When the fund is interested, create an investor record so it can sign the NDA and see a deal room.')}</p>
             <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t('Email to use (optional: main contact by default)')} />
@@ -251,6 +320,11 @@ export default function ProspectsTab({ t, setNotice, focusId, onFocusDone, onCha
   const [filters, setFilters] = useState(EMPTY_FILTERS)
   const [selected, setSelected] = useState(null)
   const [importing, setImporting] = useState(false)
+  const [section, setSection] = useState('ALL')
+  const [sort, setSort] = useState('score')
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(20)
+  const [moreFilters, setMoreFilters] = useState(false)
 
   const load = useCallback(async () => {
     try {
@@ -271,22 +345,40 @@ export default function ProspectsTab({ t, setNotice, focusId, onFocusDone, onCha
       onFocusDone?.()
     }
   }, [focusId, onFocusDone])
+  useEffect(() => {
+    if (!selected) return undefined
+    const close = (event) => { if (event.key === 'Escape') setSelected(null) }
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
+  }, [selected])
 
-  const shown = useMemo(() => {
+  const filtered = useMemo(() => {
     const has = (value, word) => !word || String(value || '').toLowerCase().includes(word.trim().toLowerCase())
     const amount = Number(filters.amount) * 1e6
     return items.filter((item) => (
       has([item.firm_name, item.location, item.sectors].join(' '), filters.search)
       && (item.match_score || 0) >= filters.minScore
       && (!filters.stage || item.stage === filters.stage)
+      && (!filters.category || (item.categories || []).includes(filters.category))
+      && (!filters.verification || item.verification_status === filters.verification)
       && has(item.sectors, filters.sector)
       && has([item.target_locations, item.location].join(' '), filters.region)
-      && (!filters.onlyIssues || item.data_issues.length > 0)
       && (!amount || (item.ticket_min_eur && amount >= item.ticket_min_eur && amount <= (item.ticket_max_eur || item.ticket_min_eur)))
     ))
   }, [items, filters])
 
-  const set = (key) => (event) => setFilters({ ...filters, [key]: event.target.type === 'checkbox' ? event.target.checked : event.target.value })
+  const counts = useMemo(() => Object.fromEntries(SECTIONS.map(([key, , test]) => [key, filtered.filter(test).length])), [filtered])
+  const inSection = useMemo(() => {
+    const test = SECTIONS.find(([key]) => key === section)[2]
+    return filtered.filter(test).sort(SORTS[sort][1])
+  }, [filtered, section, sort])
+  const pages = Math.max(1, Math.ceil(inSection.length / pageSize))
+  const current = Math.min(page, pages)
+  const pageItems = inSection.slice((current - 1) * pageSize, current * pageSize)
+  const filtersOn = JSON.stringify(filters) !== JSON.stringify(EMPTY_FILTERS)
+
+  const update = (next) => { setFilters(next); setPage(1) }
+  const set = (key) => (event) => update({ ...filters, [key]: event.target.value })
   const changed = async () => {
     await load()
     await onChanged?.()
@@ -308,43 +400,124 @@ export default function ProspectsTab({ t, setNotice, focusId, onFocusDone, onCha
       )}
 
       {items.length > 0 && (
-        <div className="feature-panel prospect-filters" role="search">
-          <input value={filters.search} onChange={set('search')} placeholder={t('Search name, city or sector')} aria-label={t('Search')} />
-          <select value={filters.minScore} onChange={(e) => setFilters({ ...filters, minScore: Number(e.target.value) })} aria-label={t('Match score')}>
-            {SCORE_FILTERS.map((score) => <option key={score} value={score}>{score ? `${t('Score')} ${score}+` : t('Any score')}</option>)}
-          </select>
-          <select value={filters.stage} onChange={set('stage')} aria-label={t('Stage')}>
-            <option value="">{t('All stages')}</option>
-            {Object.entries(STAGE_LABELS).map(([code, label]) => <option key={code} value={code}>{t(label)}</option>)}
-          </select>
-          <input type="number" min="0" step="0.1" value={filters.amount} onChange={set('amount')} placeholder={t('Can invest (€ millions)')} aria-label={t('Can invest (€ millions)')} />
-          <input value={filters.sector} onChange={set('sector')} placeholder={t('Sector, e.g. hotel')} aria-label={t('Sector')} />
-          <input value={filters.region} onChange={set('region')} placeholder={t('Region, e.g. Spain')} aria-label={t('Region')} />
-          <label className="vault-check"><input type="checkbox" checked={filters.onlyIssues} onChange={set('onlyIssues')} /> {t('Only ones that need checking')}</label>
-          <span className="vault-muted">{t('Showing')} {shown.length} / {items.length}</span>
-          <button type="button" onClick={() => setFilters(EMPTY_FILTERS)}>{t('Clear filters')}</button>
-        </div>
-      )}
-
-      {items.length > 0 && (
-        <div className="vault-layout">
-          <div className="feature-panel vault-list">
-            {shown.map((item) => (
-              <button type="button" key={item.prospect_id} className={`vault-row ${selected === item.prospect_id ? 'selected' : ''}`} onClick={() => setSelected(item.prospect_id)}>
-                <span>
-                  <strong>{item.firm_name}</strong>
-                  <small>{[item.location, item.ticket_text || t('size unknown'), t(STAGE_LABELS[item.stage])].filter(Boolean).join(' · ')}</small>
-                </span>
-                <span className="prospect-pills">
-                  {item.data_issues.length > 0 && <span className="vault-pill warn" title={item.data_issues.map((code) => t(ISSUE_LABELS[code] || code)).join(', ')}>⚠ {item.data_issues.length}</span>}
-                  <span className={`vault-pill ${(item.match_score || 0) >= 60 ? 'ok' : ''}`}>{item.match_score ?? '—'}</span>
-                </span>
+        <>
+          <div className="prospect-sections" role="tablist" aria-label={t('Sections')}>
+            {SECTIONS.map(([key, label]) => (
+              <button key={key} type="button" role="tab" aria-selected={section === key} className={section === key ? 'active' : ''} onClick={() => { setSection(key); setPage(1) }}>
+                {t(label)} <b>{counts[key]}</b>
               </button>
             ))}
-            {!shown.length && <p className="vault-muted">{t('No funds match these filters.')}</p>}
           </div>
-          {selected && <ProspectDetail key={selected} id={selected} t={t} setNotice={setNotice} onChanged={changed} onClose={() => { setSelected(null); load() }} />}
-        </div>
+
+          <div className="feature-panel prospect-filters" role="search">
+            <div className="prospect-filter-row">
+              <input className="prospect-search" value={filters.search} onChange={set('search')} placeholder={t('Search name, city or sector')} aria-label={t('Search')} />
+              <select value={filters.category} onChange={set('category')} aria-label={t('Category')}>
+                <option value="">{t('All categories')}</option>
+                {SECTOR_OPTIONS.map(([code, label]) => <option key={code} value={code}>{t(label)}</option>)}
+              </select>
+              <select value={filters.minScore} onChange={(e) => update({ ...filters, minScore: Number(e.target.value) })} aria-label={t('Match score')}>
+                {SCORE_FILTERS.map((score) => <option key={score} value={score}>{score ? `${t('Score')} ${score}+` : t('Any score')}</option>)}
+              </select>
+              <select value={sort} onChange={(e) => { setSort(e.target.value); setPage(1) }} aria-label={t('Sort')}>
+                {Object.entries(SORTS).map(([key, [label]]) => <option key={key} value={key}>{t(label)}</option>)}
+              </select>
+              <button type="button" aria-expanded={moreFilters} onClick={() => setMoreFilters((open) => !open)}>
+                {moreFilters ? t('Fewer filters') : t('More filters')}
+              </button>
+              {filtersOn && <button type="button" onClick={() => update(EMPTY_FILTERS)}>{t('Clear filters')}</button>}
+            </div>
+            {moreFilters && (
+              <div className="prospect-filter-row">
+                <select value={filters.stage} onChange={set('stage')} aria-label={t('Stage')}>
+                  <option value="">{t('All stages')}</option>
+                  {Object.entries(STAGE_LABELS).map(([code, label]) => <option key={code} value={code}>{t(label)}</option>)}
+                </select>
+                <select value={filters.verification} onChange={set('verification')} aria-label={t('Verification')}>
+                  <option value="">{t('Any check')}</option>
+                  {Object.entries(VERIFY_LABELS).map(([code, label]) => <option key={code} value={code}>{t(label)}</option>)}
+                </select>
+                <input type="number" min="0" step="0.1" value={filters.amount} onChange={set('amount')} placeholder={t('Can invest (€ millions)')} aria-label={t('Can invest (€ millions)')} />
+                <input value={filters.sector} onChange={set('sector')} placeholder={t('Sector, e.g. hotel')} aria-label={t('Sector')} />
+                <input value={filters.region} onChange={set('region')} placeholder={t('Region, e.g. Spain')} aria-label={t('Region')} />
+              </div>
+            )}
+          </div>
+
+          <div className="feature-panel prospect-table-wrap">
+            {pageItems.length ? (
+              <table className="prospect-table">
+                <thead>
+                  <tr>
+                    <th scope="col">{t('Fund')}</th>
+                    <th scope="col">{t('Based in')}</th>
+                    <th scope="col">{t('Can invest')}</th>
+                    <th scope="col">{t('Categories')}</th>
+                    <th scope="col">{t('Stage')}</th>
+                    <th scope="col">{t('Check')}</th>
+                    <th scope="col" className="num">{t('Score')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pageItems.map((item) => (
+                    <tr key={item.prospect_id} className={selected === item.prospect_id ? 'selected' : ''} onClick={() => setSelected(item.prospect_id)}>
+                      <td data-label={t('Fund')}>
+                        <button type="button" className="prospect-name" onClick={(event) => { event.stopPropagation(); setSelected(item.prospect_id) }}>{item.firm_name}</button>
+                      </td>
+                      <td data-label={t('Based in')}>{item.location || '—'}</td>
+                      <td data-label={t('Can invest')}>{item.ticket_text || <span className="vault-muted">{t('size unknown')}</span>}</td>
+                      <td data-label={t('Categories')}>
+                        <span className="prospect-tags">
+                          {(item.categories || []).slice(0, 2).map((code) => <em key={code}>{t(SECTOR_LABELS[code] || code)}</em>)}
+                          {(item.categories || []).length > 2 && <em>+{item.categories.length - 2}</em>}
+                        </span>
+                      </td>
+                      <td data-label={t('Stage')}>{t(STAGE_LABELS[item.stage])}</td>
+                      <td data-label={t('Check')}>
+                        <span className="prospect-pills">
+                          <VerifyPill status={item.verification_status} t={t} />
+                          {item.data_issues.length > 0 && <span className="vault-pill warn" title={item.data_issues.map((code) => t(ISSUE_LABELS[code] || code)).join(', ')}>⚠ {item.data_issues.length}</span>}
+                          {item.verification_status === 'UNVERIFIED' && !item.data_issues.length && <span className="vault-muted">{t('Not verified')}</span>}
+                        </span>
+                      </td>
+                      <td data-label={t('Score')} className="num"><span className={`vault-pill ${(item.match_score || 0) >= 60 ? 'ok' : ''}`}>{item.match_score ?? '—'}</span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <p className="vault-muted prospect-empty">{t('No funds match these filters.')}</p>
+            )}
+
+            {inSection.length > 0 && (
+              <nav className="prospect-pager" aria-label={t('Pages')}>
+                <span className="vault-muted">
+                  {t('Showing {from}–{to} of {total}', { from: (current - 1) * pageSize + 1, to: Math.min(current * pageSize, inSection.length), total: inSection.length })}
+                </span>
+                <span className="prospect-pages">
+                  <button type="button" disabled={current === 1} onClick={() => setPage(current - 1)}>← {t('Previous')}</button>
+                  {pageList(current, pages).map((n, index) => (n === '…'
+                    ? <span key={`gap${index}`} className="prospect-gap">…</span>
+                    : <button key={n} type="button" className={n === current ? 'active' : ''} aria-current={n === current ? 'page' : undefined} onClick={() => setPage(n)}>{n}</button>))}
+                  <button type="button" disabled={current === pages} onClick={() => setPage(current + 1)}>{t('Next')} →</button>
+                </span>
+                <label className="vault-muted">
+                  {t('Per page')}{' '}
+                  <select value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1) }}>
+                    {PAGE_SIZES.map((size) => <option key={size} value={size}>{size}</option>)}
+                  </select>
+                </label>
+              </nav>
+            )}
+          </div>
+
+          {selected && (
+            <div className="prospect-drawer" role="dialog" aria-modal="true" aria-label={t('Fund details')}>
+              <button type="button" className="prospect-drawer-backdrop" aria-label={t('Close')} onClick={() => { setSelected(null); load() }} />
+              <ProspectDetail key={selected} id={selected} t={t} setNotice={setNotice} onChanged={changed} onClose={() => { setSelected(null); load() }} />
+            </div>
+          )}
+        </>
       )}
     </>
   )

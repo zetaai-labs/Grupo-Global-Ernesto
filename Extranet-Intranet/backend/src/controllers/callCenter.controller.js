@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { query, withTransaction } from '../config/database.js'
-import { STAFF_ROLES } from '../config/roles.js'
+import { CORRIDORS, STAFF_ROLES } from '../config/roles.js'
 import { writeAudit } from '../services/audit.js'
 import { notifyRoles } from '../services/notification.service.js'
 
@@ -12,7 +12,7 @@ import { notifyRoles } from '../services/notification.service.js'
  */
 
 export const CC_SUPERVISORS = ['admin', 'tech_admin', 'manager']
-const REGIONS = ['GLOBAL', 'SPAIN_EU', 'INDIA', 'UAE_DUBAI', 'LATAM', 'USA_CAN', 'MOROCCO']
+const REGIONS = CORRIDORS.map(([code]) => code)
 const OUTCOMES = ['INTERESTED', 'SALE', 'RESOLVED', 'CALLBACK', 'NO_ANSWER', 'VOICEMAIL', 'NOT_INTERESTED', 'WRONG_NUMBER', 'DO_NOT_CALL']
 const POSITIVE = ['INTERESTED', 'SALE']
 const MAX_ATTEMPTS = 5

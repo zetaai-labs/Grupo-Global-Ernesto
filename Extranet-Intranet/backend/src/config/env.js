@@ -34,6 +34,8 @@ export const config = {
   security: {
     // Technical Spec §3.1 — mandatory MFA for Super Admin, Tech Admin and HR.
     enforceMfa: process.env.MFA_ENFORCE === 'true',
+    // One active session per account: a new sign-in signs the previous device out. On unless SINGLE_SESSION=false.
+    singleSession: process.env.SINGLE_SESSION !== 'false',
     // Security keys are bound to this domain. Defaults to the first FRONTEND_ORIGIN host.
     webauthnRpId: process.env.WEBAUTHN_RP_ID || '',
     webauthnRpName: process.env.WEBAUTHN_RP_NAME || 'Global Group',

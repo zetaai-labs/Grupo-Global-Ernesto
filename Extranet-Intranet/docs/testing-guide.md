@@ -7,7 +7,8 @@ The platform has two sides:
 - **Intranet** — for Grupo Global staff (admin, HR, finance, managers, employees).
 - **Extranet** — for outside companies (partners, customers, suppliers, investors).
 
-Everyone uses the same login page. What you see after signing in depends on the account's role.
+Signing in starts on the **entry page** (`/access`): you pick Intranet or Extranet and your region, then
+reach the login page. What you see after signing in depends on the account's role.
 
 ---
 
@@ -85,8 +86,17 @@ chat and sharing between two people at once.
 
 ## 3. What to test
 
-### A. Login and security
+### A. Entry page, login and security
+- [ ] On the home page click **Sign In** — the entry page (`/access`) opens with two cards: **Intranet** (staff) and **Extranet** (outside companies).
+- [ ] Pick a card and a region (Intranet: Spain, Europe, India, Global; Extranet: Spain & EU, India, UAE/Dubai, Latin America, USA & Canada, Morocco, Africa, Other countries) → **Continue to sign in**.
+- [ ] The login page shows your choice (e.g. "Extranet · India") with a **Change** link back to the entry page. Your choice is remembered after a refresh.
+- [ ] Intranet login shows **Company SSO, Google, Microsoft** buttons and no "Register your company" (staff accounts are created by admin).
+- [ ] Extranet login shows **Google, Microsoft, LinkedIn** buttons and **Register your company**.
+- [ ] Register link from the Extranet entry page pre-fills the country of the chosen region.
+- [ ] Clicking a Google / Microsoft / LinkedIn button in test mode: these need real keys, so expect a provider error page or a "not set up" message — note what you see. (Only accounts that already exist can sign in this way; one outside login per account.)
 - [ ] Sign in with each account above. Each lands on its own dashboard.
+- [ ] As **admin@gmail.com**: **Switch to Extranet** (bottom of the sidebar) opens the Extranet ("Admin view"), and **Switch to Intranet** brings you back. No 403 page.
+- [ ] As a staff account that is not admin (e.g. employee), pick **Extranet** on the entry page and sign in — you land on the Intranet, not on a 403 page.
 - [ ] Wrong password shows an error, not a crash.
 - [ ] Several wrong passwords in a row get temporarily blocked.
 - [ ] **Forgot Password?** opens the reset screen.
@@ -124,6 +134,12 @@ chat and sharing between two people at once.
 - [ ] **Billing** (admin or finance@gmail.com): invoices list, open one, download the PDF.
 - [ ] **Projects & Programs**: create a project, add a milestone.
 - [ ] **Investor Vault** (admin only): open a deal room; **Prospects → Import list** with an Excel file.
+- [ ] **Investor Vault → Prospects**: the tab shows the number of prospects. Sections at the top (All, Ready to contact, Needs checking, Verified, In progress, Not interested) each show a count and filter the list.
+- [ ] Prospects list shows 20 per page with **Previous / Next** and page numbers; "Per page" switches to 50. "Showing 1–20 of …" is correct.
+- [ ] Search, category, score and sort work; **More filters** opens stage, verification, amount, sector, region; **Clear filters** resets all.
+- [ ] Click a prospect — details open in a side panel; **Escape** or clicking outside closes it. Change its stage, add a note, mark it verified.
+- [ ] **Grupo Global Gasbit** (admin): tiles at the top; tabs Waiting for approval / Members with access / Refused or removed / Entry log. Approve a waiting request (see section E), refuse one with a note, remove access from a member.
+- [ ] Admin can click **Open Grupo Global Gasbit** directly — it opens the Gasbit site in a new tab, and the visit shows in the **Entry log**.
 - [ ] **ZYLAX Suite**: open several modules (onboarding, attendance, fleet, reports…) — each loads without errors.
 - [ ] **Courses & Events**: open a course, finish it, get the certificate.
 - [ ] **AutoFlow**: create a simple workflow / approval request; approve it as the other user.
@@ -143,12 +159,19 @@ chat and sharing between two people at once.
 - [ ] **Team Chat**: the company's support channel works with admin.
 - [ ] **Required Training**: complete a course.
 - [ ] **Investor Vault** (investor only): deal rooms visible after accepting the NDA.
+- [ ] **Vault PDF watermark** (investor): download a PDF from a deal room. Every page shows a light diagonal "CONFIDENTIAL · your name · email · date" and a footer "Confidential copy for … · Do not share". The same file downloaded as admin has **no** watermark.
+- [ ] **Vault copy protection**: opening very many vault pages or downloading more than 20 files in 15 minutes is stopped with the message "Too many Investor Vault requests in a short time… Try again in 15 minutes.", and admin gets a security alert in notifications. Admin is never stopped.
+- [ ] **Grupo Global Gasbit** (any extranet or intranet user): the page explains the 3 steps. Write a reason and **Send request** → status shows "Waiting for approval", admin gets a notification.
+- [ ] After admin approves: you get a notification, the page shows **Open Grupo Global Gasbit**, and it opens the Gasbit site in a new tab. Before approval, there is no way in.
+- [ ] After admin refuses (with a note) or removes access: you see the note and can no longer enter.
 - [ ] Customer must **not** see supplier or other customers' data, and vice versa.
 
 ### F. Things that are expected to be off in test mode (not bugs)
 - Emails are not sent (no mail server) — links are shown on screen instead.
 - Card / PayPal payments (no keys) — bank transfer is shown instead.
 - Video calls, AI assistant answers, SSO, cloud storage — need keys added on the live server.
+- Google / Microsoft / LinkedIn sign-in — needs each provider's app keys on the live server.
+- Gasbit opens the Gasbit website; what members do **inside** Gasbit is not tracked (that needs an API from Gasbit's owner).
 - The **Integrations** page (admin) lists exactly what is on and off.
 
 ---

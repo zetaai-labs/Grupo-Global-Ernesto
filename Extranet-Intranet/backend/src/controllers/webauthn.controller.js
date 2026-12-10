@@ -10,7 +10,7 @@ import { z } from 'zod'
 import { query, withTransaction } from '../config/database.js'
 import { config } from '../config/env.js'
 import { MFA_REQUIRED_ROLES } from '../config/roles.js'
-import { audit, publicUser, signToken, USER_FIELDS } from './auth.controller.js'
+import { audit, beginSession, publicUser, signToken, USER_FIELDS } from './auth.controller.js'
 
 /** WebAuthn / FIDO2 security keys (Technical Spec §3.1). */
 
@@ -218,5 +218,6 @@ export async function loginVerify(req, res) {
   if (!updated.rowCount) return denied()
 
   await audit(user.id, 'MFA_WEBAUTHN_LOGIN')
+  await beginSession(user)
   return res.json({ data: { token: signToken(user, { region: user.region }), user: publicUser(user) } })
 }

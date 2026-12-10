@@ -49,6 +49,9 @@ router.get('/oidc/status', oidcStatus)
 router.get('/oidc/start', loginLimiter, oidcStart)
 router.get('/oidc/callback', loginLimiter, oidcCallback)
 router.post('/oidc/complete', loginLimiter, oidcComplete)
+// Google, Microsoft and LinkedIn (see integrations/oidc/providers.js).
+router.get('/oidc/:provider/start', loginLimiter, oidcStart)
+router.get('/oidc/:provider/callback', loginLimiter, oidcCallback)
 
 router.get('/me', authenticate, me)
 router.put('/me/avatar', authenticate, receiveAvatar, saveAvatar)

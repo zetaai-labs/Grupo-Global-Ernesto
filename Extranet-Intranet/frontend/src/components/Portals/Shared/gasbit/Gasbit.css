@@ -1,0 +1,277 @@
+/* Grupo Global Gasbit: request, approval and entry log. */
+
+.gasbit-page .feature-heading p {
+  max-width: 760px;
+}
+
+.gasbit-muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.gasbit-foot {
+  margin-top: 18px;
+}
+
+.gasbit-card {
+  max-width: 760px;
+  padding: 24px;
+}
+
+.gasbit-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0 0 22px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.gasbit-steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 13px;
+  counter-increment: step;
+}
+
+.gasbit-steps li::before {
+  content: counter(step);
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  background: var(--background);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.gasbit-steps li.now {
+  border-color: var(--purple);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.gasbit-steps li.now::before {
+  background: var(--purple);
+  color: #ffffff;
+}
+
+.gasbit-steps li.done {
+  color: var(--green-dark);
+}
+
+.gasbit-steps li.done::before {
+  content: '✓';
+  background: var(--green-soft);
+}
+
+.gasbit-state {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.gasbit-state h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.gasbit-state p,
+.gasbit-state label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.gasbit-state textarea,
+.gasbit-decide input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--tc-bd-cbd5e1, #cbd5e1);
+  border-radius: 10px;
+  background: var(--tc-bg-ffffff, #ffffff);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.gasbit-open {
+  font-size: 15px;
+}
+
+.gasbit-warn {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--tc-bg-fff4e5, #fff4e5);
+  color: var(--tc-fg-a35b00, #a35b00) !important;
+}
+
+.gasbit-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.gasbit-tiles div {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--tc-bg-ffffff, #ffffff);
+}
+
+.gasbit-tiles strong {
+  font-size: 26px;
+}
+
+.gasbit-tiles span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.gasbit-admin-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.gasbit-sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gasbit-sections button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--tc-bg-ffffff, #ffffff);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.gasbit-sections button b {
+  min-width: 24px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--background);
+  font-size: 12px;
+  text-align: center;
+}
+
+.gasbit-sections button.active {
+  border-color: var(--purple);
+  background: var(--purple);
+  color: #ffffff;
+}
+
+.gasbit-sections button.active b {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.gasbit-table-wrap {
+  overflow-x: auto;
+}
+
+.gasbit-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.gasbit-table th {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--background);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.gasbit-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: top;
+}
+
+.gasbit-table td small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.gasbit-reason {
+  max-width: 280px;
+}
+
+.gasbit-mono {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12px;
+}
+
+.gasbit-decide {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  min-width: 200px;
+}
+
+.gasbit-decide button,
+.gasbit-more {
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--tc-bg-ffffff, #ffffff);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.gasbit-decide button.ok {
+  border-color: var(--green);
+  background: var(--green);
+  color: #ffffff;
+}
+
+.gasbit-decide button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.gasbit-more {
+  margin: 12px 14px;
+}
+
+.gasbit-empty {
+  padding: 28px;
+  color: var(--muted);
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .gasbit-steps { grid-template-columns: 1fr; }
+}

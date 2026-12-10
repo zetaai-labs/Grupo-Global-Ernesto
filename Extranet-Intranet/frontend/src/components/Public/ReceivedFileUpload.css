@@ -58,3 +58,12 @@
   color: var(--tc-fg-15803d, #15803d);
   font-size: 12px;
 }
+
+/* The public page is outside the portals, so give the main button its colour here. */
+.public-upload-card .primary-action {
+  background: var(--purple, #6954d9);
+}
+
+.public-upload-card .primary-action:hover {
+  background: var(--purple-dark, #5140b5);
+}

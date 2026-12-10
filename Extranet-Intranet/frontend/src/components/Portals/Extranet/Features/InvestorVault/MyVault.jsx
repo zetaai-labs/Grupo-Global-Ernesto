@@ -4,8 +4,8 @@ import { downloadFromApi } from '../../../../../utils/download'
 import { useT } from '../../../../../i18n'
 import '../../../Intranet/Features/InvestorVault/InvestorVault.css'
 import { translateServer } from '../../../../../i18n/serverMessages'
+import { SECTOR_LABELS } from '../../../Shared/sectors'
 
-const SECTOR_LABELS = { FINTECH: 'Fintech', REAL_ESTATE: 'Real estate', HEALTHCARE: 'Healthcare', CYBERSECURITY: 'Cybersecurity', CROSS_BORDER_TRADE: 'Cross-border trade' }
 
 /** Investor's own vault: profile, NDA status and the deal rooms granted to them. */
 function MyVault() {

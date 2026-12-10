@@ -12,9 +12,14 @@ const TO_EUR = { EUR: 1, USD: 0.92, GBP: 1.17, CHF: 1.05, AED: 0.25, JPY: 0.0062
 export const SECTOR_KEYWORDS = {
   REAL_ESTATE: ['real estate', 'property', 'hotel', 'hospitality', 'lodging', 'residential', 'housing', 'land', 'proptech', 'real asset'],
   FINTECH: ['fintech', 'payments', 'banking', 'financial services', 'insurtech'],
-  HEALTHCARE: ['health', 'medical', 'biotech', 'pharma', 'medtech'],
+  HEALTHCARE: ['health', 'medical', 'biotech', 'pharma', 'medtech', 'life science', 'biology', 'hospital', 'ecology'],
   CYBERSECURITY: ['cyber', 'security', 'identity'],
   CROSS_BORDER_TRADE: ['trade', 'logistics', 'supply chain', 'export', 'import'],
+  // Gasbit categories (client meeting, 8 Dec 2026).
+  AEROSPACE_DEFENCE: ['aerospace', 'defense', 'defence', 'aviation', 'space tech', 'satellite', 'drone'],
+  CLIMATE_ENERGY: ['climate', 'energy', 'renewable', 'solar', 'wind power', 'cleantech', 'clean tech', 'hydrogen', 'carbon', 'battery'],
+  LATAM_IBERIA: ['latam', 'latin america', 'iberia', 'iberian'],
+  FAMILY_OFFICES: ['family office'],
 }
 
 /** Column names in the export, matched without regard to case or spacing. */

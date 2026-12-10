@@ -386,20 +386,88 @@
   transition: background 0.18s ease, transform 0.18s ease;
 }
 
-.login-sso {
+/* Which side was chosen on /access, with a link back. */
+.login-portal-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 8px 0 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--tc-bd-e2e8f0, #e2e8f0);
+  border-radius: 12px;
+  background: var(--tc-bg-f8fafc, #f8fafc);
+  color: var(--tc-fg-334155, #334155);
+  font-size: 14px;
+}
+
+.login-portal-chip a {
+  color: var(--tc-fg-1d5fbf, #1d5fbf);
+  font-weight: 600;
+}
+
+/* Sign in with Google / Microsoft / LinkedIn / Grupo Global SSO */
+.login-providers {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.login-provider {
   height: 46px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--tc-bd-0a2f6b, #0a2f6b);
+  gap: 10px;
+  border: 1px solid var(--tc-bd-cbd5e1, #cbd5e1);
   border-radius: 12px;
-  color: var(--tc-fg-0a2f6b, #0a2f6b);
+  background: var(--tc-bg-ffffff, #ffffff);
+  color: var(--tc-fg-1e293b, #1e293b);
   font-weight: 600;
   text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 
-.login-sso:hover {
+.login-provider:hover {
+  border-color: var(--tc-bd-0a2f6b, #0a2f6b);
   background: var(--tc-bg-eef3fb, #eef3fb);
+}
+
+.login-provider:focus-visible {
+  outline: 3px solid #4a8aff;
+  outline-offset: 2px;
+}
+
+.login-provider svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.login-provider--sso svg {
+  color: var(--tc-fg-0a2f6b, #0a2f6b);
+}
+
+.login-or {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 2px;
+  color: var(--tc-fg-64748b, #64748b);
+  font-size: 13px;
+}
+
+.login-or span {
+  flex: 1;
+  height: 1px;
+  background: var(--tc-bd-e2e8f0, #e2e8f0);
+}
+
+.login-staff-note {
+  margin: 4px 0 0;
+  color: var(--tc-fg-64748b, #64748b);
+  font-size: 13px;
+  text-align: center;
 }
 
 /* Register call to action: one clear, animated button that invites new companies in. */

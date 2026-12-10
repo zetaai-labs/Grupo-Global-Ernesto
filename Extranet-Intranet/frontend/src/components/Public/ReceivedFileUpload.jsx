@@ -62,7 +62,7 @@ function ReceivedFileUpload() {
           <label>File
             <input type="file" onChange={(event) => setFile(event.target.files?.[0] || null)} required />
           </label>
-          <button type="submit" className="primary-action">⇧ Submit file</button>
+          <button type="submit" className="primary-action">⇧ {t('Submit file')}</button>
         </form>
       </div>
     </main>

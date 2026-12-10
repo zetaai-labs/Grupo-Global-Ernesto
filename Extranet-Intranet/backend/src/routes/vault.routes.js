@@ -27,11 +27,14 @@ import {
   roomMatches,
 } from '../controllers/prospects.controller.js'
 import { upload, persistUpload } from '../middleware/upload.js'
+import { vaultViewLimit, vaultDownloadLimit } from '../middleware/vaultLimits.js'
 
 // Mounted behind authenticate. Anyone other than the Super Admin or an investor is
 // denied, logged and reported (guardVault). Finer checks happen per route.
 const router = Router()
 router.use(guardVault)
+// Anti-copying: investors who open too much too fast are paused, logged and reported.
+router.use(vaultViewLimit)
 
 router.get('/me', myVault)
 router.get('/investors', listInvestors)
@@ -56,6 +59,6 @@ router.get('/rooms/:roomId/matches', roomMatches)
 router.post('/rooms/:roomId/access', grantRoom)
 router.delete('/rooms/:roomId/access/:investorId', revokeRoom)
 router.post('/rooms/:roomId/documents', upload.single('file'), persistUpload, uploadRoomDocument)
-router.get('/rooms/:roomId/documents/:docId/download', downloadRoomDocument)
+router.get('/rooms/:roomId/documents/:docId/download', vaultDownloadLimit, downloadRoomDocument)
 
 export default router

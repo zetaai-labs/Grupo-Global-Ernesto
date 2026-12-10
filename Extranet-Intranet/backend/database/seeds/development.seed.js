@@ -34,6 +34,7 @@ const regions = [
   ['LATAM', 'Latin America'],
   ['USA_CAN', 'United States & Canada'],
   ['MOROCCO', 'Morocco'],
+  ['AFRICA', 'Africa'],
 ]
 
 // Organisation structure (Schema Document §1–§2). Parent entity and EU PICs come from the document;

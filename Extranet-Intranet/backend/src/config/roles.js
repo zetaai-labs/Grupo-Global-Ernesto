@@ -63,6 +63,7 @@ export const CORRIDORS = [
   ['LATAM', 'Latin America'],
   ['USA_CAN', 'United States & Canada'],
   ['MOROCCO', 'Morocco'],
+  ['AFRICA', 'Africa'],
 ]
 
 /** Compliance Office: KYC/KYB screening and approval decisions. */

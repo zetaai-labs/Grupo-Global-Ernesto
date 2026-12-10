@@ -88,10 +88,13 @@ describe('OIDC single sign-on', () => {
   it('stays off without settings', async () => {
     const issuerValue = process.env.OIDC_ISSUER
     delete process.env.OIDC_ISSUER
-    assert.deepEqual((await request(app).get('/api/auth/oidc/status')).body.data, { enabled: false, provider: null })
+    const off = (await request(app).get('/api/auth/oidc/status')).body.data
+    assert.deepEqual([off.enabled, off.provider, off.providers.some((p) => p.id === 'sso')], [false, null, false])
     assert.equal(errorOf(await request(app).get('/api/auth/oidc/start')), 'unavailable')
     process.env.OIDC_ISSUER = issuerValue
-    assert.deepEqual((await request(app).get('/api/auth/oidc/status')).body.data, { enabled: true, provider: 'Test Provider' })
+    const on = (await request(app).get('/api/auth/oidc/status')).body.data
+    assert.deepEqual([on.enabled, on.provider], [true, 'Test Provider'])
+    assert.deepEqual(on.providers.find((p) => p.id === 'sso'), { id: 'sso', label: 'Test Provider' })
     assert.equal((await integrationReport()).items.find((item) => item.key === 'wordpress_sso').status, 'CONFIGURED')
   })
 

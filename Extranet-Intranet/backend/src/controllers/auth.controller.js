@@ -7,6 +7,7 @@ import { generateSecret, otpauthUrl, verifyCode } from '../services/totp.js'
 import { sendMail, smtpConfigured } from '../services/email.service.js'
 import { MFA_REQUIRED_ROLES, roleCode } from '../config/roles.js'
 import { consentRequired } from '../services/consentRule.js'
+import { getIo } from '../sockets/io.js'
 
 export const USER_FIELDS = `
   SELECT u.id, u.uuid, u.name, u.email, u.password_hash, u.mfa_secret, u.mfa_enabled, u.org_id, u.session_version, u.avatar_updated_at,
@@ -61,6 +62,26 @@ export function signToken(user, extra = {}) {
   )
 }
 
+/**
+ * A full sign-in. With one active session per account, it ends every earlier session of the user
+ * (the old device gets SESSION_REPLACED on its next request).
+ */
+export async function beginSession(user) {
+  if (!config.security.singleSession) return user
+  const { rows } = await query(
+    'UPDATE users SET session_version = session_version + 1, login_session_version = session_version + 1 WHERE id = $1 RETURNING session_version',
+    [user.id],
+  )
+  user.session_version = rows[0].session_version
+  // Live screens on the other device learn at once and close their connection.
+  const io = getIo()
+  if (io) {
+    io.to(`user:${user.id}`).emit('session:replaced')
+    io.in(`user:${user.id}`).disconnectSockets(true)
+  }
+  return user
+}
+
 export async function login(req, res) {
   const { email, password } = req.body || {}
 
@@ -94,6 +115,7 @@ export async function sessionResponse(user) {
     }
   }
 
+  await beginSession(user)
   if (mustSetUpMfa(user)) {
     await audit(user.id, 'MFA_SETUP_REQUIRED')
     return {
@@ -177,6 +199,7 @@ export async function mfaVerify(req, res) {
     return res.status(401).json({ message: 'Invalid authentication code.' })
   }
 
+  await beginSession(user)
   return res.json({ data: { token: signToken(user, { region: user.region }), user: publicUser(user) } })
 }
 
