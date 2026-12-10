@@ -54,7 +54,8 @@ jobs:
       - run: npm ci
       - run: npm run db:migrate
       - run: npm run db:seed
-      - run: npm test
+      # The spec reporter lists any failing tests again at the end of the log, so they are easy to find.
+      - run: npm test -- --test-reporter=spec
       - run: npm audit --omit=dev --audit-level=high
 
   frontend:
