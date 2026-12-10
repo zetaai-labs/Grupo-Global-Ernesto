@@ -1,4 +1,4 @@
-/* The page before sign-in: Intranet or Extranet, then country/region. Brand colours in both themes. */
+/* The page before sign-in: Intranet or Extranet, then country/region. Dark blue in dark mode, light in light mode (end of file). */
 
 .access-page {
   position: relative;
@@ -281,6 +281,85 @@
   color: #9fb8e0;
   font-size: 13px;
 }
+
+/* ----- Light mode: same layout, light background and dark text ----- */
+:root:not([data-theme='dark']) .access-page {
+  color: #0b1f44;
+  background: linear-gradient(135deg, #f4f7fd 0%, #e8effb 55%, #dbe7fa 100%);
+}
+
+:root:not([data-theme='dark']) .access-glow {
+  background:
+    radial-gradient(circle at 80% 12%, rgba(74, 138, 255, 0.18), transparent 50%),
+    radial-gradient(circle at 10% 90%, rgba(124, 92, 255, 0.12), transparent 50%);
+}
+
+:root:not([data-theme='dark']) .access-logo { color: #0b1f44; }
+:root:not([data-theme='dark']) .access-logo span { color: #ffffff; }
+:root:not([data-theme='dark']) .access-head p,
+:root:not([data-theme='dark']) .access-portal-text,
+:root:not([data-theme='dark']) .access-ways,
+:root:not([data-theme='dark']) .access-note { color: #3d4f70; }
+
+:root:not([data-theme='dark']) .access-portal {
+  border-color: #cfdbef;
+  background: #ffffff;
+  color: #0b1f44;
+  box-shadow: 0 10px 30px rgba(15, 45, 100, 0.08);
+}
+
+:root:not([data-theme='dark']) .access-portal:hover { border-color: #4a8aff; }
+
+:root:not([data-theme='dark']) .access-portal.is-active {
+  border-color: #2f6fe0;
+  background: #eef4ff;
+  box-shadow: 0 0 0 1px #2f6fe0 inset, 0 18px 40px rgba(15, 45, 100, 0.12);
+}
+
+:root:not([data-theme='dark']) .access-portal-tag {
+  background: #e3ecfb;
+  color: #1d3f7a;
+}
+
+:root:not([data-theme='dark']) .access-portal.is-active .access-portal-tag {
+  background: #2f6fe0;
+  color: #ffffff;
+}
+
+:root:not([data-theme='dark']) .access-portal-regions em {
+  border-color: #cfdbef;
+  color: #2b3f63;
+}
+
+:root:not([data-theme='dark']) .access-step {
+  background: #ffffff;
+  border-color: #cfdbef;
+  box-shadow: 0 10px 30px rgba(15, 45, 100, 0.08);
+}
+
+:root:not([data-theme='dark']) .access-region {
+  border-color: #c3d2ea;
+  background: #f6f9ff;
+  color: #0b1f44;
+}
+
+:root:not([data-theme='dark']) .access-region b { background: #e3ecfb; }
+
+:root:not([data-theme='dark']) .access-region.is-active {
+  border-color: #2f6fe0;
+  background: #2f6fe0;
+  color: #ffffff;
+}
+
+:root:not([data-theme='dark']) .access-region.is-active b { background: rgba(255, 255, 255, 0.22); }
+
+:root:not([data-theme='dark']) .access-portal:focus-visible,
+:root:not([data-theme='dark']) .access-region:focus-visible,
+:root:not([data-theme='dark']) .access-go:focus-visible { outline-color: #2f6fe0; }
+
+:root:not([data-theme='dark']) .access-way-logos i { box-shadow: 0 0 0 1px #cfdbef; }
+:root:not([data-theme='dark']) .access-note a { color: #1d4fb8; }
+:root:not([data-theme='dark']) .access-foot a { color: #3d4f70; }
 
 @keyframes access-in {
   from { opacity: 0; transform: translateY(8px); }
