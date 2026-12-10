@@ -3,6 +3,7 @@ import api from '../../../../../api/client'
 import { dateLocale } from '../../../../../i18n'
 import { money } from './prospectFormat'
 import './Prospects.css'
+import LivePanel from './LivePanel'
 import { SECTOR_LABELS, SECTOR_OPTIONS, SPACE_LABELS, SPACE_OPTIONS } from '../../../Shared/sectors'
 
 const STAGE_LABELS = {
@@ -362,11 +363,15 @@ export default function ProspectsTab({ t, setNotice, focusId, onFocusDone, onCha
   const [moreFilters, setMoreFilters] = useState(false)
   // Investor space: '' = all, 'NONE' = funds not in any space yet.
   const [space, setSpace] = useState('')
+  // The "Live" panel beside the list; version reloads it after every change.
+  const [liveOpen, setLiveOpen] = useState(true)
+  const [version, setVersion] = useState(0)
 
   const load = useCallback(async () => {
     try {
       const data = (await api.get('/vault/prospects')).data?.data || []
       setItems(data)
+      setVersion((value) => value + 1)
       onCount?.(data.length)
     } catch (error) {
       setNotice(error.response?.data?.message || 'Could not open the vault.')
@@ -459,6 +464,11 @@ export default function ProspectsTab({ t, setNotice, focusId, onFocusDone, onCha
                 {t('Not in a space')} <b>{spaceCounts.NONE}</b>
               </button>
             )}
+            {!liveOpen && (
+              <button type="button" className="prospect-live-open" onClick={() => setLiveOpen(true)}>
+                <span className="prospect-live-signal" aria-hidden="true">((•))</span> {t('Live')}
+              </button>
+            )}
           </div>
 
           <div className="prospect-sections" role="tablist" aria-label={t('Sections')}>
@@ -469,6 +479,8 @@ export default function ProspectsTab({ t, setNotice, focusId, onFocusDone, onCha
             ))}
           </div>
 
+          <div className={liveOpen ? 'prospect-body with-live' : 'prospect-body'}>
+          <div className="prospect-main">
           <div className="feature-panel prospect-filters" role="search">
             <div className="prospect-filter-row">
               <input className="prospect-search" value={filters.search} onChange={set('search')} placeholder={t('Search name, city or sector')} aria-label={t('Search')} />
@@ -576,6 +588,9 @@ export default function ProspectsTab({ t, setNotice, focusId, onFocusDone, onCha
                 </label>
               </nav>
             )}
+          </div>
+          </div>
+          {liveOpen && <LivePanel t={t} space={space} version={version} onOpen={setSelected} onClose={() => setLiveOpen(false)} />}
           </div>
 
           {selected && (

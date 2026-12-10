@@ -318,4 +318,64 @@ describe('Investor prospects in the vault', { skip: !process.env.VAULT_ENCRYPTIO
       await query("DELETE FROM notifications WHERE title LIKE 'Security alert: unauthorised Investor Vault%'")
     }
   })
+
+  it('shows what changed in each space on the "Live" panel, without contacts; admin only', async () => {
+    const admin = await loginAs('admin@gmail.com')
+    const employee = await loginAs('employee@gmail.com')
+    const stamp = Date.now()
+    const list = async (rows) => {
+      const workbook = new ExcelJS.Workbook()
+      const sheet = workbook.addWorksheet('Funds')
+      sheet.addRow(['Investor Name', 'Type', 'Location', 'Activity', 'Contact Name', 'Contact Email'])
+      for (const [name, activity] of rows) sheet.addRow([name, 'VC', 'Lisbon, Portugal', activity, 'Rita Sousa', 'rita@tejo.example'])
+      return Buffer.from(await workbook.xlsx.writeBuffer())
+    }
+    const importInto = async (file, space) => request(app).post('/api/vault/prospects/import').set(auth(admin))
+      .field('space', space).attach('file', file, 'funds.xlsx')
+    const live = (query) => request(app).get('/api/vault/prospects/live').query(query).set(auth(admin))
+    const tejo = `Tejo Partners ${stamp}`
+    const forTejo = (res) => res.body.data.filter((event) => event.firm_name === tejo)
+
+    try {
+      assert.equal((await importInto(await list([[tejo, 'Investing has slowed down']]), 'LATAM_IBERIA')).status, 201)
+      let latam = forTejo(await live({ space: 'LATAM_IBERIA' }))
+      assert.deepEqual(latam.map((event) => [event.kind, event.detail]), [['NEW_INVESTOR', 'Investing has slowed down']])
+      assert.equal(forTejo(await live({ space: 'HEALTHCARE' })).length, 0, 'other spaces do not see it')
+
+      // The same list again changes nothing, so it adds nothing to the panel.
+      await importInto(await list([[tejo, 'Investing has slowed down']]), 'LATAM_IBERIA')
+      assert.equal(forTejo(await live({ space: 'LATAM_IBERIA' })).length, 1)
+
+      // A newer list: now actively investing, and also in Climate & Energy.
+      await importInto(await list([[tejo, 'Actively investing']]), 'CLIMATE_ENERGY')
+      const climate = forTejo(await live({ space: 'CLIMATE_ENERGY' }))
+      assert.deepEqual(climate.map((event) => event.kind).sort(), ['ACTIVITY', 'JOINED_SPACE'])
+      assert.equal(forTejo(await live({ space: 'LATAM_IBERIA' })).some((event) => event.detail === 'Actively investing'), true,
+        'a change without a space shows in every space the fund is in')
+
+      // Outreach and checks from the edit screen; tabs split investor news from outreach.
+      const id = latam[0].prospect_id
+      const patch = (body) => request(app).patch(`/api/vault/prospects/${id}`).set(auth(admin)).send(body)
+      assert.equal((await patch({ stage: 'CONTACTED' })).status, 200)
+      assert.equal((await patch({ stage: 'CONTACTED' })).status, 200, 'saving the same stage again')
+      assert.equal((await patch({ verification_status: 'VERIFIED' })).status, 200)
+      const outreach = forTejo(await live({ space: 'LATAM_IBERIA', tab: 'OUTREACH' }))
+      assert.deepEqual(outreach.map((event) => event.kind), ['VERIFIED', 'STAGE'], 'newest first, one entry per real change')
+      assert.equal(outreach[1].detail, 'CONTACTED')
+      assert.equal(forTejo(await live({ space: 'LATAM_IBERIA', tab: 'INVESTORS' })).some((event) => event.kind === 'STAGE'), false)
+      assert.ok(forTejo(await live({})).length >= 5, 'all spaces together')
+
+      const everything = await live({})
+      assert.equal(JSON.stringify(everything.body).includes('rita'), false, 'contact people never appear')
+      assert.equal((await live({ space: 'MARS' })).status, 400)
+      assert.equal((await request(app).get('/api/vault/prospects/live').set(auth(employee))).status, 403)
+
+      // GDPR: deleting the fund removes its history too.
+      assert.equal((await request(app).delete(`/api/vault/prospects/${id}`).set(auth(admin))).status, 200)
+      assert.equal((await query('SELECT count(*)::int AS n FROM vault_prospect_events WHERE prospect_id = $1', [id])).rows[0].n, 0)
+    } finally {
+      await query('DELETE FROM vault_prospects WHERE firm_name LIKE $1', [`%${stamp}`])
+      await query("DELETE FROM notifications WHERE title LIKE 'Security alert: unauthorised Investor Vault%'")
+    }
+  })
 })

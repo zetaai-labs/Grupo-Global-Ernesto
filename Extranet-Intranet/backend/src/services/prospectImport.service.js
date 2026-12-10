@@ -32,7 +32,7 @@ function issuesFor(contacts, hasTicket) {
 
 async function storedFor(source, names) {
   const { rows } = await query(
-    'SELECT lower(firm_name) AS name, encrypted_contacts, ticket_text FROM vault_prospects WHERE source = $1 AND lower(firm_name) = ANY($2)',
+    'SELECT lower(firm_name) AS name, encrypted_contacts, ticket_text, activity, spaces FROM vault_prospects WHERE source = $1 AND lower(firm_name) = ANY($2)',
     [source, names],
   )
   return new Map(rows.map((row) => [row.name, row]))
@@ -44,6 +44,24 @@ async function openStored(row) {
     return await openProfile(row.encrypted_contacts)
   } catch {
     return {} // Unreadable with the current key: the new list's contacts replace it.
+  }
+}
+
+/** What this import changed for one fund, for the "Live" panel. Fund facts only, never contacts. */
+export function importEvents({ inserted, before, activity, space }) {
+  if (inserted) return [{ kind: 'NEW_INVESTOR', space, detail: activity || null }]
+  const events = []
+  if (space && !(before?.spaces || []).includes(space)) events.push({ kind: 'JOINED_SPACE', space, detail: null })
+  if (activity && activity !== before?.activity) events.push({ kind: 'ACTIVITY', space: null, detail: activity })
+  return events
+}
+
+async function recordImportEvents(client, row, item, space, userId) {
+  for (const event of importEvents({ inserted: row.inserted, before: item.before, activity: item.activity ?? null, space })) {
+    await client.query(
+      'INSERT INTO vault_prospect_events (prospect_id, kind, space, detail, created_by) VALUES ($1, $2, $3, $4, $5)',
+      [row.prospect_id, event.kind, event.space, event.detail && String(event.detail).slice(0, 255), userId],
+    )
   }
 }
 
@@ -61,6 +79,7 @@ export async function saveProspects(parsed, userId, space = null) {
       const draft = item.draft_outreach || old.draft_outreach || null
       return {
         ...item,
+        before,
         contacts,
         data_issues: before ? issuesFor(contacts, Boolean(item.ticket_text || before.ticket_text)) : item.data_issues,
         encrypted_contacts: await sealProfile({ contacts, draft_outreach: draft }),
@@ -108,13 +127,14 @@ export async function saveProspects(parsed, userId, space = null) {
            fund_type = COALESCE(EXCLUDED.fund_type, vault_prospects.fund_type),
            activity = COALESCE(EXCLUDED.activity, vault_prospects.activity),
            updated_at = now()
-         RETURNING (xmax = 0) AS inserted`,
+         RETURNING prospect_id, (xmax = 0) AS inserted`,
         [parsed.source, item.firm_name, item.match_score, item.quick_score, item.verdict, item.location, item.website, item.linkedin,
           item.stages, item.sectors, item.ticket_text, item.ticket_min_eur, item.ticket_max_eur, item.target_locations,
           item.description, item.thesis, item.why_match, item.evidence, item.portfolio, item.contacts.length,
           item.encrypted_contacts, JSON.stringify(item.data_issues), userId, spaces, item.fund_type ?? null, item.activity ?? null],
       )
       if (rows[0].inserted) inserted += 1
+      await recordImportEvents(client, rows[0], item, space, userId)
     }
     return { inserted, updated: sealed.length - inserted }
   })

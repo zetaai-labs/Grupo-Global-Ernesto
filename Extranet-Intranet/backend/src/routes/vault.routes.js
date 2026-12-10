@@ -25,6 +25,7 @@ import {
   promoteProspect,
   deleteProspect,
   roomMatches,
+  liveProspects,
 } from '../controllers/prospects.controller.js'
 import { upload, persistUpload } from '../middleware/upload.js'
 import { vaultViewLimit, vaultDownloadLimit } from '../middleware/vaultLimits.js'
@@ -44,6 +45,7 @@ router.patch('/investors/:id', updateInvestor)
 
 // Investor prospects: funds from an investor-matching list that have not joined the platform.
 router.get('/prospects', listProspects)
+router.get('/prospects/live', liveProspects)
 router.post('/prospects/import', prospectUpload.single('file'), importProspects)
 router.get('/prospects/:id', getProspect)
 router.patch('/prospects/:id', updateProspect)

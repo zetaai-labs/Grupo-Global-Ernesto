@@ -319,7 +319,7 @@
 /* Table with pages */
 .prospect-table-wrap {
   padding: 0;
-  overflow: hidden;
+  overflow-x: auto;
 }
 
 .prospect-table {
@@ -352,7 +352,8 @@
 }
 
 .prospect-table td[data-label] {
-  overflow-wrap: anywhere;
+  /* Long words break only when they would overflow, never letter by letter. */
+  overflow-wrap: break-word;
 }
 
 .prospect-table tbody tr {
@@ -618,4 +619,180 @@
   border-color: var(--text);
   color: var(--text);
   font-weight: 600;
+}
+
+/* "Live" panel beside the list (client, 10 Dec 2026): the latest changes in the space. */
+.prospect-body.with-live {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 14px;
+  align-items: start;
+}
+
+.prospect-main {
+  min-width: 0;
+}
+
+.with-live .prospect-table th,
+.with-live .prospect-table td {
+  padding-right: 10px;
+  padding-left: 10px;
+}
+
+.prospect-live {
+  position: sticky;
+  top: 12px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 140px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.prospect-live header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px 8px;
+}
+
+.prospect-live h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.prospect-live-signal {
+  color: var(--tc-fg-b91c1c, #b91c1c);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+
+.prospect-live-close {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.prospect-live-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 14px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.prospect-live-tabs button {
+  padding: 4px 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.prospect-live-tabs button.active {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--surface);
+}
+
+.prospect-live-empty {
+  margin: 14px;
+  font-size: 13px;
+}
+
+.prospect-live-list {
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.prospect-live-list li {
+  display: flex;
+  gap: 10px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.prospect-live-list button {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.prospect-live-list button:hover strong {
+  text-decoration: underline;
+}
+
+.prospect-live-list small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.prospect-live-list strong {
+  font-size: 13px;
+}
+
+.prospect-live-list span {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prospect-live-icon {
+  flex: none;
+  width: 18px;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.prospect-live-icon.kind-VERIFIED,
+.prospect-live-icon.kind-ACTIVITY {
+  color: var(--green-dark, #167b58);
+}
+
+.prospect-live-icon.kind-NEW_INVESTOR {
+  color: var(--tc-fg-4338ca, #4338ca);
+}
+
+.prospect-live-open {
+  margin-left: auto;
+}
+
+[dir='rtl'] .prospect-live-list button {
+  text-align: right;
+}
+
+@media (max-width: 1100px) {
+  .prospect-body.with-live {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .prospect-live {
+    position: static;
+    max-height: 420px;
+  }
 }

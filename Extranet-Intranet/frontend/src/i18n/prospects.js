@@ -166,6 +166,21 @@ const TEXTS = {
   'Invalid deal room id.': ['Identificador de sala no válido.', 'معرّف غرفة الصفقة غير صالح.', 'Неверный идентификатор комнаты сделки.', 'Identifiant de salle non valide.'],
   'Deal room not found.': ['Sala de inversión no encontrada.', 'غرفة الصفقة غير موجودة.', 'Комната сделки не найдена.', 'Salle de transaction introuvable.'],
   'This record could not be decrypted with the current vault key.': ['Este registro no se pudo descifrar con la clave actual de la bóveda.', 'تعذّر فك تشفير هذا السجل بمفتاح الخزنة الحالي.', 'Не удалось расшифровать запись текущим ключом хранилища.', 'Cette fiche n’a pas pu être déchiffrée avec la clé actuelle du coffre.'],
+  // "Live" panel beside the list.
+  "Live": ["En directo", "مباشر", "В реальном времени", "En direct"],
+  "Outreach": ["Contacto", "التواصل", "Контакты", "Prospection"],
+  "Live in {space}": ["En directo en {space}", "مباشر في {space}", "{space}: в реальном времени", "En direct dans {space}"],
+  "Live in all spaces": ["En directo en todos los espacios", "مباشر في كل المساحات", "Все разделы в реальном времени", "En direct dans tous les espaces"],
+  "New investor": ["Nuevo inversor", "مستثمر جديد", "Новый инвестор", "Nouvel investisseur"],
+  "New investor in this space": ["Nuevo inversor en este espacio", "مستثمر جديد في هذه المساحة", "Новый инвестор в этом разделе", "Nouvel investisseur dans cet espace"],
+  "Added from an investor list": ["Añadido desde una lista de inversores", "أضيف من قائمة مستثمرين", "Добавлен из списка инвесторов", "Ajouté depuis une liste d'investisseurs"],
+  "Investor update": ["Actualización del inversor", "تحديث المستثمر", "Обновление инвестора", "Mise à jour de l'investisseur"],
+  "Added to {space}": ["Añadido a {space}", "أضيف إلى {space}", "Добавлен в раздел {space}", "Ajouté à {space}"],
+  "Stage: {stage}": ["Etapa: {stage}", "المرحلة: {stage}", "Этап: {stage}", "Étape : {stage}"],
+  "Checked": ["Verificado", "تم التحقق", "Проверено", "Vérifié"],
+  "Details verified by Grupo Global": ["Datos verificados por Grupo Global", "تحققت Grupo Global من البيانات", "Данные проверены Grupo Global", "Données vérifiées par Grupo Global"],
+  "Nothing new yet. Changes from imports and from your work on each fund appear here.": ["Aún no hay novedades. Aquí aparecen los cambios de las importaciones y de tu trabajo con cada fondo.", "لا جديد بعد. تظهر هنا التغييرات من القوائم المستوردة ومن عملك على كل صندوق.", "Пока ничего нового. Здесь появляются изменения из импортированных списков и из вашей работы с каждым фондом.", "Rien de nouveau pour l'instant. Les changements issus des imports et de votre travail sur chaque fonds apparaissent ici."],
+  "Could not load the latest changes.": ["No se pudieron cargar los últimos cambios.", "تعذر تحميل آخر التغييرات.", "Не удалось загрузить последние изменения.", "Impossible de charger les derniers changements."],
 }
 
 const pick = (index) => Object.fromEntries(Object.entries(TEXTS).map(([key, values]) => [key, values[index]]))

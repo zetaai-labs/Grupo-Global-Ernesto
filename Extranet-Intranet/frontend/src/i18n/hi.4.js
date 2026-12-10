@@ -845,6 +845,20 @@ const hi4 = {
   "3-letter code, e.g. JPN": "3 अक्षरों का कोड, जैसे JPN",
   "I have an EU PIC number": "मेरे पास EU PIC नंबर है",
   "The membership options could not be loaded. The server may be starting up; this can take up to a minute.": "सदस्यता विकल्प लोड नहीं हो सके। सर्वर शुरू हो रहा हो सकता है; इसमें एक मिनट तक लग सकता है।",
+  "Live": "लाइव",
+  "Outreach": "संपर्क",
+  "Live in {space}": "{space} में लाइव",
+  "Live in all spaces": "सभी स्पेस में लाइव",
+  "New investor": "नया निवेशक",
+  "New investor in this space": "इस स्पेस में नया निवेशक",
+  "Added from an investor list": "निवेशक सूची से जोड़ा गया",
+  "Investor update": "निवेशक अपडेट",
+  "Added to {space}": "{space} में जोड़ा गया",
+  "Stage: {stage}": "चरण: {stage}",
+  "Checked": "जाँचा गया",
+  "Details verified by Grupo Global": "Grupo Global ने विवरण सत्यापित किए",
+  "Nothing new yet. Changes from imports and from your work on each fund appear here.": "अभी कुछ नया नहीं। इम्पोर्ट और हर फंड पर आपके काम से हुए बदलाव यहाँ दिखते हैं।",
+  "Could not load the latest changes.": "नवीनतम बदलाव लोड नहीं हो सके।",
 }
 
 export default hi4

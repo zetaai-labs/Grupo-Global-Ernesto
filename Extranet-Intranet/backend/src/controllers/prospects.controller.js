@@ -168,6 +168,8 @@ export async function updateProspect(req, res) {
   const { stage, verification_status: verification, verification_note: note } = parsed.data
   const spaces = parsed.data.spaces ? [...new Set(parsed.data.spaces)].sort() : null
   if (verification === 'MISMATCH' && !note) return fail(res, 400, 'Write what did not match.')
+  const before = (await query('SELECT stage, spaces, verification_status FROM vault_prospects WHERE prospect_id = $1', [req.params.id])).rows[0]
+  if (!before) return fail(res, 404, 'Prospect not found.')
   const { rowCount } = await query(
     `UPDATE vault_prospects SET stage = COALESCE($2, stage),
        verification_status = COALESCE($3, verification_status),
@@ -179,6 +181,7 @@ export async function updateProspect(req, res) {
     [req.params.id, stage || null, verification || null, req.user.sub, spaces],
   )
   if (!rowCount) return fail(res, 404, 'Prospect not found.')
+  await recordEvents(req.params.id, updateEvents(before, { stage, verification, spaces }), req.user.sub)
   if (verification && note) {
     const label = { VERIFIED: 'Verified', MISMATCH: 'Does not match', UNVERIFIED: 'Back to not verified' }[verification]
     await query('INSERT INTO vault_prospect_notes (prospect_id, encrypted_body, created_by) VALUES ($1, $2, $3)',
@@ -186,6 +189,52 @@ export async function updateProspect(req, res) {
   }
   await logVaultAccess(req, null, 'UPDATE_PROSPECT', { prospect_id: req.params.id, stage, verification, spaces })
   return res.json({ message: verification ? 'Verification saved.' : spaces && !stage ? 'Spaces updated.' : 'Stage updated.' })
+}
+
+/** What an edit changed, for the "Live" panel: new stage, newly added spaces, details verified. */
+export function updateEvents(before, { stage, verification, spaces }) {
+  const events = []
+  if (stage && stage !== before.stage) events.push({ kind: 'STAGE', space: null, detail: stage })
+  for (const code of spaces || []) if (!(before.spaces || []).includes(code)) events.push({ kind: 'JOINED_SPACE', space: code, detail: null })
+  if (verification === 'VERIFIED' && before.verification_status !== 'VERIFIED') events.push({ kind: 'VERIFIED', space: null, detail: null })
+  return events
+}
+
+async function recordEvents(prospectId, events, userId) {
+  for (const event of events) {
+    await query('INSERT INTO vault_prospect_events (prospect_id, kind, space, detail, created_by) VALUES ($1, $2, $3, $4, $5)',
+      [prospectId, event.kind, event.space, event.detail, userId])
+  }
+}
+
+/** Which event kinds each tab of the "Live" panel shows. */
+export const LIVE_TABS = { ALL: null, INVESTORS: ['NEW_INVESTOR', 'ACTIVITY', 'JOINED_SPACE'], OUTREACH: ['STAGE', 'VERIFIED'] }
+const liveSchema = z.object({
+  space: z.enum(INVESTOR_SPACES).optional(),
+  tab: z.enum(Object.keys(LIVE_TABS)).default('ALL'),
+})
+
+/**
+ * "Live" panel: the latest changes, newest first, for one investor space or for all of them.
+ * An event belongs to a space when it names that space (added to it, or imported into it), or
+ * when it names no space and the fund is in that space now. Fund facts only, never contacts.
+ */
+export async function liveProspects(req, res) {
+  if (!(await requireAdmin(req, res))) return undefined
+  const parsed = liveSchema.safeParse(req.query || {})
+  if (!parsed.success) return fail(res, 400, 'Choose a valid investor space.')
+  const { space, tab } = parsed.data
+  const { rows } = await query(
+    `SELECT e.event_id, e.kind, e.space, e.detail, e.created_at, p.prospect_id, p.firm_name, p.fund_type, p.location
+     FROM vault_prospect_events e JOIN vault_prospects p ON p.prospect_id = e.prospect_id
+     WHERE ($1::text IS NULL OR e.space = $1 OR (e.space IS NULL AND $1 = ANY(p.spaces)))
+       AND ($2::text[] IS NULL OR e.kind = ANY($2))
+     ORDER BY e.created_at DESC, e.event_id
+     LIMIT 50`,
+    [space || null, LIVE_TABS[tab]],
+  )
+  await logVaultAccess(req, null, 'LIST_PROSPECT_EVENTS', { space: space || 'ALL', tab, count: rows.length })
+  return res.json({ data: rows })
 }
 
 const noteSchema = z.object({ body: z.string().trim().min(1).max(4000) })
