@@ -106,7 +106,7 @@ chat and sharing between two people at once.
 - [ ] **Security (MFA)** page: set up two-step sign-in with an authenticator app (Google Authenticator, Microsoft Authenticator), sign out, sign in again — it asks for the 6-digit code.
 
 ### B. Look and feel
-- [ ] Switch language (top bar): English, Español, العربية, Русский, Français. Text changes; Arabic reads right-to-left.
+- [ ] Switch language (top bar): English, Español, العربية, Русский, Français, हिन्दी. Text changes; Arabic reads right-to-left; Hindi letters join properly (no gaps inside words).
 - [ ] Switch dark / light mode (sun/moon button). Every page stays readable — no white boxes with light text.
 - [ ] Open on a phone (or shrink the browser to phone width). Menus fit, nothing runs off the side.
 - [ ] Sidebar: the **More** groups open and close and remember their state after refresh.
