@@ -204,4 +204,65 @@ describe('Investor prospects in the vault', { skip: !process.env.VAULT_ENCRYPTIO
       await query("DELETE FROM notifications WHERE title LIKE 'Security alert: unauthorised Investor Vault%'")
     }
   })
+
+  it('sorts imported lists into investor spaces; a fund can be in several; admin only', async () => {
+    const admin = await loginAs('admin@gmail.com')
+    const employee = await loginAs('employee@gmail.com')
+    const stamp = Date.now()
+    // A sector list in the shape of a "browse funds" export: type, check size, backed companies, activity.
+    const sectorList = async (firms) => {
+      const workbook = new ExcelJS.Workbook()
+      const sheet = workbook.addWorksheet('Funds')
+      sheet.addRow(['Investor Name', 'Type', 'Location', 'Website', 'LinkedIn', 'Check Size', 'Stages', 'Sectors', 'Backed', 'Activity', 'Contact Name', 'Contact Email'])
+      for (const [name, sectors] of firms) {
+        sheet.addRow([name, 'VC', 'Guadalajara, Mexico', 'https://redwood.example', 'https://linkedin.com/company/redwood', '$300K-$1M',
+          'Series A, Seed', sectors, 'GMI Cloud, MiSalud', 'Actively investing', 'Marco Villasenor', 'marco@redwood.example'])
+      }
+      return Buffer.from(await workbook.xlsx.writeBuffer())
+    }
+    const both = `Redwood Ventures ${stamp}`
+    const importInto = (file, space) => request(app).post('/api/vault/prospects/import').set(auth(admin))
+      .field('space', space).attach('file', file, 'funds.xlsx')
+
+    try {
+      assert.equal((await importInto(await sectorList([[both, 'Technology']]), 'MARS')).status, 400, 'unknown space')
+
+      const latam = await importInto(await sectorList([[both, 'Technology'], [`Andes Capital ${stamp}`, 'Fintech']]), 'LATAM_IBERIA')
+      assert.equal(latam.status, 201, JSON.stringify(latam.body))
+      assert.equal(latam.body.data.space, 'LATAM_IBERIA')
+      assert.equal(latam.body.data.inserted, 2)
+
+      // The same fund in a second list joins that space too, without a duplicate row.
+      const climate = await importInto(await sectorList([[both, 'Energy']]), 'CLIMATE_ENERGY')
+      assert.deepEqual([climate.body.data.inserted, climate.body.data.updated], [0, 1])
+
+      const list = await request(app).get('/api/vault/prospects').set(auth(admin))
+      assert.deepEqual(list.body.meta.spaces, ['AEROSPACE_DEFENCE', 'CLIMATE_ENERGY', 'HEALTHCARE', 'LATAM_IBERIA'])
+      const fund = list.body.data.find((item) => item.firm_name === both)
+      assert.deepEqual(fund.spaces, ['CLIMATE_ENERGY', 'LATAM_IBERIA'])
+      assert.equal(fund.fund_type, 'VC')
+      assert.equal(fund.activity, 'Actively investing')
+      assert.equal(fund.linkedin, 'https://linkedin.com/company/redwood')
+      assert.equal(fund.contact_count, 1)
+      assert.equal(JSON.stringify(list.body).includes('marco@redwood'), false, 'contacts stay out of the list')
+      const detail = await request(app).get(`/api/vault/prospects/${fund.prospect_id}`).set(auth(admin))
+      assert.equal(detail.body.data.portfolio, 'GMI Cloud, MiSalud')
+      assert.equal(detail.body.data.contacts[0].email, 'marco@redwood.example')
+
+      // The Super Admin can move a fund between spaces; nobody else can.
+      const patch = (session, body) => request(app).patch(`/api/vault/prospects/${fund.prospect_id}`).set(auth(session)).send(body)
+      assert.equal((await patch(employee, { spaces: ['HEALTHCARE'] })).status, 403)
+      assert.equal((await patch(admin, { spaces: ['MARS'] })).status, 400)
+      const moved = await patch(admin, { spaces: ['HEALTHCARE', 'AEROSPACE_DEFENCE', 'HEALTHCARE'] })
+      assert.equal(moved.status, 200, JSON.stringify(moved.body))
+      assert.equal(moved.body.message, 'Spaces updated.')
+      const after = await query('SELECT spaces, stage FROM vault_prospects WHERE prospect_id = $1', [fund.prospect_id])
+      assert.deepEqual(after.rows[0].spaces, ['AEROSPACE_DEFENCE', 'HEALTHCARE'])
+      assert.equal(after.rows[0].stage, 'NOT_CONTACTED', 'moving spaces keeps the stage')
+      assert.equal((await patch(admin, { spaces: [] })).status, 200, 'a fund can be taken out of every space')
+    } finally {
+      await query('DELETE FROM vault_prospects WHERE firm_name LIKE $1', [`%${stamp}`])
+      await query("DELETE FROM notifications WHERE title LIKE 'Security alert: unauthorised Investor Vault%'")
+    }
+  })
 })

@@ -495,3 +495,127 @@
   .prospect-table td:first-child::before { content: none; }
   .prospect-table .num { text-align: left; }
 }
+
+/* Investor spaces (client, 10 Dec 2026): four large sectors, each with its own colour. */
+.space-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.space-AEROSPACE_DEFENCE { background: #2b4c7e; }
+.space-CLIMATE_ENERGY { background: #1f8a5b; }
+.space-HEALTHCARE { background: #b3264a; }
+.space-LATAM_IBERIA { background: #d9622b; }
+
+.prospect-spaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.prospect-spaces button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.prospect-spaces button b {
+  min-width: 26px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--background);
+  font-size: 12px;
+  text-align: center;
+}
+
+.prospect-spaces button.active {
+  border-color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--text);
+}
+
+.prospect-space-dots {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+}
+
+.prospect-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 3px;
+}
+
+.prospect-sub small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.prospect-sub small.prospect-active {
+  color: var(--green-dark, #167b58);
+  font-weight: 600;
+}
+
+.prospect-space-pick {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.prospect-space-pick select {
+  max-width: 360px;
+}
+
+.prospect-spaces-edit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0;
+  padding: 0;
+  border: 0;
+}
+
+.prospect-spaces-edit legend {
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.prospect-spaces-edit button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px dashed var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.prospect-spaces-edit button.on {
+  border-style: solid;
+  border-color: var(--text);
+  color: var(--text);
+  font-weight: 600;
+}

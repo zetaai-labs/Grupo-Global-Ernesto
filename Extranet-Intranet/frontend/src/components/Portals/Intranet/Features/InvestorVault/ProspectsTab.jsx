@@ -3,7 +3,7 @@ import api from '../../../../../api/client'
 import { dateLocale } from '../../../../../i18n'
 import { money } from './prospectFormat'
 import './Prospects.css'
-import { SECTOR_LABELS, SECTOR_OPTIONS } from '../../../Shared/sectors'
+import { SECTOR_LABELS, SECTOR_OPTIONS, SPACE_LABELS, SPACE_OPTIONS } from '../../../Shared/sectors'
 
 const STAGE_LABELS = {
   NOT_CONTACTED: 'Not contacted',
@@ -107,12 +107,25 @@ const ticketRange = (item) => {
   return low === high ? low : `${low} – ${high}`
 }
 
+/** Coloured dots for the investor spaces a fund is in. */
+function SpaceDots({ spaces, t }) {
+  if (!spaces?.length) return null
+  return (
+    <span className="prospect-space-dots">
+      {spaces.map((code) => <i key={code} className={`space-dot space-${code}`} title={t(SPACE_LABELS[code] || code)} />)}
+    </span>
+  )
+}
+
+const isActive = (activity) => /actively|active|investing now/i.test(activity || '') && !/slow|not|inactive|unconfirmed/i.test(activity || '')
+
 function IssuePills({ codes, t }) {
   return codes.map((code) => <span key={code} className="vault-pill warn">{t(ISSUE_LABELS[code] || code)}</span>)
 }
 
-function ImportPanel({ t, onDone, onCancel }) {
+function ImportPanel({ t, onDone, onCancel, defaultSpace }) {
   const [file, setFile] = useState(null)
+  const [space, setSpace] = useState(SPACE_LABELS[defaultSpace] ? defaultSpace : '')
   const [preview, setPreview] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -120,6 +133,7 @@ function ImportPanel({ t, onDone, onCancel }) {
   const send = async (selected, dryRun) => {
     const data = new FormData()
     if (dryRun) data.append('dry_run', 'true')
+    if (space) data.append('space', space)
     data.append('file', selected)
     return api.post('/vault/prospects/import', data, { headers: { 'Content-Type': 'multipart/form-data' } })
   }
@@ -158,6 +172,12 @@ function ImportPanel({ t, onDone, onCancel }) {
     <div className="feature-panel prospect-import">
       <h3>{t('Import an investor list')}</h3>
       <p className="vault-muted">{t('Upload the Excel file from the investor-matching service (for example Gatsbie). It is checked first; nothing is saved until you confirm. Contact details are stored encrypted.')}</p>
+      <label className="prospect-space-pick">{t('Which investor space is this list for?')}
+        <select value={space} onChange={(e) => setSpace(e.target.value)} disabled={busy}>
+          <option value="">{t('No space (only add to the list)')}</option>
+          {SPACE_OPTIONS.map(([code, label]) => <option key={code} value={code}>{t(label)}</option>)}
+        </select>
+      </label>
       <label className="vault-upload">{busy && !preview ? t('Checking the file…') : t('Choose the Excel file (.xlsx or .csv)')}<input type="file" accept=".xlsx,.csv" onChange={check} disabled={busy} /></label>
       {error && <p className="prospect-error" role="alert">{t(error)}</p>}
       {preview && (
@@ -181,6 +201,7 @@ function ImportPanel({ t, onDone, onCancel }) {
             </details>
           )}
           <p className="vault-muted">{t('Investors that need checking are still imported, with a warning, so you can fix them later.')}</p>
+          {space && <p className="vault-muted"><SpaceDots spaces={[space]} t={t} /> {t('Every investor in this file will be added to {space}. Funds already in other spaces keep them.', { space: t(SPACE_LABELS[space]) })}</p>}
           <div className="vault-actions">
             <button type="button" className="primary-action" onClick={confirm} disabled={busy}>{busy ? t('Importing…') : `${t('Import')} ${preview.total} ${t('investors')}`}</button>
             <button type="button" onClick={onCancel} disabled={busy}>{t('Cancel')}</button>
@@ -241,16 +262,30 @@ function ProspectDetail({ id, t, onClose, onChanged, setNotice }) {
         <IssuePills codes={item.data_issues} t={t} />
       </p>
       <VerificationBox key={`${item.prospect_id}-${item.verification_status}`} item={item} t={t} act={act} load={load} />
+      <fieldset className="prospect-spaces-edit">
+        <legend>{t('Investor spaces')}</legend>
+        {SPACE_OPTIONS.map(([code, label]) => {
+          const on = (item.spaces || []).includes(code)
+          const next = on ? item.spaces.filter((value) => value !== code) : [...(item.spaces || []), code]
+          return (
+            <button key={code} type="button" aria-pressed={on} className={on ? 'on' : ''}
+              onClick={() => act(() => api.patch(`/vault/prospects/${item.prospect_id}`, { spaces: next }), load)}>
+              <i className={`space-dot space-${code}`} /> {t(label)}
+            </button>
+          )
+        })}
+      </fieldset>
       <label className="prospect-stage">{t('Stage')}
         <select value={item.stage} onChange={(e) => act(() => api.patch(`/vault/prospects/${item.prospect_id}`, { stage: e.target.value }), load)}>
           {Object.entries(STAGE_LABELS).map(([code, label]) => <option key={code} value={code}>{t(label)}</option>)}
         </select>
       </label>
       <dl className="vault-facts">
-        {[['Location', item.location], ['Investment size', [item.ticket_text, ticketRange(item) && `(≈ ${ticketRange(item)})`].filter(Boolean).join(' ')],
+        {[['Type', item.fund_type], ['Activity', item.activity], ['Location', item.location], ['Investment size', [item.ticket_text, ticketRange(item) && `(≈ ${ticketRange(item)})`].filter(Boolean).join(' ')],
           ['Stages', item.stages], ['Sectors', item.sectors], ['Regions', item.target_locations]].map(([label, value]) => (
           <div key={label}><dt>{t(label)}</dt><dd>{value || '—'}</dd></div>
         ))}
+        {item.linkedin && <div><dt>LinkedIn</dt><dd><a href={/^https?:\/\//i.test(item.linkedin) ? item.linkedin : `https://${item.linkedin}`} target="_blank" rel="noopener noreferrer">{t('Open profile')}</a></dd></div>}
         <div><dt>{t('Website')}</dt><dd>{item.website ? <a href={/^https?:\/\//i.test(item.website) ? item.website : `https://${item.website}`} target="_blank" rel="noopener noreferrer">{item.website}</a> : '—'}</dd></div>
       </dl>
       {item.why_match && <><h3>{t('Why it fits')}</h3><p className="vault-notes">{item.why_match}</p></>}
@@ -259,7 +294,7 @@ function ProspectDetail({ id, t, onClose, onChanged, setNotice }) {
           <summary>{t('More about this fund')}</summary>
           {item.description && <p>{item.description}</p>}
           {item.thesis && <p><strong>{t('Investment thesis')}:</strong> {item.thesis}</p>}
-          {item.portfolio && <p><strong>{t('Portfolio')}:</strong> {item.portfolio}</p>}
+          {item.portfolio && <p><strong>{t('Companies backed')}:</strong> {item.portfolio}</p>}
         </details>
       )}
 
@@ -325,6 +360,8 @@ export default function ProspectsTab({ t, setNotice, focusId, onFocusDone, onCha
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
   const [moreFilters, setMoreFilters] = useState(false)
+  // Investor space: '' = all, 'NONE' = funds not in any space yet.
+  const [space, setSpace] = useState('')
 
   const load = useCallback(async () => {
     try {
@@ -356,7 +393,8 @@ export default function ProspectsTab({ t, setNotice, focusId, onFocusDone, onCha
     const has = (value, word) => !word || String(value || '').toLowerCase().includes(word.trim().toLowerCase())
     const amount = Number(filters.amount) * 1e6
     return items.filter((item) => (
-      has([item.firm_name, item.location, item.sectors].join(' '), filters.search)
+      (!space || (space === 'NONE' ? !item.spaces?.length : (item.spaces || []).includes(space)))
+      && has([item.firm_name, item.location, item.sectors, item.fund_type].join(' '), filters.search)
       && (item.match_score || 0) >= filters.minScore
       && (!filters.stage || item.stage === filters.stage)
       && (!filters.category || (item.categories || []).includes(filters.category))
@@ -365,7 +403,13 @@ export default function ProspectsTab({ t, setNotice, focusId, onFocusDone, onCha
       && has([item.target_locations, item.location].join(' '), filters.region)
       && (!amount || (item.ticket_min_eur && amount >= item.ticket_min_eur && amount <= (item.ticket_max_eur || item.ticket_min_eur)))
     ))
-  }, [items, filters])
+  }, [items, filters, space])
+
+  const spaceCounts = useMemo(() => {
+    const result = { NONE: items.filter((item) => !item.spaces?.length).length }
+    for (const [code] of SPACE_OPTIONS) result[code] = items.filter((item) => (item.spaces || []).includes(code)).length
+    return result
+  }, [items])
 
   const counts = useMemo(() => Object.fromEntries(SECTIONS.map(([key, , test]) => [key, filtered.filter(test).length])), [filtered])
   const inSection = useMemo(() => {
@@ -392,7 +436,7 @@ export default function ProspectsTab({ t, setNotice, focusId, onFocusDone, onCha
       </div>
 
       {(importing || (loaded && !items.length)) && (
-        <ImportPanel t={t} onCancel={() => setImporting(false)} onDone={async (result) => {
+        <ImportPanel t={t} defaultSpace={space} onCancel={() => setImporting(false)} onDone={async (result) => {
           setImporting(false)
           setNotice(`${t('Imported')}: ${result.inserted} ${t('new')}, ${result.updated} ${t('updated')}.`)
           await load()
@@ -401,6 +445,22 @@ export default function ProspectsTab({ t, setNotice, focusId, onFocusDone, onCha
 
       {items.length > 0 && (
         <>
+          <div className="prospect-spaces" role="tablist" aria-label={t('Investor spaces')}>
+            <button type="button" role="tab" aria-selected={!space} className={!space ? 'active' : ''} onClick={() => { setSpace(''); setPage(1) }}>
+              {t('All spaces')} <b>{items.length}</b>
+            </button>
+            {SPACE_OPTIONS.map(([code, label]) => (
+              <button key={code} type="button" role="tab" aria-selected={space === code} className={space === code ? 'active' : ''} onClick={() => { setSpace(code); setPage(1) }}>
+                <i className={`space-dot space-${code}`} /> {t(label)} <b>{spaceCounts[code]}</b>
+              </button>
+            ))}
+            {spaceCounts.NONE > 0 && (
+              <button type="button" role="tab" aria-selected={space === 'NONE'} className={space === 'NONE' ? 'active' : ''} onClick={() => { setSpace('NONE'); setPage(1) }}>
+                {t('Not in a space')} <b>{spaceCounts.NONE}</b>
+              </button>
+            )}
+          </div>
+
           <div className="prospect-sections" role="tablist" aria-label={t('Sections')}>
             {SECTIONS.map(([key, label]) => (
               <button key={key} type="button" role="tab" aria-selected={section === key} className={section === key ? 'active' : ''} onClick={() => { setSection(key); setPage(1) }}>
@@ -463,6 +523,13 @@ export default function ProspectsTab({ t, setNotice, focusId, onFocusDone, onCha
                     <tr key={item.prospect_id} className={selected === item.prospect_id ? 'selected' : ''} onClick={() => setSelected(item.prospect_id)}>
                       <td data-label={t('Fund')}>
                         <button type="button" className="prospect-name" onClick={(event) => { event.stopPropagation(); setSelected(item.prospect_id) }}>{item.firm_name}</button>
+                        {(item.fund_type || item.activity || item.spaces?.length > 0) && (
+                          <span className="prospect-sub">
+                            <SpaceDots spaces={item.spaces} t={t} />
+                            {item.fund_type && <small>{item.fund_type}</small>}
+                            {item.activity && <small className={isActive(item.activity) ? 'prospect-active' : ''}>{isActive(item.activity) ? '● ' : ''}{item.activity}</small>}
+                          </span>
+                        )}
                       </td>
                       <td data-label={t('Based in')}>{item.location || '—'}</td>
                       <td data-label={t('Can invest')}>{item.ticket_text || <span className="vault-muted">{t('size unknown')}</span>}</td>

@@ -10,6 +10,7 @@ import { sealProfile, openProfile, logVaultAccess, denyAndAlert } from '../servi
 import { readProspectRows, rankProspect, roomKeywords, sectorsFor, ticketBand } from '../services/prospects.service.js'
 import { saveProspects } from '../services/prospectImport.service.js'
 import { SECTORS } from './vault.controller.js'
+import { INVESTOR_SPACES } from '../config/spaces.js'
 
 /**
  * Investor prospects inside the Investor Vault: funds from an investor-matching list (such as
@@ -41,7 +42,8 @@ export const prospectUpload = multer({
 
 const LIST_COLUMNS = `p.prospect_id, p.source, p.firm_name, p.match_score, p.quick_score, p.verdict, p.location, p.website,
   p.stages, p.sectors, p.ticket_text, p.ticket_min_eur, p.ticket_max_eur, p.target_locations, p.why_match,
-  p.contact_count, p.data_issues, p.stage, p.investor_id, p.verification_status, p.verified_at, p.created_at, p.updated_at`
+  p.contact_count, p.data_issues, p.stage, p.investor_id, p.verification_status, p.verified_at, p.created_at, p.updated_at,
+  p.spaces, p.fund_type, p.activity, p.linkedin`
 
 const numberOrNull = (value) => (value === null || value === undefined ? null : Number(value))
 const present = (row) => ({ ...row, ticket_min_eur: numberOrNull(row.ticket_min_eur), ticket_max_eur: numberOrNull(row.ticket_max_eur) })
@@ -52,7 +54,7 @@ export async function listProspects(req, res) {
   await logVaultAccess(req, null, 'LIST_PROSPECTS', { count: rows.length })
   // Platform sectors (including the Gasbit categories) read from the fund's own description, for filtering.
   const data = rows.map(({ thesis, description, ...row }) => ({ ...present(row), categories: sectorsFor({ ...row, thesis, description }) }))
-  return res.json({ data, meta: { stages: STAGES, sectors: SECTORS, verification: VERIFICATION } })
+  return res.json({ data, meta: { stages: STAGES, sectors: SECTORS, verification: VERIFICATION, spaces: INVESTOR_SPACES } })
 }
 
 /** Upload an investor-matching export. With dry_run the file is only checked; nothing is saved. */
@@ -64,6 +66,12 @@ export async function importProspects(req, res) {
   if (!req.file) return fail(res, 400, 'Upload an .xlsx or .csv file.')
   const fileName = Buffer.from(req.file.originalname, 'latin1').toString('utf8').slice(0, 255)
   const dryRun = String(req.body?.dry_run ?? req.query.dry_run ?? '') === 'true'
+  // Optional: the investor space this list belongs to (Defense & Aerospace, Climate & Energy…).
+  const space = String(req.body?.space ?? req.query.space ?? '').trim() || null
+  if (space && !INVESTOR_SPACES.includes(space)) {
+    await rm(req.file.path, { force: true })
+    return fail(res, 400, 'Choose a valid investor space.')
+  }
   let parsed
   try {
     parsed = await readProspectRows(readSpreadsheet(req.file.path, fileName))
@@ -83,6 +91,7 @@ export async function importProspects(req, res) {
   const summary = {
     file: fileName,
     source: parsed.source,
+    space,
     total: parsed.prospects.length,
     ready: parsed.prospects.filter((item) => !item.data_issues.length).length,
     needs_check: parsed.prospects.filter((item) => item.data_issues.length).length,
@@ -103,8 +112,8 @@ export async function importProspects(req, res) {
     return res.json({ data: { ...summary, dry_run: true, preview } })
   }
 
-  const counts = await saveProspects(parsed, req.user.sub)
-  await logVaultAccess(req, null, 'IMPORT_PROSPECTS', { file: fileName, source: parsed.source, ...counts })
+  const counts = await saveProspects(parsed, req.user.sub, space)
+  await logVaultAccess(req, null, 'IMPORT_PROSPECTS', { file: fileName, source: parsed.source, space, ...counts })
   return res.status(201).json({ data: { ...summary, ...counts, dry_run: false }, message: 'Investor list imported.' })
 }
 
@@ -147,23 +156,27 @@ const updateSchema = z.object({
   verification_status: z.enum(VERIFICATION).optional(),
   // Why it was verified or what did not match; kept as an encrypted note.
   verification_note: z.string().trim().max(4000).optional(),
-}).refine((body) => body.stage || body.verification_status, 'Nothing to change.')
+  // The investor spaces this fund belongs to (the full list; empty removes it from all).
+  spaces: z.array(z.enum(INVESTOR_SPACES)).max(INVESTOR_SPACES.length).optional(),
+}).refine((body) => body.stage || body.verification_status || body.spaces, 'Nothing to change.')
 
 export async function updateProspect(req, res) {
   if (!(await requireAdmin(req, res))) return undefined
   if (!uuid.safeParse(req.params.id).success) return fail(res, 400, 'Invalid prospect id.')
   const parsed = updateSchema.safeParse(req.body || {})
-  if (!parsed.success) return fail(res, 400, 'Choose a valid stage.')
+  if (!parsed.success) return fail(res, 400, parsed.error.issues.some((issue) => issue.path[0] === 'spaces') ? 'Choose a valid investor space.' : 'Choose a valid stage.')
   const { stage, verification_status: verification, verification_note: note } = parsed.data
+  const spaces = parsed.data.spaces ? [...new Set(parsed.data.spaces)].sort() : null
   if (verification === 'MISMATCH' && !note) return fail(res, 400, 'Write what did not match.')
   const { rowCount } = await query(
     `UPDATE vault_prospects SET stage = COALESCE($2, stage),
        verification_status = COALESCE($3, verification_status),
        verified_by = CASE WHEN $3::text IS NULL THEN verified_by WHEN $3 = 'UNVERIFIED' THEN NULL ELSE $4 END,
        verified_at = CASE WHEN $3::text IS NULL THEN verified_at WHEN $3 = 'UNVERIFIED' THEN NULL ELSE now() END,
+       spaces = COALESCE($5::text[], spaces),
        updated_at = now()
      WHERE prospect_id = $1`,
-    [req.params.id, stage || null, verification || null, req.user.sub],
+    [req.params.id, stage || null, verification || null, req.user.sub, spaces],
   )
   if (!rowCount) return fail(res, 404, 'Prospect not found.')
   if (verification && note) {
@@ -171,8 +184,8 @@ export async function updateProspect(req, res) {
     await query('INSERT INTO vault_prospect_notes (prospect_id, encrypted_body, created_by) VALUES ($1, $2, $3)',
       [req.params.id, await sealProfile({ body: `${label}: ${note}` }), req.user.sub])
   }
-  await logVaultAccess(req, null, 'UPDATE_PROSPECT', { prospect_id: req.params.id, stage, verification })
-  return res.json({ message: verification ? 'Verification saved.' : 'Stage updated.' })
+  await logVaultAccess(req, null, 'UPDATE_PROSPECT', { prospect_id: req.params.id, stage, verification, spaces })
+  return res.json({ message: verification ? 'Verification saved.' : spaces && !stage ? 'Spaces updated.' : 'Stage updated.' })
 }
 
 const noteSchema = z.object({ body: z.string().trim().min(1).max(4000) })

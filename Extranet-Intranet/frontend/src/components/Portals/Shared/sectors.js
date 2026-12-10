@@ -13,3 +13,14 @@ export const SECTOR_LABELS = {
 }
 
 export const SECTOR_OPTIONS = Object.entries(SECTOR_LABELS)
+
+// Investor spaces (client, 10 Dec 2026): the four large sectors the investor lists are sorted into.
+// Same codes as backend/src/config/spaces.js.
+export const SPACE_LABELS = {
+  AEROSPACE_DEFENCE: 'Defense & Aerospace',
+  CLIMATE_ENERGY: 'Climate & Energy',
+  HEALTHCARE: 'Healthcare & Biotech',
+  LATAM_IBERIA: 'LatAm & Iberia',
+}
+
+export const SPACE_OPTIONS = Object.entries(SPACE_LABELS)

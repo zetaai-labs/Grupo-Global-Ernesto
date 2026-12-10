@@ -24,7 +24,10 @@ export const SECTOR_KEYWORDS = {
 
 /** Column names in the export, matched without regard to case or spacing. */
 const COLUMNS = {
-  firm_name: ['firm name', 'fund name', 'investor', 'name'],
+  firm_name: ['firm name', 'fund name', 'investor name', 'investor', 'firm', 'fund', 'name'],
+  // Kind of investor and activity (investor spaces, 10 Dec 2026).
+  fund_type: ['investor type', 'fund type', 'firm type', 'type'],
+  activity: ['activity', 'investing status', 'activity status', 'status'],
   match_score: ['match score', 'score'],
   verdict: ['verdict'],
   location: ['location', 'hq'],
@@ -38,12 +41,12 @@ const COLUMNS = {
   description: ['description'],
   thesis: ['investment thesis', 'thesis'],
   related_portfolio: ['related portfolio companies'],
-  portfolio: ['portfolio companies', 'portfolio'],
+  portfolio: ['portfolio companies', 'portfolio', 'backed companies', 'backed'],
   why_match: ['why match', 'fit reasons'],
   evidence: ['evidence'],
-  primary_contact: ['primary contact'],
+  primary_contact: ['primary contact', 'contact name', 'partner'],
   primary_title: ['primary title'],
-  primary_email: ['primary email'],
+  primary_email: ['primary email', 'contact email', 'email'],
   primary_linkedin: ['primary linkedin'],
   all_contacts: ['all contacts', 'contacts'],
   draft_outreach: ['draft outreach'],
@@ -212,6 +215,8 @@ function toProspect(cells, index) {
     match_score: score,
     quick_score: quick,
     verdict: text(get('verdict'), 60),
+    fund_type: text(get('fund_type'), 120),
+    activity: text(get('activity'), 255),
     location: text(get('location'), 255),
     website,
     linkedin: text(get('linkedin'), 500),

@@ -137,6 +137,7 @@ chat and sharing between two people at once.
 - [ ] **Investor Vault → Prospects**: the tab shows the number of prospects. Sections at the top (All, Ready to contact, Needs checking, Verified, In progress, Not interested) each show a count and filter the list.
 - [ ] Prospects list shows 20 per page with **Previous / Next** and page numbers; "Per page" switches to 50. "Showing 1–20 of …" is correct.
 - [ ] Search, category, score and sort work; **More filters** opens stage, verification, amount, sector, region; **Clear filters** resets all.
+- [ ] **Investor spaces** (Prospects): the bar at the top shows All spaces, Defense & Aerospace, Climate & Energy, Healthcare & Biotech, LatAm & Iberia, each with a count. **Import list** → choose a space → the funds appear in that space. In a fund's side panel, click a space to add or remove it (a fund can be in several).
 - [ ] Click a prospect — details open in a side panel; **Escape** or clicking outside closes it. Change its stage, add a note, mark it verified.
 - [ ] **Grupo Global Gasbit** (admin): tiles at the top; tabs Waiting for approval / Members with access / Refused or removed / Entry log. Approve a waiting request (see section E), refuse one with a note, remove access from a member.
 - [ ] Admin can click **Open Grupo Global Gasbit** directly — it opens the Gasbit site in a new tab, and the visit shows in the **Entry log**.
