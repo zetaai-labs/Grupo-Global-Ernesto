@@ -6,6 +6,7 @@ import { app, loginAs } from './helpers.js'
 import { query } from '../src/config/database.js'
 import {
   parseTicket, parseScore, parseContacts, emailIssues, baseDomain, readProspectRows, rankProspect, ticketBand,
+  parseParallelContacts, activityText,
 } from '../src/services/prospects.service.js'
 
 const auth = (session) => ({ Authorization: `Bearer ${session.token}` })
@@ -69,6 +70,28 @@ describe('Investor prospects: reading the matching list', () => {
     assert.deepEqual(emailIssues('ana@capitaland.com', 'capitaland.com'), [])
     assert.equal(ticketBand(11_000_000), 'EUR 5M+')
     assert.equal(ticketBand(null), 'EUR 100K-500K')
+  })
+
+  it('pairs separate contact columns safely: never one person\'s email on another person', () => {
+    // Same length: paired in order.
+    assert.deepEqual(parseParallelContacts({ names: 'Ana Gil; Bo Lund', titles: 'Partner; Analyst', emails: 'ana@x.com; bo@x.com' }), [
+      { name: 'Ana Gil', title: 'Partner', email: 'ana@x.com' }, { name: 'Bo Lund', title: 'Analyst', email: 'bo@x.com' },
+    ])
+    // Gaps are skipped in the export, so lengths differ: emails go to the person they clearly belong to.
+    const people = parseParallelContacts({
+      names: 'Marco Villasenor; Lucia Ruiz; Peter Smith', titles: 'Partner; Associate',
+      emails: 'lruiz@fund.com; info@fund.com', linkedins: 'https://linkedin.com/in/marco-villasenor-12',
+    })
+    assert.deepEqual(people.map((p) => [p.name, p.title, p.email, p.linkedin ?? null]), [
+      ['Marco Villasenor', null, null, 'https://linkedin.com/in/marco-villasenor-12'],
+      ['Lucia Ruiz', null, 'lruiz@fund.com', null],
+      ['Peter Smith', null, null, null],
+      [null, null, 'info@fund.com', null],
+    ])
+    assert.equal(activityText('Yes'), 'Actively investing')
+    assert.equal(activityText('No'), 'Not actively investing')
+    assert.equal(activityText('Unknown'), 'Activity unconfirmed')
+    assert.equal(activityText(''), null)
   })
 
   it('finds the header under the title lines and ranks a hotel fund first for a hotel room', async () => {
@@ -260,6 +283,36 @@ describe('Investor prospects in the vault', { skip: !process.env.VAULT_ENCRYPTIO
       assert.deepEqual(after.rows[0].spaces, ['AEROSPACE_DEFENCE', 'HEALTHCARE'])
       assert.equal(after.rows[0].stage, 'NOT_CONTACTED', 'moving spaces keeps the stage')
       assert.equal((await patch(admin, { spaces: [] })).status, 200, 'a fund can be taken out of every space')
+
+      // A match list (score, reasons, outreach draft) and a sector list (activity, people) for the same fund:
+      // importing one never erases what the other added, and the people are merged.
+      const matchList = new ExcelJS.Workbook()
+      const sheet = matchList.addWorksheet('Match Results')
+      sheet.addRow(['Created by Gatsbie · gatsbie.net'])
+      sheet.addRow(HEADERS)
+      sheet.addRow(HEADERS.map((header) => ({ 'Firm Name': both, 'Match Score': '81%', 'Why Match': 'Backs Mexican fintech.',
+        'Ticket Size': '$300K-$1M', Location: 'Guadalajara, Mexico', Website: 'https://redwood.example',
+        'All Contacts': 'Ines Paz (Principal) - ines@redwood.example', 'Draft Outreach': 'Hola Ines' })[header] ?? null))
+      const gatsbieList = async () => {
+        const workbook = new ExcelJS.Workbook()
+        const tab = workbook.addWorksheet('Data')
+        tab.addRow(['Created by Gatsbie · gatsbie.net'])
+        tab.addRow(['Firm Name', 'Firm Types', 'Location', 'Actively Investing', 'Ticket Size', 'Contact Names', 'Contact Titles', 'Contact Emails'])
+        tab.addRow([both, 'VC', 'Guadalajara, Mexico', 'Yes', '', 'Marco Villasenor; Ines Paz', 'Partner', 'marco@redwood.example; ines@redwood.example'])
+        return Buffer.from(await workbook.xlsx.writeBuffer())
+      }
+      assert.equal((await request(app).post('/api/vault/prospects/import').set(auth(admin)).attach('file', Buffer.from(await matchList.xlsx.writeBuffer()), 'm.xlsx')).status, 201)
+      assert.equal((await importInto(await gatsbieList(), 'LATAM_IBERIA')).status, 201)
+      const merged = (await request(app).get('/api/vault/prospects').set(auth(admin))).body.data.filter((item) => item.firm_name === both)
+      const gatsbieFund = merged.find((item) => item.source === 'GATSBIE')
+      assert.equal(gatsbieFund.match_score, 81, 'the sector list has no score and keeps the one from the match list')
+      assert.equal(gatsbieFund.activity, 'Actively investing')
+      assert.equal(gatsbieFund.ticket_text, '$300K-$1M')
+      assert.deepEqual(gatsbieFund.spaces, ['LATAM_IBERIA'])
+      const mergedDetail = (await request(app).get(`/api/vault/prospects/${gatsbieFund.prospect_id}`).set(auth(admin))).body.data
+      assert.equal(mergedDetail.why_match, 'Backs Mexican fintech.')
+      assert.equal(mergedDetail.draft_outreach, 'Hola Ines')
+      assert.deepEqual(mergedDetail.contacts.map((c) => c.email).sort(), ['ines@redwood.example', 'marco@redwood.example'])
     } finally {
       await query('DELETE FROM vault_prospects WHERE firm_name LIKE $1', [`%${stamp}`])
       await query("DELETE FROM notifications WHERE title LIKE 'Security alert: unauthorised Investor Vault%'")

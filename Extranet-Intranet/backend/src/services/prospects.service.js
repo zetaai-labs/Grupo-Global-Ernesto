@@ -26,15 +26,15 @@ export const SECTOR_KEYWORDS = {
 const COLUMNS = {
   firm_name: ['firm name', 'fund name', 'investor name', 'investor', 'firm', 'fund', 'name'],
   // Kind of investor and activity (investor spaces, 10 Dec 2026).
-  fund_type: ['investor type', 'fund type', 'firm type', 'type'],
-  activity: ['activity', 'investing status', 'activity status', 'status'],
+  fund_type: ['firm types', 'investor type', 'fund type', 'firm type', 'type'],
+  activity: ['actively investing', 'activity', 'investing status', 'activity status', 'status'],
   match_score: ['match score', 'score'],
   verdict: ['verdict'],
   location: ['location', 'hq'],
   website: ['website'],
   linkedin: ['linkedin'],
-  stages: ['matched stages', 'stages'],
-  sectors: ['matched sectors', 'sectors'],
+  stages: ['matched stages', 'preferred stages', 'stages'],
+  sectors: ['matched sectors', 'investment sectors', 'sectors'],
   focus: ['investment focus'],
   ticket: ['ticket size', 'check size', 'ticket'],
   target_locations: ['target locations', 'regions'],
@@ -43,12 +43,18 @@ const COLUMNS = {
   related_portfolio: ['related portfolio companies'],
   portfolio: ['portfolio companies', 'portfolio', 'backed companies', 'backed'],
   why_match: ['why match', 'fit reasons'],
-  evidence: ['evidence'],
+  evidence: ['evidence', 'investment activity notes'],
   primary_contact: ['primary contact', 'contact name', 'partner'],
   primary_title: ['primary title'],
   primary_email: ['primary email', 'contact email', 'email'],
   primary_linkedin: ['primary linkedin'],
   all_contacts: ['all contacts', 'contacts'],
+  // "Browse funds" exports: one column per contact fact, values separated by ";".
+  contact_names: ['contact names'],
+  contact_titles: ['contact titles'],
+  contact_emails: ['contact emails'],
+  contact_linkedins: ['contact linkedin'],
+  contact_phones: ['contact phones'],
   draft_outreach: ['draft outreach'],
 }
 
@@ -135,6 +141,62 @@ export function parseContacts(value) {
   }).filter((contact) => contact.name || contact.email)
 }
 
+const plain = (value) => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+const listOf = (value) => (text(value, 50_000) || '').split(/\s*;\s*/).map((part) => part.trim()).filter(Boolean)
+
+/** Does this email or profile link clearly belong to this person? ("ana.gil@x.com" -> "Ana Gil") */
+function belongsTo(name, handle) {
+  const words = plain(name).split(/[^a-z]+/).filter((word) => word.length >= 3)
+  const local = plain(handle).replace(/^.*linkedin\.com\/in\//, '').split(/[@/?]/)[0]
+  if (!words.length || !local) return false
+  const [first, last] = [words[0], words[words.length - 1]]
+  return words.length > 1
+    ? (local.includes(first) && local.includes(last)) || local === `${first[0]}${last}` || local === `${first}${last[0]}` || local.includes(`${first[0]}.${last}`)
+    : local.includes(first)
+}
+
+/**
+ * Contacts from separate Names / Titles / Emails / LinkedIn / Phones columns. The lists skip
+ * missing values instead of leaving gaps, so they are only paired in order when they have the same
+ * length; otherwise each email or profile goes to the one person it clearly belongs to, and an
+ * email that belongs to nobody is kept without a name. Never a guess that puts one person's email
+ * on another person.
+ */
+export function parseParallelContacts({ names, titles, emails, linkedins, phones }) {
+  const people = listOf(names).map((name) => ({ name: name.slice(0, 255), title: null, email: null }))
+  const attach = (values, field, max, matchByName) => {
+    const list = listOf(values)
+    if (!list.length) return []
+    if (list.length === people.length) {
+      list.forEach((value, index) => { people[index][field] = value.slice(0, max) })
+      return []
+    }
+    if (!matchByName) return []
+    const left = []
+    for (const value of list) {
+      const owners = people.filter((person) => !person[field] && belongsTo(person.name, value))
+      if (owners.length === 1) owners[0][field] = value.slice(0, max)
+      else left.push(value)
+    }
+    return left
+  }
+  attach(titles, 'title', 255, false)
+  const looseEmails = attach(emails, 'email', 255, true)
+  attach(linkedins, 'linkedin', 500, true)
+  attach(phones, 'phone', 60, false)
+  return [...people, ...looseEmails.map((email) => ({ name: null, title: null, email: email.slice(0, 255) }))]
+}
+
+/** "Yes" / "No" / "Unknown" in an "Actively Investing" column -> words the screen shows. */
+export function activityText(value) {
+  const source = text(value, 255)
+  if (!source) return null
+  if (/^(yes|y|true|si|sí)$/i.test(source)) return 'Actively investing'
+  if (/^(no|n|false)$/i.test(source)) return 'Not actively investing'
+  if (/^(unknown|unconfirmed|\?)$/i.test(source)) return 'Activity unconfirmed'
+  return source
+}
+
 const STRICT_EMAIL = /^[A-Za-z0-9](?:[A-Za-z0-9._%+-]*[A-Za-z0-9_%+-])?@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/
 const GUESSED_LOCAL = new Set(['the', 'dr', 'mr', 'mrs', 'ms', 'prof', 'sir', 'a', 'an'])
 const SECOND_LEVEL = new Set(['co', 'com', 'org', 'net', 'ac', 'gov', 'edu', 'or', 'ne'])
@@ -190,7 +252,13 @@ function toProspect(cells, index) {
   const ticketText = text(get('ticket'), 255)
   const ticket = parseTicket(ticketText)
 
-  const contacts = parseContacts(get('all_contacts'))
+  let contacts = parseContacts(get('all_contacts'))
+  if (!contacts.length && index.contact_names !== undefined) {
+    contacts = parseParallelContacts({
+      names: get('contact_names'), titles: get('contact_titles'), emails: get('contact_emails'),
+      linkedins: get('contact_linkedins'), phones: get('contact_phones'),
+    })
+  }
   const primary = {
     name: text(get('primary_contact'), 255),
     title: text(get('primary_title'), 255),
@@ -207,7 +275,9 @@ function toProspect(cells, index) {
 
   const issues = new Set()
   if (!contacts.length) issues.add('NO_CONTACT')
-  for (const contact of contacts) contact.issues.forEach((code) => issues.add(code))
+  // A person without an email is normal when others at the fund have one: flag it only when nobody has.
+  for (const contact of contacts) contact.issues.filter((code) => code !== 'NO_EMAIL').forEach((code) => issues.add(code))
+  if (contacts.length && !contacts.some((contact) => contact.email)) issues.add('NO_EMAIL')
   if (!ticket) issues.add('NO_TICKET')
 
   return {
@@ -216,7 +286,7 @@ function toProspect(cells, index) {
     quick_score: quick,
     verdict: text(get('verdict'), 60),
     fund_type: text(get('fund_type'), 120),
-    activity: text(get('activity'), 255),
+    activity: activityText(get('activity')),
     location: text(get('location'), 255),
     website,
     linkedin: text(get('linkedin'), 500),
