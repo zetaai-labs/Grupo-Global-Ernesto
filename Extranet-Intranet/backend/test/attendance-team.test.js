@@ -70,6 +70,8 @@ describe('Attendance for HR and managers', () => {
     assert.equal(all.status, 200)
     assert.equal(all.body.meta.scope, 'all')
     const byId = new Map(all.body.data.map((row) => [row.id, row]))
+    // The Super Admin (the president) does not clock in, so is not listed.
+    assert.ok(all.body.data.every((row) => row.role !== 'admin'), 'no Super Admin in the attendance list')
     assert.equal(byId.get(inTeam).state, 'IN')
     assert.equal(byId.get(inTeam).long_shift, true)
     assert.equal(byId.get(inTeam).late, true)

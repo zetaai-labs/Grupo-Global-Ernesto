@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import api from '../../../../api/client'
+import { CLOCK_ROLES, getUser } from '../../../../api/auth'
 import { useT, dateLocale } from '../../../../i18n'
 import { translateServer } from '../../../../i18n/serverMessages'
 import { CatalogPanel, ClockPanel, MusterPanel, OrgChart, PosPanel } from './ZylaxPanels'
@@ -262,7 +263,7 @@ function ZylaxModule() {
         </div>
       )}
 
-      {module.view === 'clock' && <ClockPanel onChange={load} />}
+      {module.view === 'clock' && CLOCK_ROLES.includes(getUser()?.role) && <ClockPanel onChange={load} />}
       {module.view === 'clock' && portal === 'intranet' && <AttendanceTeam />}
       {module.view === 'muster' && <MusterPanel onChange={load} />}
       {module.view === 'pos' && <PosPanel />}

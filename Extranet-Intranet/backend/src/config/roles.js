@@ -18,6 +18,8 @@ export const ROLE_DEFINITIONS = {
 
 /** Internal staff (Intranet). */
 export const STAFF_ROLES = ['admin', 'tech_admin', 'hr', 'finance', 'manager', 'employee']
+/** Staff who record working hours. The Super Admin (the president) does not clock in, so is left out of attendance lists. */
+export const CLOCK_ROLES = STAFF_ROLES.filter((role) => role !== 'admin')
 /** External accounts (Extranet). */
 export const EXTERNAL_ROLES = ['partner', 'client', 'supplier', 'investor']
 /** External companies that folders can be shared with. */

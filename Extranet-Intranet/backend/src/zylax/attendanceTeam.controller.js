@@ -1,6 +1,6 @@
 import ExcelJS from 'exceljs'
 import { query, withTransaction } from '../config/database.js'
-import { STAFF_ROLES } from '../config/roles.js'
+import { CLOCK_ROLES, STAFF_ROLES } from '../config/roles.js'
 import { writeAudit } from '../services/audit.js'
 import { orgPredicate } from '../services/scope.js'
 import { breakSeconds, workedSeconds } from './special.controller.js'
@@ -34,7 +34,7 @@ async function teamIds(user) {
 async function members(user, onlyId = null) {
   const team = await teamIds(user)
   if (team !== null && !team.length && !onlyId) return []
-  const params = [STAFF_ROLES, user.org_scope ?? null]
+  const params = [CLOCK_ROLES, user.org_scope ?? null]
   let filter = ''
   if (team !== null) { params.push(team); filter += ` AND u.id = ANY($${params.length}::int[])` }
   if (onlyId) { params.push(onlyId); filter += ` AND u.id = $${params.length}` }

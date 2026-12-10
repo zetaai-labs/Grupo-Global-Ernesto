@@ -1,6 +1,6 @@
 
 import { useLocation } from 'react-router-dom'
-import { PORTAL_ROLES, getUser } from '../../../api/auth'
+import { CLOCK_ROLES, getUser } from '../../../api/auth'
 import NotificationBell from '../Shared/NotificationBell'
 import LanguageSwitch from '../../../i18n/LanguageSwitch'
 import ThemeSwitch from '../../../theme/ThemeSwitch'
@@ -66,7 +66,7 @@ function IntranetTopbar() {
       <div className="topbar-actions">
         <QuickSearch portal="intranet" placeholder={t('Search workspace...')} />
 
-        {PORTAL_ROLES.intranet.includes(user?.role) && <ClockButton />}
+        {CLOCK_ROLES.includes(user?.role) && <ClockButton />}
         <InstallAppButton />
         <ThemeSwitch />
         <LanguageSwitch />

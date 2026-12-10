@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { PORTAL_ROLES, getUser } from '../../../../../api/auth'
+import { CLOCK_ROLES, getUser } from '../../../../../api/auth'
 import RoleConsole from './RoleConsole'
 import PresidentialHome from './PresidentialHome'
 import ClockCard from '../../../Shared/clock/ClockCard'
@@ -40,7 +40,7 @@ function RoleOverview({ user }) {
 
       <RoleConsole />
 
-      {PORTAL_ROLES.intranet.includes(user?.role) && <ClockCard showLeave />}
+      {CLOCK_ROLES.includes(user?.role) && <ClockCard showLeave />}
 
       <div className="feature-panel">
         <div className="panel-heading">

@@ -14,6 +14,9 @@ export const COMPLIANCE_ROLES = ['admin', 'hr']
 /** Super Admin + Technical Admin (backend SYSTEM_ADMIN_ROLES). */
 export const SYSTEM_ADMIN_ROLES = ['admin', 'tech_admin']
 
+/** Staff who record their working hours (ZYLAX Attendance). The Super Admin (the president) does not clock in. */
+export const CLOCK_ROLES = PORTAL_ROLES.intranet.filter((role) => role !== 'admin')
+
 export function hasRole(user, roles) {
   return roles.includes(String(user?.role || '').toLowerCase())
 }
