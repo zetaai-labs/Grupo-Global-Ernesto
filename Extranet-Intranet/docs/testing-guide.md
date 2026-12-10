@@ -139,8 +139,8 @@ chat and sharing between two people at once.
 - [ ] Search, category, score and sort work; **More filters** opens stage, verification, amount, sector, region; **Clear filters** resets all.
 - [ ] **Investor spaces** (Prospects): the bar at the top shows All spaces, Defense & Aerospace, Climate & Energy, Healthcare & Biotech, LatAm & Iberia, each with a count. **Import list** → choose a space → the funds appear in that space. In a fund's side panel, click a space to add or remove it (a fund can be in several).
 - [ ] Click a prospect — details open in a side panel; **Escape** or clicking outside closes it. Change its stage, add a note, mark it verified.
-- [ ] **Grupo Global Gasbit** (admin): tiles at the top; tabs Waiting for approval / Members with access / Refused or removed / Entry log. Approve a waiting request (see section E), refuse one with a note, remove access from a member.
-- [ ] Admin can click **Open Grupo Global Gasbit** directly — it opens the Gasbit site in a new tab, and the visit shows in the **Entry log**.
+- [ ] **Grupo Global Gatsbie** (admin): tiles at the top; tabs Waiting for approval / Members with access / Refused or removed / Entry log. Approve a waiting request (see section E), refuse one with a note, remove access from a member.
+- [ ] Admin can click **Open Grupo Global Gatsbie** directly — it opens the Gatsbie site in a new tab, and the visit shows in the **Entry log**.
 - [ ] **ZYLAX Suite**: open several modules (onboarding, attendance, fleet, reports…) — each loads without errors.
 - [ ] **Courses & Events**: open a course, finish it, get the certificate.
 - [ ] **AutoFlow**: create a simple workflow / approval request; approve it as the other user.
@@ -162,8 +162,8 @@ chat and sharing between two people at once.
 - [ ] **Investor Vault** (investor only): deal rooms visible after accepting the NDA.
 - [ ] **Vault PDF watermark** (investor): download a PDF from a deal room. Every page shows a light diagonal "CONFIDENTIAL · your name · email · date" and a footer "Confidential copy for … · Do not share". The same file downloaded as admin has **no** watermark.
 - [ ] **Vault copy protection**: opening very many vault pages or downloading more than 20 files in 15 minutes is stopped with the message "Too many Investor Vault requests in a short time… Try again in 15 minutes.", and admin gets a security alert in notifications. Admin is never stopped.
-- [ ] **Grupo Global Gasbit** (any extranet or intranet user): the page explains the 3 steps. Write a reason and **Send request** → status shows "Waiting for approval", admin gets a notification.
-- [ ] After admin approves: you get a notification, the page shows **Open Grupo Global Gasbit**, and it opens the Gasbit site in a new tab. Before approval, there is no way in.
+- [ ] **Grupo Global Gatsbie** (any extranet or intranet user): the page explains the 3 steps. Write a reason and **Send request** → status shows "Waiting for approval", admin gets a notification.
+- [ ] After admin approves: you get a notification, the page shows **Open Grupo Global Gatsbie**, and it opens the Gatsbie site in a new tab. Before approval, there is no way in.
 - [ ] After admin refuses (with a note) or removes access: you see the note and can no longer enter.
 - [ ] Customer must **not** see supplier or other customers' data, and vice versa.
 
@@ -172,7 +172,7 @@ chat and sharing between two people at once.
 - Card / PayPal payments (no keys) — bank transfer is shown instead.
 - Video calls, AI assistant answers, SSO, cloud storage — need keys added on the live server.
 - Google / Microsoft / LinkedIn sign-in — needs each provider's app keys on the live server.
-- Gasbit opens the Gasbit website; what members do **inside** Gasbit is not tracked (that needs an API from Gasbit's owner).
+- Gatsbie opens the Gatsbie website; what members do **inside** Gatsbie is not tracked (that needs an API from Gatsbie's owner).
 - The **Integrations** page (admin) lists exactly what is on and off.
 
 ---

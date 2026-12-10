@@ -8,7 +8,7 @@ const when = (value) => (value ? new Date(value).toLocaleString(dateLocale(), { 
 const STATUS_LABELS = { PENDING: 'Waiting for approval', APPROVED: 'Has access', DENIED: 'Refused', REVOKED: 'Access removed' }
 const LOG_STEP = 25
 
-/** Opens Gasbit in a new tab. The tab is opened on the click itself so browsers do not block it. */
+/** Opens Gatsbie in a new tab. The tab is opened on the click itself so browsers do not block it. */
 async function enterGasbit(setNotice, onDone) {
   const tab = window.open('about:blank', '_blank')
   try {
@@ -22,7 +22,7 @@ async function enterGasbit(setNotice, onDone) {
     onDone?.()
   } catch (error) {
     tab?.close()
-    setNotice(error.response?.data?.message || 'Gasbit could not be opened.')
+    setNotice(error.response?.data?.message || 'Gatsbie could not be opened.')
   }
 }
 
@@ -50,15 +50,15 @@ function MemberView({ me, t, setNotice, reload }) {
       <ol className="gasbit-steps" aria-label={t('How it works')}>
         <li className={status !== 'NONE' ? 'done' : 'now'}>{t('Ask for access')}</li>
         <li className={status === 'APPROVED' ? 'done' : status === 'PENDING' ? 'now' : ''}>{t('Grupo Global approves')}</li>
-        <li className={status === 'APPROVED' ? 'now' : ''}>{t('Enter Gasbit from here')}</li>
+        <li className={status === 'APPROVED' ? 'now' : ''}>{t('Enter Gatsbie from here')}</li>
       </ol>
 
       {status === 'APPROVED' && (
         <div className="gasbit-state ok">
-          <h2>{t('You have access to Gasbit')}</h2>
-          <p>{t('Always enter Gasbit from this page. Each entry is recorded for Grupo Global.')}</p>
+          <h2>{t('You have access to Gatsbie')}</h2>
+          <p>{t('Always enter Gatsbie from this page. Each entry is recorded for Grupo Global.')}</p>
           <button type="button" className="primary-action gasbit-open" disabled={!me.available} onClick={() => enterGasbit(setNotice, reload)}>
-            {t('Open Grupo Global Gasbit')} ↗
+            {t('Open Grupo Global Gatsbie')} ↗
           </button>
           {me.access && <p className="gasbit-muted">{t('Your entries')}: {me.access.visits} · {t('Last entry')}: {when(me.access.last_visit)}</p>}
         </div>
@@ -78,7 +78,7 @@ function MemberView({ me, t, setNotice, reload }) {
               {t(STATUS_LABELS[status])}{me.access?.decision_note ? `: ${me.access.decision_note}` : ''}
             </p>
           )}
-          <h2>{t('Ask for access to Gasbit')}</h2>
+          <h2>{t('Ask for access to Gatsbie')}</h2>
           <label htmlFor="gasbit-reason">{t('Why do you want to join? (for example: the sector or investors you are looking for)')}</label>
           <textarea id="gasbit-reason" rows={3} maxLength={500} required value={reason} onChange={(e) => setReason(e.target.value)} />
           <button type="submit" className="primary-action" disabled={busy || reason.trim().length < 3}>{busy ? t('Sending…') : t('Send request')}</button>
@@ -110,7 +110,7 @@ function AdminView({ t, setNotice }) {
     try {
       setData((await api.get('/gasbit/admin')).data.data)
     } catch (error) {
-      setNotice(error.response?.data?.message || 'Could not load Gasbit access.')
+      setNotice(error.response?.data?.message || 'Could not load Gatsbie access.')
     }
   }, [setNotice])
   useEffect(() => { load() }, [load])
@@ -154,7 +154,7 @@ function AdminView({ t, setNotice }) {
             </button>
           ))}
         </div>
-        <button type="button" className="primary-action" disabled={!data.url} onClick={() => enterGasbit(setNotice, load)}>{t('Open Grupo Global Gasbit')} ↗</button>
+        <button type="button" className="primary-action" disabled={!data.url} onClick={() => enterGasbit(setNotice, load)}>{t('Open Grupo Global Gatsbie')} ↗</button>
       </div>
 
       <div className="feature-panel gasbit-table-wrap">
@@ -176,7 +176,7 @@ function AdminView({ t, setNotice }) {
               </table>
               {logShown < data.visits.length && <button type="button" className="gasbit-more" onClick={() => setLogShown((n) => n + LOG_STEP)}>{t('Show more')}</button>}
             </>
-          ) : <p className="gasbit-empty">{t('Nobody has entered Gasbit yet.')}</p>
+          ) : <p className="gasbit-empty">{t('Nobody has entered Gatsbie yet.')}</p>
         ) : groups[tab].length ? (
           <table className="gasbit-table">
             <thead>
@@ -208,7 +208,7 @@ function AdminView({ t, setNotice }) {
   )
 }
 
-/** Grupo Global Gasbit: the controlled way from the Intranet/Extranet into Gasbit. */
+/** Grupo Global Gatsbie: the controlled way from the Intranet/Extranet into Gatsbie. */
 export default function Gasbit() {
   const t = useT()
   const [me, setMe] = useState(null)
@@ -218,7 +218,7 @@ export default function Gasbit() {
     try {
       setMe((await api.get('/gasbit/me')).data.data)
     } catch (error) {
-      setNotice(error.response?.data?.message || 'Could not load Gasbit.')
+      setNotice(error.response?.data?.message || 'Could not load Gatsbie.')
     }
   }, [])
   useEffect(() => { reload() }, [reload])
@@ -228,19 +228,19 @@ export default function Gasbit() {
       <div className="feature-heading">
         <div>
           <div className="feature-eyebrow">{t('PARTNER NETWORK')}</div>
-          <h1>{t('Grupo Global Gasbit')}</h1>
-          <p>{t('Investor and business matching with Gasbit. You enter Gasbit only through this platform: Grupo Global approves who joins and records each entry.')}</p>
+          <h1>{t('Grupo Global Gatsbie')}</h1>
+          <p>{t('Investor and business matching with Gatsbie. You enter Gatsbie only through this platform: Grupo Global approves who joins and records each entry.')}</p>
         </div>
       </div>
 
       {notice && <div className="cloud-notice" role="status"><span>{translateServer(notice)}</span><button type="button" onClick={() => setNotice('')} aria-label={t('Close')}>✕</button></div>}
-      {me && !me.available && <div className="cloud-notice" role="note"><span>{t('The Gasbit link is not set up yet.')}</span></div>}
+      {me && !me.available && <div className="cloud-notice" role="note"><span>{t('The Gatsbie link is not set up yet.')}</span></div>}
 
       {!me ? <p className="gasbit-muted">{t('Loading…')}</p> : me.is_admin
         ? <AdminView t={t} setNotice={setNotice} />
         : <MemberView me={me} t={t} setNotice={setNotice} reload={reload} />}
 
-      <p className="gasbit-muted gasbit-foot">{t('Grupo Global sees who enters Gasbit and when. Activity inside Gasbit itself stays with Gasbit.')}</p>
+      <p className="gasbit-muted gasbit-foot">{t('Grupo Global sees who enters Gatsbie and when. Activity inside Gatsbie itself stays with Gatsbie.')}</p>
     </section>
   )
 }

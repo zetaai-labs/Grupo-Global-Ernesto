@@ -1,6 +1,6 @@
 /**
  * Business sectors used by organisations, investors, deal rooms, prospects and matchmaking.
- * The client's Gasbit categories (meeting, 8 Dec 2026) were added: Aerospace & Defence,
+ * The client's Gatsbie categories (meeting, 8 Dec 2026) were added: Aerospace & Defence,
  * Climate & Energy, Healthcare / biology / ecology (the existing HEALTHCARE code), LATAM Iberia
  * and Family offices. Codes are stored in the database: never rename one, only add.
  */

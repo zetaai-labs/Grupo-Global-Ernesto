@@ -15,7 +15,7 @@ export const SECTOR_KEYWORDS = {
   HEALTHCARE: ['health', 'medical', 'biotech', 'pharma', 'medtech', 'life science', 'biology', 'hospital', 'ecology'],
   CYBERSECURITY: ['cyber', 'security', 'identity'],
   CROSS_BORDER_TRADE: ['trade', 'logistics', 'supply chain', 'export', 'import'],
-  // Gasbit categories (client meeting, 8 Dec 2026).
+  // Gatsbie categories (client meeting, 8 Dec 2026).
   AEROSPACE_DEFENCE: ['aerospace', 'defense', 'defence', 'aviation', 'space tech', 'satellite', 'drone'],
   CLIMATE_ENERGY: ['climate', 'energy', 'renewable', 'solar', 'wind power', 'cleantech', 'clean tech', 'hydrogen', 'carbon', 'battery'],
   LATAM_IBERIA: ['latam', 'latin america', 'iberia', 'iberian'],

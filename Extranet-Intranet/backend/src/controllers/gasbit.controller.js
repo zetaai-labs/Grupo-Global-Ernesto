@@ -5,12 +5,12 @@ import { notify, notifyRoles } from '../services/notification.service.js'
 import { EXTERNAL_ROLES } from '../config/roles.js'
 
 /**
- * Grupo Global Gasbit: the way into Gasbit goes through this platform. A member asks for access,
+ * Grupo Global Gatsbie: the way into Gatsbie goes through this platform. A member asks for access,
  * the Super Administrator approves it, and every entry is recorded (who and when). What a member
- * does inside Gasbit itself is only visible if Gasbit later offers an API or single sign-on.
+ * does inside Gatsbie itself is only visible if Gatsbie later offers an API or single sign-on.
  */
 
-// Grupo Global's own Gasbit (Gatsbie) referral link; GASBIT_URL can replace it.
+// Grupo Global's own Gatsbie referral link; GASBIT_URL can replace it.
 const DEFAULT_URL = 'https://gatsbie.net/auth?ref=pe370dfe5'
 const STATUSES = ['APPROVED', 'DENIED', 'REVOKED']
 const isAdmin = (user) => user?.role === 'admin'
@@ -47,10 +47,10 @@ const requestSchema = z.object({ reason: z.string().trim().min(3).max(500) })
 
 export async function requestGasbit(req, res) {
   const parsed = requestSchema.safeParse(req.body)
-  if (!parsed.success) return fail(res, 400, 'Write in a few words why you want to join Gasbit.')
+  if (!parsed.success) return fail(res, 400, 'Write in a few words why you want to join Gatsbie.')
   if (isAdmin(req.user)) return fail(res, 400, 'The Super Administrator already has access.')
   const current = await accessOf(req.user.sub)
-  if (current?.status === 'APPROVED') return fail(res, 409, 'You already have access to Gasbit.')
+  if (current?.status === 'APPROVED') return fail(res, 409, 'You already have access to Gatsbie.')
   if (current?.status === 'PENDING') return fail(res, 409, 'Your request is already waiting for approval.')
   await query(
     `INSERT INTO gasbit_access (id, user_id, status, reason) VALUES (gen_random_uuid(), $1, 'PENDING', $2)
@@ -61,22 +61,22 @@ export async function requestGasbit(req, res) {
   await writeAudit(req.user.sub, 'GASBIT_ACCESS_REQUESTED', 'gasbit_access', String(req.user.sub))
   await notifyRoles(['admin'], {
     type: 'gasbit',
-    title: `Gasbit access request: ${req.user.name || req.user.email}`,
+    title: `Gatsbie access request: ${req.user.name || req.user.email}`,
     body: parsed.data.reason.slice(0, 140),
     link: '/intranet/gasbit',
   })
   return res.status(201).json({ message: 'Request sent. Grupo Global will review it.' })
 }
 
-/** Opens Gasbit: only for approved members, and every entry is recorded. */
+/** Opens Gatsbie: only for approved members, and every entry is recorded. */
 export async function openGasbit(req, res) {
   const url = gasbitUrl()
-  if (!url) return fail(res, 503, 'The Gasbit link is not set up yet.')
+  if (!url) return fail(res, 503, 'The Gatsbie link is not set up yet.')
   if (!isAdmin(req.user)) {
     const access = await accessOf(req.user.sub)
     if (access?.status !== 'APPROVED') {
       await writeAudit(req.user.sub, 'GASBIT_ENTRY_REFUSED', 'gasbit_access', String(req.user.sub), { status: access?.status || 'NONE' })
-      return fail(res, 403, 'Ask for access first. Grupo Global approves who enters Gasbit.')
+      return fail(res, 403, 'Ask for access first. Grupo Global approves who enters Gatsbie.')
     }
   }
   await query('INSERT INTO gasbit_visits (id, user_id, ip) VALUES (gen_random_uuid(), $1, $2)', [req.user.sub, req.ip])
@@ -133,12 +133,12 @@ export async function decideGasbit(req, res) {
      WHERE user_id = $1`,
     [userId, status, note || null, req.user.sub],
   )
-  if (!rowCount) return fail(res, 404, 'No Gasbit request from this person.')
+  if (!rowCount) return fail(res, 404, 'No Gatsbie request from this person.')
   await writeAudit(req.user.sub, `GASBIT_ACCESS_${status}`, 'gasbit_access', String(userId), { note: note || null })
   const titles = {
-    APPROVED: 'Your Gasbit access is approved',
-    DENIED: 'Your Gasbit access request was not approved',
-    REVOKED: 'Your Gasbit access was removed',
+    APPROVED: 'Your Gatsbie access is approved',
+    DENIED: 'Your Gatsbie access request was not approved',
+    REVOKED: 'Your Gatsbie access was removed',
   }
   const role = (await query('SELECT r.name AS role FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = $1', [userId])).rows[0]?.role
   const link = EXTERNAL_ROLES.includes(role) ? '/extranet/gasbit' : '/intranet/gasbit'

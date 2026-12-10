@@ -28,7 +28,7 @@ const pageNames = {
   zylax: 'ZYLAX Extranet',
   resources: 'Resources',
   'investor-vault': 'Investor Vault',
-  gasbit: 'Grupo Global Gasbit',
+  gasbit: 'Grupo Global Gatsbie',
   ethics: 'Ethics & Compliance',
   courses: 'Required Training',
   privacy: 'Privacy (GDPR)',

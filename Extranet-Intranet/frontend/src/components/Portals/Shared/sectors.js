@@ -1,5 +1,5 @@
 // Business sectors (same codes as backend/src/config/sectors.js). Labels are English keys for t().
-// Includes the client's Gasbit categories (meeting, 8 Dec 2026).
+// Includes the client's Gatsbie categories (meeting, 8 Dec 2026).
 export const SECTOR_LABELS = {
   FINTECH: 'Fintech',
   REAL_ESTATE: 'Real estate',

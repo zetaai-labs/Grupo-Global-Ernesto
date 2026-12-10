@@ -52,7 +52,7 @@ export async function listProspects(req, res) {
   if (!(await requireAdmin(req, res))) return undefined
   const { rows } = await query(`SELECT ${LIST_COLUMNS}, p.thesis, p.description FROM vault_prospects p ORDER BY p.match_score DESC NULLS LAST, p.firm_name`)
   await logVaultAccess(req, null, 'LIST_PROSPECTS', { count: rows.length })
-  // Platform sectors (including the Gasbit categories) read from the fund's own description, for filtering.
+  // Platform sectors (including the Gatsbie categories) read from the fund's own description, for filtering.
   const data = rows.map(({ thesis, description, ...row }) => ({ ...present(row), categories: sectorsFor({ ...row, thesis, description }) }))
   return res.json({ data, meta: { stages: STAGES, sectors: SECTORS, verification: VERIFICATION, spaces: INVESTOR_SPACES } })
 }
