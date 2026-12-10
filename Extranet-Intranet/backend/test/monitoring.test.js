@@ -87,6 +87,10 @@ describe('Monitoring: request IDs, errors, health and job alerts', () => {
     assert.ok(health.problems.includes('jobs'))
     assert.equal(health.status, 'degraded')
     assert.ok(health.recent_errors.some((item) => item.job === 'Backups'))
+
+    // A later successful run clears the problem.
+    await runJob('Backups', async () => {}, 24)
+    assert.ok(!(await systemHealth()).problems.includes('jobs'))
   })
 
   it('shows system health to system administrators only', async () => {

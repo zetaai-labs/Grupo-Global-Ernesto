@@ -151,7 +151,7 @@ export function errorHandler(error, req, res, _next) {
 }
 
 // ------------------------------------------------------------------ scheduled jobs
-const jobs = new Map() // name -> { name, every_hours, runs, failures, last_started, last_ok, last_failed, last_error, running }
+const jobs = new Map() // name -> { name, every_hours, runs, failures, last_started, last_ok, last_failed, last_error, failing, running }
 const lastAlert = new Map()
 let alertSender = null
 
@@ -161,7 +161,7 @@ export function setAlertSender(fn) {
 }
 
 function jobState(name, everyHours) {
-  if (!jobs.has(name)) jobs.set(name, { name, every_hours: everyHours ?? null, runs: 0, failures: 0, last_started: null, last_ok: null, last_failed: null, last_error: null, running: false })
+  if (!jobs.has(name)) jobs.set(name, { name, every_hours: everyHours ?? null, runs: 0, failures: 0, last_started: null, last_ok: null, last_failed: null, last_error: null, failing: false, running: false })
   return jobs.get(name)
 }
 
@@ -174,6 +174,7 @@ export async function jobFailed(name, error) {
   const job = jobState(name)
   job.failures += 1
   job.last_failed = new Date().toISOString()
+  job.failing = true
   job.last_error = String(error?.message || error).slice(0, 300)
   captureError(error instanceof Error ? error : new Error(job.last_error), { kind: 'job', job: name })
   const last = lastAlert.get(name) || 0
@@ -196,7 +197,10 @@ export async function runJob(name, task, everyHours) {
   const failuresBefore = job.failures
   try {
     await task()
-    if (job.failures === failuresBefore) job.last_ok = new Date().toISOString()
+    if (job.failures === failuresBefore) {
+      job.last_ok = new Date().toISOString()
+      job.failing = false
+    }
   } catch (error) {
     await jobFailed(name, error)
   } finally {
@@ -262,7 +266,8 @@ export async function systemHealth() {
   const memory = process.memoryUsage()
   const requests = requestStats()
   const jobList = jobStatus()
-  const failingJobs = jobList.filter((job) => job.last_failed && (!job.last_ok || job.last_failed > job.last_ok))
+  // The last run's result, not timestamps: a success and a failure can share the same millisecond.
+  const failingJobs = jobList.filter((job) => job.failing)
   const problems = []
   if (!database.ok) problems.push('database')
   if (disk.ok === false) problems.push('disk')
