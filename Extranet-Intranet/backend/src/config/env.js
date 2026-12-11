@@ -61,6 +61,12 @@ export const config = {
     backupIntervalHours: Number(process.env.BACKUP_INTERVAL_HOURS || 24),
     recycleBinRetentionDays: Math.max(1, Number(process.env.RECYCLE_BIN_RETENTION_DAYS || 30)),
   },
+  // Outside members (partners, clients, suppliers, investors) who stop using the platform: reminders
+  // after these days, then suspension. INACTIVE_SUSPEND_DAYS=0 (default) switches it off.
+  inactivity: {
+    suspendDays: Math.max(0, Number(process.env.INACTIVE_SUSPEND_DAYS || 0)),
+    reminderDays: String(process.env.INACTIVE_REMINDER_DAYS || '3,7').split(',').map(Number).filter((day) => day > 0).sort((a, b) => a - b),
+  },
   imap: {
     host: process.env.IMAP_HOST || '',
     port: Number(process.env.IMAP_PORT || 993),

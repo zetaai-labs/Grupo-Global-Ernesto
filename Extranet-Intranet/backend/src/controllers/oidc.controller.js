@@ -182,5 +182,5 @@ export async function oidcComplete(req, res) {
   if (!result) return res.status(401).json({ message: 'Single sign-on could not be completed. Please try again.' })
   const { rows } = await query(`${USER_FIELDS} WHERE u.id = $1 AND u.status = 'active'`, [result.user_id])
   if (!rows[0] || !ssoAllowed(rows[0])) return res.status(401).json({ message: 'Single sign-on could not be completed. Please try again.' })
-  return res.json({ data: await sessionResponse(rows[0]) })
+  return res.json({ data: await sessionResponse(rows[0], req, 'single_sign_on') })
 }

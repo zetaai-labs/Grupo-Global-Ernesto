@@ -50,6 +50,14 @@ const TEXTS = {
 
   // Compliance decision
   'New member (pays membership)': ['Nuevo miembro (paga membresía)', 'عضو جديد (يدفع العضوية)', 'Новый участник (оплачивает членство)', 'Nouveau membre (paie l’adhésion)'],
+  '(optional)': ['(opcional)', '(اختياري)', '(необязательно)', '(facultatif)'],
+  'Investor (no fee)': ['Inversor (sin cuota)', 'مستثمر (بدون رسوم)', 'Инвестор (без взноса)', 'Investisseur (sans cotisation)'],
+  'Investors and funds join Grupo Global free of charge. Your company still goes through the usual verification before access is granted.': [
+    'Los inversores y fondos se unen a Grupo Global sin coste. Tu empresa pasa igualmente la verificación habitual antes de recibir acceso.',
+    'ينضم المستثمرون والصناديق إلى Grupo Global مجانًا. تخضع شركتك مع ذلك للتحقق المعتاد قبل منح الوصول.',
+    'Инвесторы и фонды присоединяются к Grupo Global бесплатно. Ваша компания всё равно проходит обычную проверку перед получением доступа.',
+    'Les investisseurs et les fonds rejoignent Grupo Global gratuitement. Votre société passe tout de même la vérification habituelle avant d’obtenir l’accès.',
+  ],
   'Existing Grupo Global partner (no fee)': ['Socio actual de Grupo Global (sin cuota)', 'شريك حالي لـ Grupo Global (بدون رسوم)', 'Действующий партнёр Grupo Global (без взноса)', 'Partenaire actuel de Grupo Global (sans cotisation)'],
   'Add the invoicing address before approving.': ['Añade la dirección de facturación antes de aprobar.', 'أضف عنوان الفوترة قبل الموافقة.', 'Добавьте адрес для счетов перед одобрением.', 'Ajoutez l’adresse de facturation avant d’approuver.'],
   'Approving starts the membership and sends the first invoice to the member’s portal.': ['Al aprobar se inicia la membresía y se envía la primera factura al portal del miembro.', 'تؤدي الموافقة إلى بدء العضوية وإرسال الفاتورة الأولى إلى بوابة العضو.', 'Одобрение запускает членство и отправляет первый счёт в портал участника.', 'L’approbation démarre l’adhésion et envoie la première facture dans le portail du membre.'],

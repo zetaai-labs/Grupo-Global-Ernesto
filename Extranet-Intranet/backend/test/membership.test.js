@@ -85,6 +85,48 @@ describe('Paid membership', () => {
     invoiceId = (await query('SELECT invoice_id FROM zx_invoices WHERE customer_org_id = $1 AND status = $2', [orgId, 'ISSUED'])).rows[0].invoice_id
   })
 
+  it('lets investors and funds join free: no plan, no invoice, but the usual checks', async () => {
+    // Even if the form asks for a paid plan, an investor is registered on the free investor track.
+    const registered = await request(app).post('/api/public/onboarding').send({
+      // No survey: investors skip it.
+      ...company('inv'), org_type: 'INVESTOR', membership_track: 'MEMBER', membership_plan_code: 'MEMBERSHIP_1Y',
+    })
+    assert.equal(registered.status, 201, registered.body.message)
+    const investorId = registered.body.data.org_id
+    const detail = await request(app).get(`/api/organizations/${investorId}`).set(auth(admin))
+    assert.equal(detail.body.data.application.membership_track, 'INVESTOR')
+    assert.equal(detail.body.data.application.membership_plan_code, null)
+
+    const unchecked = await request(app).post(`/api/organizations/${investorId}/decision`).set(auth(admin)).send({ decision: 'APPROVE' })
+    assert.equal(unchecked.status, 409, 'investors pass the same screening before approval')
+    await query('UPDATE organizations SET onboarding_stage = 5 WHERE org_id = $1', [investorId])
+    const approved = await request(app).post(`/api/organizations/${investorId}/decision`).set(auth(admin)).send({ decision: 'APPROVE' })
+    assert.equal(approved.status, 200, approved.body.message)
+    assert.ok(!approved.body.data.membership, 'no membership is started')
+    const invoices = await query('SELECT 1 FROM zx_invoices WHERE customer_org_id = $1', [investorId])
+    assert.equal(invoices.rowCount, 0, 'investors are never invoiced')
+  })
+
+  it('asks companies only two survey questions; the rest is optional', async () => {
+    const short = await request(app).post('/api/public/onboarding').send({
+      ...company('short'), survey: { interests: ['Business matchmaking'], heard_from: 'LinkedIn' },
+      membership_plan_code: 'MEMBERSHIP_1Y', billing_address: 'MG Road 12, Bengaluru 560001, India',
+    })
+    assert.equal(short.status, 201, short.body.message)
+    const missing = await request(app).post('/api/public/onboarding').send({
+      ...company('short2'), survey: { interests: ['Business matchmaking'] },
+      membership_plan_code: 'MEMBERSHIP_1Y', billing_address: 'MG Road 12, Bengaluru 560001, India',
+    })
+    assert.equal(missing.status, 400)
+    assert.match(missing.body.message, /How did you hear/)
+  })
+
+  it('keeps the free investor track for investors only', async () => {
+    const company2 = await request(app).post('/api/public/onboarding').send({ ...company('ci'), survey: SURVEY, membership_track: 'INVESTOR' })
+    assert.equal(company2.status, 400, 'a company asking for the investor track is treated as a paying member')
+    assert.match(company2.body.message, /plan/i)
+  })
+
   it('lets the new member see and pay the invoice', async () => {
     const email = `priya.b.${stamp}@example.test`
     await query('UPDATE users SET password_hash = (SELECT password_hash FROM users WHERE email = $2) WHERE email = $1', [email, 'customer@gmail.com'])

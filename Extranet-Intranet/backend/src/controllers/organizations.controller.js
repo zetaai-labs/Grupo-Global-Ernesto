@@ -44,11 +44,18 @@ const registrationSchema = z.object({
   privacy_accepted: z.literal(true, { message: 'Accept the privacy policy and terms to register.' }),
   language: z.string().trim().max(8).optional(),
   // New members pay a membership; existing direct partners of Grupo Global do not (Compliance confirms it).
-  membership_track: z.enum(['MEMBER', 'EXISTING_PARTNER']).default('MEMBER'),
+  // Investors and funds join free: the server sets INVESTOR from the organisation type.
+  membership_track: z.enum(['MEMBER', 'EXISTING_PARTNER', 'INVESTOR']).default('MEMBER'),
   membership_plan_code: z.string().trim().max(40).optional().nullable(),
   survey: z.record(z.string(), z.unknown()).optional(),
   billing_address: z.string().trim().max(500).optional().nullable(),
 })
+
+/** Investors and funds always join free; nobody else can choose the investor track. */
+export function membershipTrackFor(orgType, requested) {
+  if (orgType === 'INVESTOR') return 'INVESTOR'
+  return requested === 'INVESTOR' ? 'MEMBER' : requested
+}
 
 function fail(res, status, message) {
   return res.status(status).json({ message })
@@ -73,9 +80,11 @@ export async function publicRegister(req, res) {
   const parsed = registrationSchema.safeParse(req.body || {})
   if (!parsed.success) return fail(res, 400, parsed.error.issues[0]?.message || 'Please complete all required fields.')
   const data = parsed.data
+  // Investors bring the capital, so they never pay (client meeting, 11 Dec 2026); only investors get this track.
+  data.membership_track = membershipTrackFor(data.org_type, data.membership_track)
 
   // Membership: new members answer the survey, pick a plan and give an invoicing address;
-  // existing partners only name their contact at Grupo Global.
+  // existing partners only name their contact at Grupo Global; investors answer the survey and pay nothing.
   const survey = checkSurvey(data.survey, data.membership_track)
   if (!survey.ok) return fail(res, 400, survey.message)
   let plan = null
@@ -83,7 +92,7 @@ export async function publicRegister(req, res) {
     plan = (await membershipPlans()).find((item) => item.code === data.membership_plan_code)
     if (!plan) return fail(res, 400, 'Choose a membership plan.')
     if (!data.billing_address || data.billing_address.length < 10) return fail(res, 400, 'Enter the full invoicing address.')
-  } else if (!survey.answers.referred_by) {
+  } else if (data.membership_track === 'EXISTING_PARTNER' && !survey.answers.referred_by) {
     return fail(res, 400, 'Existing partners: tell us who at Grupo Global you work with.')
   }
 
@@ -560,7 +569,7 @@ const decisionSchema = z.object({
   notes: z.string().trim().max(2000).optional(),
   create_account: z.boolean().optional(),
   // Compliance confirms (or corrects) whether the company pays, and which plan.
-  membership_track: z.enum(['MEMBER', 'EXISTING_PARTNER']).optional(),
+  membership_track: z.enum(['MEMBER', 'EXISTING_PARTNER', 'INVESTOR']).optional(),
   membership_plan_code: z.string().trim().max(40).optional().nullable(),
 })
 
@@ -586,6 +595,7 @@ export async function decideOrganization(req, res) {
 
   // The decision may correct the applicant's own choice; without one, what they chose at registration applies.
   const track = parsed.data.membership_track || app?.membership_track || 'EXISTING_PARTNER'
+  if (track === 'INVESTOR' && org.org_type !== 'INVESTOR') return fail(res, 400, 'Only investors and funds join free as investors.')
   let membershipPlanId = null
   if (decision === 'APPROVE' && track === 'MEMBER') {
     const plans = await membershipPlans()

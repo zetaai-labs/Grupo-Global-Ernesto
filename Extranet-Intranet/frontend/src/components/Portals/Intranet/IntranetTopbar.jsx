@@ -39,6 +39,7 @@ const pageNames = {
   chat: 'Team Chat',
   'video-conferencing': 'Video Conferencing',
   'audit-log': 'Audit Log',
+  'login-map': 'Login map',
   integrations: 'Integrations',
   billing: 'Billing',
   accounts: 'Company accounts',

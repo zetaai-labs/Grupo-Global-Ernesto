@@ -113,7 +113,7 @@ export async function eraseUser(userId, actorId) {
       [userId, label, `erased-user-${userId}@erased.invalid`],
     )
     for (const table of ['emails', 'notifications', 'password_resets', 'linked_folders', 'event_attendees',
-      'conversation_members', 'external_shares', 'webauthn_credentials', 'webauthn_challenges', 'course_attempts', 'zx_vehicle_positions', 'video_bios', 'push_subscriptions', 'e2ee_keys']) {
+      'conversation_members', 'external_shares', 'webauthn_credentials', 'webauthn_challenges', 'course_attempts', 'zx_vehicle_positions', 'video_bios', 'push_subscriptions', 'e2ee_keys', 'login_events']) {
       await client.query(`DELETE FROM ${table} WHERE user_id = $1`, [userId])
     }
     await client.query('DELETE FROM folder_permissions WHERE user_id = $1', [userId])

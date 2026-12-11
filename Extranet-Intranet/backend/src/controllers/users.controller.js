@@ -7,7 +7,8 @@ import { suspendLinkedAccounts } from './provisioning.controller.js'
 
 const USER_LIST_QUERY = `
   SELECT u.id, u.uuid, u.name, u.email, u.status, r.name AS role, r.code AS role_code, rg.code AS region,
-         u.org_id, o.legal_name AS organization, u.mfa_enabled, u.created_at, u.privacy_version, u.privacy_accepted_at
+         u.org_id, o.legal_name AS organization, u.mfa_enabled, u.created_at, u.privacy_version, u.privacy_accepted_at,
+         u.last_active_at, u.suspended_reason
   FROM users u
   JOIN roles r ON r.id = u.role_id
   LEFT JOIN regions rg ON rg.id = u.region_id
@@ -120,10 +121,13 @@ export async function updateUserStatus(req, res) {
     }
   }
 
-  const { rowCount } = await query("UPDATE users SET status = $1, session_version = session_version + 1 WHERE id = $2 AND status NOT IN ('erased', 'expelled')", [
-    status,
-    req.params.id,
-  ])
+  // Reactivating starts the inactivity count again; a suspension by an administrator is not "inactivity".
+  const { rowCount } = await query(
+    `UPDATE users SET status = $1, session_version = session_version + 1, suspended_reason = NULL,
+            last_active_at = CASE WHEN $1 = 'active' THEN now() ELSE last_active_at END, inactivity_notice = 0
+     WHERE id = $2 AND status NOT IN ('erased', 'expelled')`,
+    [status, req.params.id],
+  )
   if (!rowCount) return res.status(404).json({ message: 'User not found.' })
 
   await query(

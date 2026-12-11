@@ -293,6 +293,7 @@
 .om-plans input { position: absolute; inset-block-start: 12px; inset-inline-end: 12px; }
 .om-plans strong { font-size: 15px; }
 .om-price { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.om-free { margin: 0; padding: 14px; border: 1px solid var(--purple, #6d28d9); border-radius: 12px; font-weight: 600; }
 .om-address { display: grid; gap: 6px; }
 .om-address textarea, .om-survey textarea { font: inherit; }
 .om-survey { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin: 0; padding: 12px; border: 1px solid var(--tc-bd-e2e8f0, #e2e8f0); border-radius: 10px; }

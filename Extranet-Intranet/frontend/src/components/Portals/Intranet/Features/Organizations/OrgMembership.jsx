@@ -34,6 +34,7 @@ function OrgMembership({ org, editable, choice, onChoice }) {
             <select value={track} onChange={(event) => change({ membership_track: event.target.value })}>
               <option value="MEMBER">{t('New member (pays membership)')}</option>
               <option value="EXISTING_PARTNER">{t('Existing Grupo Global partner (no fee)')}</option>
+              {org.org_type === 'INVESTOR' && <option value="INVESTOR">{t('Investor (no fee)')}</option>}
             </select>
           </label>
           {track === 'MEMBER' && (
@@ -49,7 +50,7 @@ function OrgMembership({ org, editable, choice, onChoice }) {
         </div>
       ) : (
         <p>
-          {track === 'MEMBER' ? t('New member (pays membership)') : t('Existing Grupo Global partner (no fee)')}
+          {{ MEMBER: t('New member (pays membership)'), INVESTOR: t('Investor (no fee)') }[track] || t('Existing Grupo Global partner (no fee)')}
           {track === 'MEMBER' && application.membership_plan_name ? ` · ${t(application.membership_plan_name)}` : ''}
         </p>
       )}

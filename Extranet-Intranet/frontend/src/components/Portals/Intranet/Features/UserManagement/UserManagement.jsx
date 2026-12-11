@@ -147,6 +147,11 @@ function UserManagement() {
           <small>{t("Enabled accounts")}</small>
         </div>
         <div className="stat-card">
+          <div className="stat-top"><span>{t('Suspended for inactivity')}</span><span className="stat-icon">⏸</span></div>
+          <strong>{users.filter((user) => user.status === 'suspended' && user.suspended_reason === 'INACTIVITY').length}</strong>
+          <small>{t('Use Activate to give access back')}</small>
+        </div>
+        <div className="stat-card">
           <div className="stat-top"><span>{t("Access roles")}</span><span className="stat-icon">▤</span></div>
           <strong>{roles.length}</strong>
           <small>{t("Configured permissions")}</small>
@@ -265,8 +270,11 @@ function UserManagement() {
               <span className="list-item-copy">
                 <strong>{user.name}</strong>
                 <span>{user.email} · {t(roleLabel(user.role)) || user.role_code}{user.region ? ` · ${user.region}` : ''}{user.organization ? ` · ${user.organization}` : ''}</span>
+                <span className="users-last-active">{user.last_active_at ? t('Last active {date}', { date: new Date(user.last_active_at).toLocaleDateString(dateLocale()) }) : t('Never signed in')}</span>
               </span>
-              <span className={`item-status ${user.status === 'active' ? 'status-active' : ''}`}>{user.status}</span>
+              <span className={`item-status ${user.status === 'active' ? 'status-active' : ''}`}>
+                {user.suspended_reason === 'INACTIVITY' && user.status === 'suspended' ? t('Suspended for inactivity') : user.status}
+              </span>
               <span className={`item-status ${user.privacy_version ? 'status-active' : ''}`} title={user.privacy_accepted_at ? new Date(user.privacy_accepted_at).toLocaleString(dateLocale()) : ''}>
                 {user.role === 'admin' ? t('Policy owner') : user.privacy_version ? t('Privacy accepted') : t('Privacy pending')}
               </span>

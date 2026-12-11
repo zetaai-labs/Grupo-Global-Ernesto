@@ -11,9 +11,9 @@ import { addInterval, invoicePeriod, today } from './billing.service.js'
 
 /** Survey shown on the registration form. Labels are English keys; the app translates them. */
 export const MEMBERSHIP_SURVEY = [
-  { key: 'company_size', label: 'Number of employees', type: 'select', required: true, options: ['1-10', '11-50', '51-250', '251-1000', '1000+'] },
-  { key: 'annual_revenue', label: 'Annual revenue', type: 'select', required: true, options: ['Under €1M', '€1M-€10M', '€10M-€50M', 'Over €50M', 'Prefer not to say'] },
-  { key: 'countries', label: 'Countries where you operate', type: 'text', required: true, max: 300 },
+  { key: 'company_size', label: 'Number of employees', type: 'select', required: false, options: ['1-10', '11-50', '51-250', '251-1000', '1000+'] },
+  { key: 'annual_revenue', label: 'Annual revenue', type: 'select', required: false, options: ['Under €1M', '€1M-€10M', '€10M-€50M', 'Over €50M', 'Prefer not to say'] },
+  { key: 'countries', label: 'Countries where you operate', type: 'text', required: false, max: 300 },
   {
     key: 'interests', label: 'What are you interested in?', type: 'multi', required: true,
     options: ['Business matchmaking', 'Investment opportunities', 'Projects and tenders', 'International expansion', 'Training and events'],
@@ -23,12 +23,18 @@ export const MEMBERSHIP_SURVEY = [
   { key: 'goals', label: 'What do you expect from the membership? (optional)', type: 'textarea', required: false, max: 1000 },
 ]
 
-/** Turns the survey definition into a validator, so the server accepts only known questions and answers. */
-function surveySchema(partner) {
+/**
+ * Turns the survey definition into a validator, so the server accepts only known questions and answers.
+ * Kept short on purpose (11 Dec 2026): companies must answer only "interests" and "how did you hear";
+ * the rest is optional. Investors skip the survey (every answer optional).
+ */
+function surveySchema(track) {
   const shape = {}
   for (const question of MEMBERSHIP_SURVEY) {
     // Existing direct partners pay no fee and skip the survey: only their Grupo Global contact is asked.
-    const required = partner ? question.key === 'referred_by' : question.required
+    let required = question.required
+    if (track === 'EXISTING_PARTNER') required = question.key === 'referred_by'
+    if (track === 'INVESTOR') required = false
     let field
     if (question.type === 'select') field = z.enum(question.options)
     else if (question.type === 'multi') field = z.array(z.enum(question.options)).min(1).max(question.options.length)
@@ -40,7 +46,7 @@ function surveySchema(partner) {
 
 /** Returns the cleaned answers, or a readable reason they were refused. */
 export function checkSurvey(answers, track = 'MEMBER') {
-  const result = surveySchema(track === 'EXISTING_PARTNER').safeParse(answers || {})
+  const result = surveySchema(track).safeParse(answers || {})
   if (result.success) return { ok: true, answers: result.data }
   const question = MEMBERSHIP_SURVEY.find((item) => item.key === result.error.issues[0]?.path?.[0])
   return { ok: false, message: question ? `Answer the survey question: ${question.label}` : 'Please complete the membership survey.' }

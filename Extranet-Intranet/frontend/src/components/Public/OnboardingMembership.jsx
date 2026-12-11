@@ -22,7 +22,9 @@ function OnboardingMembership({ form, setForm, children }) {
 
   const set = (patch) => setForm((current) => ({ ...current, ...patch }))
   const answer = (key, value) => setForm((current) => ({ ...current, survey: { ...current.survey, [key]: value } }))
-  const member = form.membership_track === 'MEMBER'
+  // Investors and funds bring the capital, so they join free (client meeting, 11 Dec 2026).
+  const investor = form.org_type === 'INVESTOR'
+  const member = !investor && form.membership_track === 'MEMBER'
 
   if (!info) return <p className="onboarding-muted">{t('Loading membership options…')}</p>
   if (info.failed) {
@@ -41,6 +43,9 @@ function OnboardingMembership({ form, setForm, children }) {
   return (
     <section className="onboarding-membership">
       <h2>{t('2. Membership')}</h2>
+      {investor ? (
+        <p className="om-free">{t('Investors and funds join Grupo Global free of charge. Your company still goes through the usual verification before access is granted.')}</p>
+      ) : (
       <div className="om-track" role="radiogroup" aria-label={t('Membership')}>
         <label className={member ? 'on' : ''}>
           <input type="radio" name="membership_track" checked={member} onChange={() => set({ membership_track: 'MEMBER' })} />
@@ -51,6 +56,7 @@ function OnboardingMembership({ form, setForm, children }) {
           <span><strong>{t('Existing Grupo Global partner')}</strong><small>{t('Already a direct partner: no membership fee. Compliance confirms it.')}</small></span>
         </label>
       </div>
+      )}
 
       {member && (
         <>
@@ -76,11 +82,13 @@ function OnboardingMembership({ form, setForm, children }) {
         {children}
         {info.survey
           // Existing partners pay no fee: they only name their contact at Grupo Global.
-          .filter((question) => member || question.key === 'referred_by')
+          // Investors skip the survey; existing partners only name their contact.
+          .filter((question) => (investor ? false : member || question.key === 'referred_by'))
           .map((question) => {
           const value = form.survey[question.key]
           const required = member ? question.required : question.key === 'referred_by'
-          const label = !member && question.key === 'referred_by' ? t('Your contact at Grupo Global') : t(question.label)
+          const base = !member && question.key === 'referred_by' ? t('Your contact at Grupo Global') : t(question.label)
+          const label = required || question.label.includes('(optional)') ? base : `${base} ${t('(optional)')}`
           if (question.type === 'select') {
             return (
               <label key={question.key}>{label}

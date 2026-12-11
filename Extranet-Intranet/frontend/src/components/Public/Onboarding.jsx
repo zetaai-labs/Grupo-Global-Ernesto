@@ -101,6 +101,8 @@ function Onboarding() {
     </div>
   )
 
+  const paying = form.org_type !== 'INVESTOR' && form.membership_track === 'MEMBER'
+
   const register = async (event) => {
     event.preventDefault()
     setBusy('register')
@@ -112,8 +114,10 @@ function Onboarding() {
         pic_code: form.pic_code || null,
         contact_phone: form.contact_phone || null,
         language,
-        membership_plan_code: form.membership_track === 'MEMBER' ? form.membership_plan_code || null : null,
-        billing_address: form.membership_track === 'MEMBER' ? form.billing_address : null,
+        // Investors and funds join free (the server applies this too).
+        membership_track: form.org_type === 'INVESTOR' ? 'INVESTOR' : form.membership_track,
+        membership_plan_code: paying ? form.membership_plan_code || null : null,
+        billing_address: paying ? form.billing_address : null,
         survey: Object.fromEntries(Object.entries(form.survey).filter(([, value]) => (Array.isArray(value) ? value.length : String(value).trim()))),
       })
       setNotice(t('Registration received. Save this page’s link to continue later.'))

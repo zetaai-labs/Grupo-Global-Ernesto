@@ -8,6 +8,7 @@ import { sendMail, smtpConfigured } from '../services/email.service.js'
 import { MFA_REQUIRED_ROLES, roleCode } from '../config/roles.js'
 import { consentRequired } from '../services/consentRule.js'
 import { getIo } from '../sockets/io.js'
+import { recordLogin } from '../services/loginEvents.service.js'
 
 export const USER_FIELDS = `
   SELECT u.id, u.uuid, u.name, u.email, u.password_hash, u.mfa_secret, u.mfa_enabled, u.org_id, u.session_version, u.avatar_updated_at,
@@ -66,7 +67,9 @@ export function signToken(user, extra = {}) {
  * A full sign-in. With one active session per account, it ends every earlier session of the user
  * (the old device gets SESSION_REPLACED on its next request).
  */
-export async function beginSession(user) {
+export async function beginSession(user, req = null, method = 'password') {
+  // Login map: where this sign-in comes from (the location lookup runs in the background).
+  await recordLogin(user, req, method)
   if (!config.security.singleSession) return user
   const { rows } = await query(
     'UPDATE users SET session_version = session_version + 1, login_session_version = session_version + 1 WHERE id = $1 RETURNING session_version',
@@ -98,11 +101,11 @@ export async function login(req, res) {
   }
 
   await audit(user.id, 'LOGIN_SUCCESS')
-  return res.json({ data: await sessionResponse(user) })
+  return res.json({ data: await sessionResponse(user, req, 'password') })
 }
 
 /** The next login step after the first factor. Password and single sign-on share it, so MFA always applies. */
-export async function sessionResponse(user) {
+export async function sessionResponse(user, req = null, method = 'password') {
   if (user.mfa_enabled) {
     const mfaToken = jwt.sign({ sub: user.id, purpose: 'mfa' }, config.jwtSecret, {
       expiresIn: '5m',
@@ -115,7 +118,7 @@ export async function sessionResponse(user) {
     }
   }
 
-  await beginSession(user)
+  await beginSession(user, req, method)
   if (mustSetUpMfa(user)) {
     await audit(user.id, 'MFA_SETUP_REQUIRED')
     return {
@@ -199,7 +202,7 @@ export async function mfaVerify(req, res) {
     return res.status(401).json({ message: 'Invalid authentication code.' })
   }
 
-  await beginSession(user)
+  await beginSession(user, req, 'authenticator')
   return res.json({ data: { token: signToken(user, { region: user.region }), user: publicUser(user) } })
 }
 

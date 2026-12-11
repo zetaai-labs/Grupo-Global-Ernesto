@@ -9,6 +9,8 @@ import { storageDriver } from './src/services/storage.service.js'
 import { purgeExpired } from './src/services/recycleBin.service.js'
 import { purgeOldNotifications } from './src/services/gdpr.service.js'
 import { writeAudit } from './src/services/audit.js'
+import { checkInactiveAccounts } from './src/services/inactivity.service.js'
+import { pruneLoginEvents } from './src/services/loginEvents.service.js'
 import { runAuditIntegrityJob } from './src/services/auditIntegrity.service.js'
 import { runBillingCycle } from './src/services/billing.service.js'
 import { syncInbox, imapConfigured } from './src/jobs/emailSync.job.js'
@@ -98,6 +100,28 @@ schedule('Backups', config.jobs.backupIntervalHours, async () => {
     } catch (error) {
       await safeAudit('BACKUP_FAILED', 'backups', { type, scheduled: true, error: error.message })
     }
+  }
+})
+
+// Inactive accounts: reminders, then suspension of outside members who stopped using the platform
+// (only when INACTIVE_SUSPEND_DAYS is set; every 6 hours so the day counts stay accurate).
+schedule('Inactive accounts', 6, async () => {
+  if (!(config.inactivity.suspendDays > 0)) return
+  try {
+    const result = await checkInactiveAccounts()
+    if (result.reminded || result.suspended) await safeAudit('INACTIVE_ACCOUNTS_CHECKED', 'users', result)
+  } catch (error) {
+    await safeAudit('INACTIVE_ACCOUNTS_CHECK_FAILED', 'users', { error: error.message })
+  }
+})
+
+// Login map retention: sign-in locations are kept LOGIN_EVENT_RETENTION_DAYS (default one year).
+schedule('Login map retention', 24, async () => {
+  try {
+    const removed = await pruneLoginEvents()
+    if (removed) await safeAudit('LOGIN_EVENTS_PURGED', 'login_events', { removed })
+  } catch (error) {
+    await safeAudit('LOGIN_EVENTS_PURGE_FAILED', 'login_events', { error: error.message })
   }
 })
 

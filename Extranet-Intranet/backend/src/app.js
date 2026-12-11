@@ -19,6 +19,7 @@ import dashboardRoutes from './routes/dashboard.routes.js'
 import receivedRoutes, { publicReceivedRoutes } from './routes/receivedFiles.routes.js'
 import externalShareRoutes from './routes/externalShares.routes.js'
 import backupRoutes from './routes/backups.routes.js'
+import securityRoutes from './routes/security.routes.js'
 import contentRoutes from './routes/content.routes.js'
 import notificationRoutes from './routes/notifications.routes.js'
 import pushRoutes from './routes/push.routes.js'
@@ -122,6 +123,7 @@ export function createApp() {
   app.use('/api/billing', authenticate, billingRoutes)
   app.use('/api/provisioning', authenticate, requireRole(...PROVISIONING_ROLES), provisioningRoutes)
   app.use('/api/backups', authenticate, requireSystemAdmin, backupRoutes)
+  app.use('/api/security', authenticate, requireSystemAdmin, securityRoutes)
 
   // Internal workspace routes.
   app.use('/api/folders', authenticate, requireIntranet, folderRoutes)

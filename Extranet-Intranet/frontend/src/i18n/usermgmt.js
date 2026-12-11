@@ -79,6 +79,12 @@ const TEXTS = {
   ],
   'Cannot scan? Enter the key by hand': ['¿No puedes escanear? Introduce la clave a mano', 'لا يمكنك المسح؟ أدخل المفتاح يدويًا', 'Не получается отсканировать? Введите ключ вручную', 'Impossible de scanner ? Saisissez la clé à la main'],
   Enable: ['Activar', 'تفعيل', 'Включить', 'Activer'],
+  'Last active {date}': ['Última actividad {date}', 'آخر نشاط {date}', 'Последняя активность {date}', 'Dernière activité {date}'],
+  'Never signed in': ['Nunca ha iniciado sesión', 'لم يسجّل الدخول قط', 'Ни разу не входил', 'Jamais connecté'],
+  'Suspended for inactivity': ['Suspendida por inactividad', 'معلّق لعدم النشاط', 'Заблокирован за неактивность', 'Suspendu pour inactivité'],
+  'Use Activate to give access back': ['Usa «Activar» para devolver el acceso', 'استخدم «تفعيل» لإعادة الوصول', 'Нажмите «Активировать», чтобы вернуть доступ', 'Utilisez « Activer » pour rendre l’accès'],
+  'Your account will be suspended for inactivity': ['Tu cuenta se suspenderá por inactividad', 'سيتم تعليق حسابك لعدم النشاط', 'Ваш аккаунт будет заблокирован за неактивность', 'Votre compte sera suspendu pour inactivité'],
+  'Inactive accounts suspended': ['Cuentas inactivas suspendidas', 'تم تعليق الحسابات غير النشطة', 'Неактивные аккаунты заблокированы', 'Comptes inactifs suspendus'],
   'Security keys (optional)': ['Llaves de seguridad (opcional)', 'مفاتيح الأمان (اختياري)', 'Ключи безопасности (необязательно)', 'Clés de sécurité (facultatif)'],
 }
 

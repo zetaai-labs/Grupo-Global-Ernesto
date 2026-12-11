@@ -4,6 +4,7 @@ import { query } from '../config/database.js'
 import { isExternal } from '../config/roles.js'
 import { organisationScope } from '../services/scope.js'
 import { consentRequired } from '../services/consentRule.js'
+import { touchActivity } from '../services/inactivity.service.js'
 
 // Accepting the privacy policy is allowed too: the consent dialog covers the setup page, so
 // without it a new admin could finish neither step.
@@ -38,7 +39,7 @@ export async function authenticate(req, res, next) {
   }
 
   const { rows } = await query(
-    `SELECT u.id, u.uuid, u.name, u.email, u.status, u.org_id, u.session_version, u.login_session_version, u.privacy_version, r.name AS role, r.code AS role_code, rg.code AS region,
+    `SELECT u.id, u.uuid, u.name, u.email, u.status, u.org_id, u.session_version, u.login_session_version, u.privacy_version, u.last_active_at, r.name AS role, r.code AS role_code, rg.code AS region,
             o.verification_status AS org_status, o.org_type, o.parent_org_id
      FROM users u
      JOIN roles r ON r.id = u.role_id
@@ -87,5 +88,7 @@ export async function authenticate(req, res, next) {
   if (consentRequired(user.role, user.privacy_version) && !CONSENT_PATHS.some((path) => req.originalUrl.startsWith(path))) {
     return res.status(403).json({ code: 'CONSENT_REQUIRED', message: 'Accept the privacy policy to continue.' })
   }
+  // Keeps the account out of the inactive-account check (at most one write an hour).
+  await touchActivity(user)
   return next()
 }

@@ -63,3 +63,5 @@
 .users-created .users-hint { font-size: 12px; opacity: 0.85; }
 .users-created-actions { display: flex; gap: 12px; align-items: center; }
 .users-link { border: 0; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }
+
+.users-last-active { font-size: 12px; opacity: 0.75; }

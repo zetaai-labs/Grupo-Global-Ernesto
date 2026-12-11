@@ -58,6 +58,7 @@ const intranet = [
     items: [
       { name: 'User Management', path: '/intranet/user-management', icon: '♙', roles: ['admin', 'tech_admin', 'hr'], description: 'Accounts, roles and access.' },
       { name: 'Audit Log', path: '/intranet/audit-log', icon: '◷', roles: ['admin', 'tech_admin'], description: 'Who did what, and when.' },
+      { name: 'Login map', path: '/intranet/login-map', icon: '🌍', roles: ['admin', 'tech_admin'], description: 'Where people sign in from, with VPN and proxy alerts.' },
       { name: 'Ethics & Compliance', path: '/intranet/ethics', icon: '⚖', description: 'Code of Ethics and reports.' },
       { name: 'System settings', path: '/intranet/system', main: true, icon: '⚙', roles: ['admin', 'tech_admin'], description: 'Integrations, company email accounts and the AI assistant.' },
       { name: 'AI assistant knowledge', path: '/intranet/assistant-knowledge', icon: '💡', roles: ['admin', 'tech_admin'], sidebar: false, description: 'What the public assistant answers, unanswered questions and requests to the team.' },

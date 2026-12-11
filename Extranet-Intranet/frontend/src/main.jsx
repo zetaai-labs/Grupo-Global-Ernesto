@@ -100,6 +100,7 @@ const ExternalShares = page(() => import('./components/Portals/Intranet/Features
 const UserManagement = page(() => import('./components/Portals/Intranet/Features/UserManagement/UserManagement.jsx'))
 const SystemWebPage = page(() => import('./components/Portals/Intranet/Features/SystemWebPage/SystemWebPage.jsx'))
 const AuditLog = page(() => import('./components/Portals/Intranet/Features/AuditLog/AuditLog.jsx'))
+const LoginMap = page(() => import('./components/Portals/Intranet/Features/LoginMap/LoginMap.jsx'))
 const IntranetChat = page(() => import('./components/Portals/Intranet/Features/Chat/Chat.jsx'))
 const IntranetVideo = page(() => import('./components/Portals/Intranet/Features/VideoConferencing/VideoConferencing.jsx'))
 
@@ -209,6 +210,7 @@ const router = createBrowserRouter(
             </ProtectedRoute>
           }
         />
+        <Route path="login-map" element={<ProtectedRoute roles={['admin', 'tech_admin']}><LoginMap /></ProtectedRoute>} />
         <Route
           path="user-management"
           element={

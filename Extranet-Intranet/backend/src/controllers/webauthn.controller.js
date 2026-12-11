@@ -218,6 +218,6 @@ export async function loginVerify(req, res) {
   if (!updated.rowCount) return denied()
 
   await audit(user.id, 'MFA_WEBAUTHN_LOGIN')
-  await beginSession(user)
+  await beginSession(user, req, 'security_key')
   return res.json({ data: { token: signToken(user, { region: user.region }), user: publicUser(user) } })
 }

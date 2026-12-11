@@ -12,6 +12,7 @@ import { uploadProvider } from '../integrations/video/streamUpload.js'
 import { pushConfigured } from './push.service.js'
 import { sentryConfigured } from '../monitoring/monitor.js'
 import { aiConfigured } from '../integrations/ai/claude.js'
+import { ipIntelConfigured } from './loginEvents.service.js'
 
 /**
  * Read-only readiness report for system administrators.
@@ -61,6 +62,7 @@ const BUILT = [
   { key: 'webauthn', name: 'Security keys (WebAuthn)', group: 'Security', launch: true, settings: () => ['WEBAUTHN_RP_ID', 'WEBAUTHN_RP_NAME'], off: 'Security keys need the production domain.' },
   { key: 'audit_lock', name: 'Tamper-proof audit storage', group: 'Security', launch: true, settings: auditSettings, valid: auditReady, off: 'Audit logs are protected in the database only.' },
   { key: 'webhook', name: 'Signed website webhooks', group: 'Security', launch: true, settings: () => ['WEBHOOK_SECRET'], off: 'Website leads cannot be received securely.' },
+  { key: 'ip_intel', name: 'Login map: location and VPN detection (ipinfo.io)', group: 'Security', settings: () => ['IPINFO_TOKEN'], valid: ipIntelConfigured, off: 'Sign-ins are recorded with their IP address only; no location or VPN flags.' },
   { key: 'cloudflare', name: 'Cloudflare protection', group: 'Security', launch: true, settings: () => ['CLOUDFLARE_ENABLED', 'CLOUDFLARE_ORIGIN_SECRET'], valid: () => equals('CLOUDFLARE_ENABLED', 'true') && isSet('CLOUDFLARE_ORIGIN_SECRET'), off: 'The app is not behind the Cloudflare firewall.' },
   { key: 'vies', name: 'EU VAT check (VIES)', group: 'Compliance', launch: true, settings: () => ['VIES_ENABLED'], valid: () => equals('VIES_ENABLED', 'true'), off: 'VAT numbers are checked for format only.' },
   { key: 'wordpress_sso', name: 'WordPress single sign-on', group: 'Identity & accounts', launch: true, settings: () => ['OIDC_ISSUER', 'OIDC_CLIENT_ID', 'OIDC_CLIENT_SECRET', 'OIDC_REDIRECT_URI'], valid: () => oidcConfigured('sso'), off: 'Users sign in with email and password only.' },
