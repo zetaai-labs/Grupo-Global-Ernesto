@@ -1,0 +1,798 @@
+.prospect-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.prospect-toolbar p {
+  margin: 0;
+  font-size: 12px;
+}
+
+.prospect-toolbar button,
+.prospect-filters button,
+.prospect-note button,
+.prospect-more button {
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--tc-bg-ffffff, #ffffff);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.prospect-import {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.prospect-import h3,
+.prospect-import p {
+  margin: 0;
+}
+
+.prospect-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.prospect-summary div {
+  display: grid;
+  gap: 2px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.prospect-summary strong {
+  font-size: 18px;
+}
+
+.prospect-summary span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.prospect-issues,
+.prospect-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+}
+
+.prospect-flagged summary,
+.prospect-more summary {
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.prospect-flagged .vault-docs {
+  max-height: 260px;
+  overflow: auto;
+}
+
+.prospect-error {
+  margin: 0;
+  color: var(--tc-fg-b91c1c, #b91c1c);
+  font-size: 12px;
+}
+
+.prospect-filters {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.prospect-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.prospect-filter-row > * {
+  flex: 1 1 150px;
+}
+
+.prospect-filter-row > button {
+  flex: 0 0 auto;
+}
+
+.prospect-filter-row .prospect-search {
+  flex: 2 1 240px;
+}
+
+.prospect-filters input:not([type='checkbox']),
+.prospect-filters select,
+.prospect-stage select,
+.prospect-note textarea,
+.prospect-note input {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--tc-bd-cbd5e1, #cbd5e1);
+  border-radius: 8px;
+  background: var(--tc-bg-ffffff, #ffffff);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+}
+
+.prospect-filters .vault-muted {
+  font-size: 12px;
+}
+
+.prospect-stage {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.prospect-contacts {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prospect-contacts li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.prospect-contacts small {
+  color: var(--muted);
+}
+
+.prospect-more {
+  display: grid;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.prospect-more p {
+  margin: 6px 0;
+  line-height: 1.5;
+}
+
+.prospect-draft {
+  max-height: 260px;
+  margin: 6px 0;
+  padding: 10px;
+  overflow: auto;
+  border-radius: 8px;
+  background: var(--background);
+  font-size: 11px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.prospect-note {
+  display: grid;
+  gap: 8px;
+}
+
+.prospect-note p {
+  margin: 0;
+  font-size: 12px;
+}
+
+.prospect-note button {
+  justify-self: start;
+}
+
+.prospect-delete {
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.prospect-matches {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prospect-matches button {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.prospect-matches button:hover {
+  background: var(--tc-bg-f1f5f9, #f1f5f9);
+}
+
+.prospect-matches button > span:last-child {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.prospect-matches small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.prospect-fit {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--tc-bg-0f172a, #0f172a);
+  color: var(--tc-fg-ffffff, #ffffff);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.room-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.room-facts h3 {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 640px) {
+  .prospect-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* Sectors read from the fund description, including the Gatsbie categories. */
+.prospect-categories {
+  display: block;
+  margin-top: 2px;
+  color: var(--tc-fg-4338ca, #4338ca);
+  font-weight: 600;
+}
+
+/* Sections: one short list per kind of work. */
+.prospect-sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.prospect-sections button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.prospect-sections button b {
+  min-width: 26px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--background);
+  font-size: 12px;
+  text-align: center;
+}
+
+.prospect-sections button.active {
+  border-color: var(--purple);
+  background: var(--purple);
+  color: #ffffff;
+}
+
+.prospect-sections button.active b {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* Table with pages */
+.prospect-table-wrap {
+  padding: 0;
+  overflow-x: auto;
+}
+
+.prospect-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.prospect-table th {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--background);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.prospect-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: middle;
+}
+
+.prospect-table .num {
+  text-align: right;
+}
+
+.prospect-table td[data-label] {
+  /* Long words break only when they would overflow, never letter by letter. */
+  overflow-wrap: break-word;
+}
+
+.prospect-table tbody tr {
+  cursor: pointer;
+}
+
+.prospect-table tbody tr:hover,
+.prospect-table tbody tr.selected {
+  background: var(--purple-soft);
+}
+
+.prospect-name {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.prospect-name:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
+}
+
+.prospect-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.prospect-tags em {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--purple-soft);
+  color: var(--tc-fg-4338ca, #4338ca);
+  font-size: 11px;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.prospect-empty {
+  padding: 24px;
+  text-align: center;
+}
+
+.prospect-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.prospect-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.prospect-pages button,
+.prospect-pager select {
+  min-width: 34px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.prospect-pages button.active {
+  border-color: var(--purple);
+  background: var(--purple);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.prospect-pages button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.prospect-gap {
+  padding: 0 4px;
+  color: var(--muted);
+}
+
+/* Details open in a side panel over the list. */
+.prospect-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.prospect-drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(10, 12, 24, 0.42);
+  cursor: pointer;
+}
+
+.prospect-drawer .vault-detail {
+  position: relative;
+  width: min(560px, 100%);
+  height: 100%;
+  margin: 0;
+  padding: 22px 24px 32px;
+  background: var(--surface);
+  overflow-y: auto;
+  border-radius: 0;
+  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.2);
+  animation: prospect-drawer-in 0.2s ease-out both;
+}
+
+@keyframes prospect-drawer-in {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prospect-drawer .vault-detail { animation: none; }
+}
+
+/* Phones: each row becomes a small card. */
+@media (max-width: 760px) {
+  .prospect-table thead { display: none; }
+  .prospect-table tr { display: grid; gap: 4px; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+  .prospect-table td { display: flex; justify-content: space-between; gap: 12px; padding: 0; border: 0; }
+  .prospect-table td::before { content: attr(data-label); color: var(--muted); font-size: 11px; }
+  .prospect-table td:first-child::before { content: none; }
+  .prospect-table .num { text-align: left; }
+}
+
+/* Investor spaces (client, 10 Dec 2026): four large sectors, each with its own colour. */
+.space-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.space-AEROSPACE_DEFENCE { background: #2b4c7e; }
+.space-CLIMATE_ENERGY { background: #1f8a5b; }
+.space-HEALTHCARE { background: #b3264a; }
+.space-LATAM_IBERIA { background: #d9622b; }
+
+.prospect-spaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.prospect-spaces button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.prospect-spaces button b {
+  min-width: 26px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--background);
+  font-size: 12px;
+  text-align: center;
+}
+
+.prospect-spaces button.active {
+  border-color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--text);
+}
+
+.prospect-space-dots {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+}
+
+.prospect-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 3px;
+}
+
+.prospect-sub small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.prospect-sub small.prospect-active {
+  color: var(--green-dark, #167b58);
+  font-weight: 600;
+}
+
+.prospect-space-pick {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.prospect-space-pick select {
+  max-width: 360px;
+}
+
+.prospect-spaces-edit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0;
+  padding: 0;
+  border: 0;
+}
+
+.prospect-spaces-edit legend {
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.prospect-spaces-edit button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px dashed var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.prospect-spaces-edit button.on {
+  border-style: solid;
+  border-color: var(--text);
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* "Live" panel beside the list (client, 10 Dec 2026): the latest changes in the space. */
+.prospect-body.with-live {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 14px;
+  align-items: start;
+}
+
+.prospect-main {
+  min-width: 0;
+}
+
+.with-live .prospect-table th,
+.with-live .prospect-table td {
+  padding-right: 10px;
+  padding-left: 10px;
+}
+
+.prospect-live {
+  position: sticky;
+  top: 12px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 140px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.prospect-live header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px 8px;
+}
+
+.prospect-live h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.prospect-live-signal {
+  color: var(--tc-fg-b91c1c, #b91c1c);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+
+.prospect-live-close {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.prospect-live-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 14px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.prospect-live-tabs button {
+  padding: 4px 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.prospect-live-tabs button.active {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--surface);
+}
+
+.prospect-live-empty {
+  margin: 14px;
+  font-size: 13px;
+}
+
+.prospect-live-list {
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.prospect-live-list li {
+  display: flex;
+  gap: 10px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.prospect-live-list button {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.prospect-live-list button:hover strong {
+  text-decoration: underline;
+}
+
+.prospect-live-list small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.prospect-live-list strong {
+  font-size: 13px;
+}
+
+.prospect-live-list span {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prospect-live-icon {
+  flex: none;
+  width: 18px;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.prospect-live-icon.kind-VERIFIED,
+.prospect-live-icon.kind-ACTIVITY {
+  color: var(--green-dark, #167b58);
+}
+
+.prospect-live-icon.kind-NEW_INVESTOR {
+  color: var(--tc-fg-4338ca, #4338ca);
+}
+
+.prospect-live-open {
+  margin-left: auto;
+}
+
+[dir='rtl'] .prospect-live-list button {
+  text-align: right;
+}
+
+@media (max-width: 1100px) {
+  .prospect-body.with-live {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .prospect-live {
+    position: static;
+    max-height: 420px;
+  }
+}

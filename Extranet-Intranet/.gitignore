@@ -2,4 +2,8 @@ node_modules/
 dist/
 coverage/
 .env
+.env.production
 *.log
+backend/storage/uploads/
+backend/storage/backups/
+backend/storage/**/*.enc-tmp
