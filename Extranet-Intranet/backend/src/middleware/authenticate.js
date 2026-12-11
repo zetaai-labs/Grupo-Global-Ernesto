@@ -5,7 +5,9 @@ import { isExternal } from '../config/roles.js'
 import { organisationScope } from '../services/scope.js'
 import { consentRequired } from '../services/consentRule.js'
 
-const MFA_SETUP_PATHS = ['/api/auth/mfa/', '/api/auth/me', '/api/auth/logout', '/api/notifications']
+// Accepting the privacy policy is allowed too: the consent dialog covers the setup page, so
+// without it a new admin could finish neither step.
+const MFA_SETUP_PATHS = ['/api/auth/mfa/', '/api/auth/me', '/api/auth/consent', '/api/auth/logout', '/api/notifications']
 // Until the current privacy policy is accepted, only these are reachable: reading your own account and data
 // (GDPR access), accepting, signing out, two-step setup and asking for help.
 const CONSENT_PATHS = ['/api/auth/me', '/api/auth/consent', '/api/auth/logout', '/api/auth/mfa/', '/api/support']

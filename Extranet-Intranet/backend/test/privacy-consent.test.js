@@ -95,6 +95,25 @@ describe('Privacy policy acceptance', () => {
     assert.deepEqual(actions.slice(0, 2), ['WITHDRAWN', 'ACCEPTED'])
   })
 
+  it('lets a new HR or admin account accept the policy while it still has to set up two-step sign-in', async () => {
+    // The consent dialog covers the MFA setup page, so both steps must be possible in either order.
+    const original = config.security.enforceMfa
+    await query("UPDATE users SET role_id = (SELECT id FROM roles WHERE name = 'hr') WHERE id = $1", [userId])
+    config.security.enforceMfa = true
+    try {
+      const session = await loginAs(email)
+      assert.equal(session.mfa_setup_required, true)
+      const accepted = await request(app).post('/api/auth/consent').set(auth(session)).send({ accept: true, language: 'en' })
+      assert.equal(accepted.status, 200)
+      assert.equal(accepted.body.data.privacy.required, false)
+      const other = await request(app).get('/api/audit-logs').set(auth(session))
+      assert.equal(other.body.code, 'MFA_SETUP_REQUIRED', 'everything else waits for two-step sign-in')
+    } finally {
+      config.security.enforceMfa = original
+      await query("UPDATE users SET role_id = (SELECT id FROM roles WHERE name = 'employee') WHERE id = $1", [userId])
+    }
+  })
+
   it('refuses a registration that has not accepted the policy', async () => {
     const res = await request(app).post('/api/public/onboarding').send({
       legal_name: `No Consent ${Date.now()} SL`, tax_id: 'B12345678', country: 'ESP', region_corridor: 'SPAIN_EU',

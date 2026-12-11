@@ -168,7 +168,9 @@ const router = createBrowserRouter(
         <Route path="courses" element={<Courses />} />
         <Route path="community" element={<Community />} />
         <Route path="ethics" element={<Ethics />} />
-        <Route path="gasbit" element={<Gasbit />} />
+        <Route path="gatsbie" element={<Gasbit />} />
+        {/* Old address: saved links and earlier notifications keep working. */}
+        <Route path="gasbit" element={<Navigate to="/intranet/gatsbie" replace />} />
         <Route
           path="investor-vault"
           element={
@@ -247,7 +249,8 @@ const router = createBrowserRouter(
         <Route path="courses" element={<Courses />} />
         <Route path="privacy" element={<Privacy />} />
         <Route path="security" element={<MfaSettings />} />
-        <Route path="gasbit" element={<Gasbit />} />
+        <Route path="gatsbie" element={<Gasbit />} />
+        <Route path="gasbit" element={<Navigate to="/extranet/gatsbie" replace />} />
         <Route
           path="investor-vault"
           element={

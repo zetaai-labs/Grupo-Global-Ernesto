@@ -63,7 +63,7 @@ export async function requestGasbit(req, res) {
     type: 'gasbit',
     title: `Gatsbie access request: ${req.user.name || req.user.email}`,
     body: parsed.data.reason.slice(0, 140),
-    link: '/intranet/gasbit',
+    link: '/intranet/gatsbie',
   })
   return res.status(201).json({ message: 'Request sent. Grupo Global will review it.' })
 }
@@ -141,7 +141,7 @@ export async function decideGasbit(req, res) {
     REVOKED: 'Your Gatsbie access was removed',
   }
   const role = (await query('SELECT r.name AS role FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = $1', [userId])).rows[0]?.role
-  const link = EXTERNAL_ROLES.includes(role) ? '/extranet/gasbit' : '/intranet/gasbit'
+  const link = EXTERNAL_ROLES.includes(role) ? '/extranet/gatsbie' : '/intranet/gatsbie'
   await notify([userId], { type: 'gasbit', title: titles[status], body: note || null, link })
   return res.json({ message: status === 'APPROVED' ? 'Access approved.' : status === 'DENIED' ? 'Request refused.' : 'Access removed.' })
 }

@@ -64,7 +64,7 @@ describe('Grupo Global Gatsbie access', () => {
     assert.ok(list.visits.some((v) => v.email === EMAIL))
 
     const mine = (await request(app).get('/api/notifications').set(auth(member))).body.data
-    assert.ok(mine.some((n) => n.title === 'Your Gatsbie access is approved' && n.link === '/extranet/gasbit'))
+    assert.ok(mine.some((n) => n.title === 'Your Gatsbie access is approved' && n.link === '/extranet/gatsbie'))
 
     // Taking access away closes the door again.
     assert.equal((await request(app).patch(`/api/gasbit/admin/${memberId}`).set(auth(admin)).send({ status: 'REVOKED', note: 'Left the network' })).status, 200)

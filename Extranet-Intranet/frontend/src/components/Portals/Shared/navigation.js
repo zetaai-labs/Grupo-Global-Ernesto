@@ -37,7 +37,7 @@ const intranet = [
       { name: 'Billing', path: '/intranet/billing', icon: '€', roles: ['admin', 'finance'], description: 'Plans, subscriptions, invoices and renewal risk.' },
       { name: 'Projects & Programs', path: '/intranet/projects', main: true, icon: '▦', description: 'Projects, milestones and programme updates.' },
       { name: 'Investor Vault', path: '/intranet/investor-vault', main: true, icon: '🔒', roles: ['admin'], description: 'Encrypted documents for investors.' },
-      { name: 'Grupo Global Gatsbie', path: '/intranet/gasbit', main: true, icon: '⇗', description: 'Enter Gatsbie through Grupo Global: access requests, approvals and the entry log.' },
+      { name: 'Grupo Global Gatsbie', path: '/intranet/gatsbie', main: true, icon: '⇗', description: 'Enter Gatsbie through Grupo Global: access requests, approvals and the entry log.' },
       { name: 'ZYLAX Suite', path: '/intranet/zylax', icon: '◆', description: 'HR, attendance, finance, procurement, operations and more.' },
       { name: 'Business Directory', path: '/intranet/data-import', icon: '⇪', roles: ['admin', 'tech_admin', 'manager'], description: 'Import and manage business contacts.' },
     ],
@@ -84,7 +84,7 @@ const extranet = [
     label: 'CONFIDENTIAL',
     items: [
       { name: 'Investor Vault', path: '/extranet/investor-vault', icon: '🔒', roles: ['investor'], description: 'Your confidential investor documents.' },
-      { name: 'Grupo Global Gatsbie', path: '/extranet/gasbit', icon: '⇗', description: 'Investor and business matching with Gatsbie, through Grupo Global.' },
+      { name: 'Grupo Global Gatsbie', path: '/extranet/gatsbie', icon: '⇗', description: 'Investor and business matching with Gatsbie, through Grupo Global.' },
     ],
   },
   {
