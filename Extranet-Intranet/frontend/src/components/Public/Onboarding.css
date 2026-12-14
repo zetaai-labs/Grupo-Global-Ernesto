@@ -338,3 +338,26 @@
 .onboarding-link:hover { text-decoration: underline; }
 
 :root[data-theme='dark'] .onboarding-link { color: #b9adff; }
+
+/* Checklist of what is left before the application can be sent. */
+.onboarding-todo { margin: 4px 0 8px; padding: 14px 16px; border: 1px solid var(--tc-bd-e2e8f0, #e2e8f0); border-radius: 12px; background: var(--tc-bg-f8fafc, #f8fafc); }
+.onboarding-todo strong { font-size: 14px; }
+.onboarding-todo ul { display: grid; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 14px; }
+.onboarding-todo li { display: flex; align-items: center; gap: 8px; }
+.onboarding-todo li span { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--tc-bd-cbd5e1, #cbd5e1); font-size: 11px; }
+.onboarding-todo li.done span { border-color: var(--tc-bd-16a34a, #16a34a); background: var(--tc-bg-16a34a, #16a34a); color: var(--tc-fg-ffffff, #ffffff); }
+.onboarding-todo li.done a { color: var(--tc-fg-64748b, #64748b); text-decoration: line-through; }
+.onboarding-todo small { color: var(--tc-fg-64748b, #64748b); }
+.onboarding-step { display: grid; gap: 12px; }
+.onboarding-done { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--tc-bg-dcfce7, #dcfce7); color: var(--tc-fg-14532d, #14532d); font-size: 14px; }
+
+/* Register with Google / Microsoft / LinkedIn */
+.onboarding-providers { display: grid; gap: 10px; }
+.onboarding-provider { height: 46px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid var(--tc-bd-cbd5e1, #cbd5e1); border-radius: 12px; background: var(--tc-bg-ffffff, #ffffff); color: var(--tc-fg-1e293b, #1e293b); font-weight: 600; text-decoration: none; }
+.onboarding-provider:hover { border-color: var(--tc-bd-0a2f6b, #0a2f6b); background: var(--tc-bg-eef3fb, #eef3fb); }
+.onboarding-provider svg { width: 20px; height: 20px; flex: none; }
+.onboarding-or { display: flex; align-items: center; gap: 10px; color: var(--tc-fg-64748b, #64748b); font-size: 13px; }
+.onboarding-or span { flex: 1; height: 1px; background: var(--tc-bd-e2e8f0, #e2e8f0); }
+.om-more { border: 1px solid var(--tc-bd-e2e8f0, #e2e8f0); border-radius: 10px; }
+.om-more summary { padding: 12px; cursor: pointer; font-size: 13px; font-weight: 600; }
+.om-more .om-survey { border: 0; border-top: 1px solid var(--tc-bd-e2e8f0, #e2e8f0); border-radius: 0 0 10px 10px; }

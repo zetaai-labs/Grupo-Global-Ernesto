@@ -14,6 +14,7 @@ import '../Portal.css'
 
 function ExtranetLayout() {
   return (
+    <ConsentGate>
     <div className="portal-shell extranet-shell">
       <ExtranetSidebar />
 
@@ -28,10 +29,10 @@ function ExtranetLayout() {
       </div>
       <BottomToolbar portal="extranet" />
       <HelpCenter />
-      <ConsentGate />
       <AssistantWidget raised />
       <VisitTracker portal="extranet" />
     </div>
+    </ConsentGate>
   )
 }
 

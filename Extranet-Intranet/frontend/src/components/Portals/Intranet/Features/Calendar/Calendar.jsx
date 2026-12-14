@@ -116,6 +116,17 @@ function Calendar() {
     }
   }
 
+  // The link to share (email, WhatsApp…): invitees go straight in, anyone else can ask to join.
+  const copyMeetingLink = async (room) => {
+    const link = `${window.location.origin}/meet/${encodeURIComponent(room)}`
+    try {
+      await navigator.clipboard.writeText(link)
+      setNotice('Meeting link copied. Anyone with the link can ask to join; an organiser lets them in.')
+    } catch {
+      setNotice(link)
+    }
+  }
+
   // With hundreds of accounts a full list is unusable: show who is invited plus search matches.
   const needle = inviteSearch.trim().toLowerCase()
   const shown = (person) => form.attendee_ids.includes(person.id)
@@ -210,9 +221,13 @@ function Calendar() {
 
               <div className="calendar-actions">
                 {selected.video_room && (
-                  <button type="button" className="primary-action" onClick={() => navigate(`/intranet/video-conferencing?room=${selected.video_room}`)}>
-                    {t("📹 Join meeting")}
-                  </button>
+                  <>
+                    <button type="button" className="primary-action" onClick={() => navigate(`/meet/${encodeURIComponent(selected.video_room)}`)}>
+                      {t("📹 Join meeting")}
+                    </button>
+                    {/* Anyone with this link can ask to join, even without an account; an organiser lets them in. */}
+                    <button type="button" onClick={() => copyMeetingLink(selected.video_room)}>{t('Copy meeting link')}</button>
+                  </>
                 )}
                 {selected.my_response && selected.my_response !== 'accepted' && (
                   <button type="button" onClick={() => respond(selected, 'accepted')}>{t("Accept")}</button>

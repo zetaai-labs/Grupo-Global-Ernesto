@@ -11,16 +11,13 @@ import { translateServer } from '../../i18n/serverMessages'
 import AssistantWidget from '../Portals/Shared/assistant/AssistantWidget'
 import { COUNTRY_CORRIDOR, countryOptions } from './countries'
 import { SECTOR_OPTIONS } from '../Portals/Shared/sectors'
+import { PROVIDER_LOGOS } from '../Login/ProviderLogos'
 
-const CORRIDORS = [
-  ['SPAIN_EU', 'Spain / European Union'],
-  ['INDIA', 'India'],
-  ['UAE_DUBAI', 'UAE / Dubai'],
-  ['LATAM', 'Latin America'],
-  ['USA_CAN', 'United States & Canada'],
-  ['MOROCCO', 'Morocco'],
-  ['AFRICA', 'Africa'],
-]
+const SIGNUP_ERRORS = {
+  not_verified: 'Your Google or Microsoft account has no verified email. Fill in the form instead.',
+  unavailable: 'Registering with Google or Microsoft is not available right now. Fill in the form instead.',
+}
+
 // Region chosen on the /access page (?corridor=...): a starting country the applicant can change.
 const CORRIDOR_COUNTRY = { SPAIN_EU: 'ESP', INDIA: 'IND', UAE_DUBAI: 'ARE', LATAM: 'MEX', USA_CAN: 'USA', MOROCCO: 'MAR', AFRICA: 'ZAF' }
 
@@ -38,12 +35,22 @@ const DOCUMENTS = [
   ['OPERATING_LICENSE', 'Operating licence', false],
 ]
 const SECTORS = SECTOR_OPTIONS
-const STAGES = ['Pre-registration', 'Legal documents', 'Automatic validation', 'AML / PEP screening', 'Approval & credentials']
+const STAGES = ['Register', 'Membership & documents', 'Automatic checks', 'Compliance review', 'Access']
+// Registering asks only for the company and the contact; everything else comes after, on the private page.
 const EMPTY = {
   legal_name: '', tax_id: '', pic_code: '', country: 'ESP', region_corridor: 'SPAIN_EU', org_type: 'CLIENT',
-  contact_name: '', contact_email: '', contact_phone: '', sectors: [], privacy_accepted: false,
-  membership_track: 'MEMBER', membership_plan_code: '', billing_address: '', survey: {},
+  contact_name: '', contact_email: '', contact_phone: '', privacy_accepted: false,
 }
+
+/** The membership step's form, filled from what the application already holds. */
+const membershipForm = (status) => ({
+  org_type: status.org_type,
+  membership_track: status.membership?.track === 'EXISTING_PARTNER' ? 'EXISTING_PARTNER' : 'MEMBER',
+  membership_plan_code: status.membership?.plan_code || '',
+  billing_address: status.membership?.billing_address || '',
+  survey: status.membership?.survey || {},
+  sectors: status.membership?.sectors || [],
+})
 
 /** Public KYC/KYB onboarding (Schema Document §2.4): steps 1–3 for applicants, no account required. */
 function Onboarding() {
@@ -59,16 +66,22 @@ function Onboarding() {
   })
   const [status, setStatus] = useState(null)
   const [busy, setBusy] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useState(() => SIGNUP_ERRORS[searchParams.get('sso_error')] || '')
+  const [providers, setProviders] = useState([])
+  const [verified, setVerified] = useState(null)
   const [notice, setNotice] = useState('')
   const [showPic, setShowPic] = useState(false)
   const [otherCountry, setOtherCountry] = useState(false)
+  const [membership, setMembership] = useState(null)
+  const [editMembership, setEditMembership] = useState(false)
 
   const loadStatus = useCallback(async () => {
     if (!token) return
     try {
       const response = await api.get(`/public/onboarding/${token}`)
-      setStatus(response.data?.data)
+      const data = response.data?.data
+      setStatus(data)
+      setMembership((current) => current || (data ? membershipForm(data) : null))
     } catch (err) {
       setError(err.response?.data?.message || 'Application not found. Check your link.')
     }
@@ -78,30 +91,50 @@ function Onboarding() {
     loadStatus()
   }, [loadStatus])
 
+  // "Continue with Google / Microsoft": the provider fills in and proves the contact's name and email.
+  useEffect(() => {
+    if (token) return
+    api.get('/auth/oidc/status')
+      .then((response) => setProviders((response.data?.data?.providers || []).filter((item) => item.id !== 'sso' && PROVIDER_LOGOS[item.id])))
+      .catch(() => {})
+    if (searchParams.get('sso') === '1' || searchParams.get('sso_error')) {
+      window.history.replaceState(null, '', '/onboarding')
+    }
+    if (searchParams.get('sso') === '1') {
+      api.post('/auth/oidc/signup')
+        .then((response) => {
+          const profile = response.data?.data
+          setVerified(profile)
+          setForm((current) => ({ ...current, contact_email: profile.email, contact_name: current.contact_name || profile.name || '' }))
+        })
+        .catch((err) => setError(err.response?.data?.message || 'Your Google or Microsoft sign-in expired. Please try again.'))
+    }
+    // Runs once when the page opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const change = (field) => (event) => setForm((current) => ({ ...current, [field]: event.target.value }))
-  // Choosing a country fills in its corridor; the applicant can still change it.
+  // The corridor is not asked: it follows the country chosen (or the region picked on /access).
   const chooseCountry = (event) => {
     const code = event.target.value
     if (code === 'OTHER') { setOtherCountry(true); setForm((current) => ({ ...current, country: '' })); return }
     setForm((current) => ({ ...current, country: code, region_corridor: COUNTRY_CORRIDOR[code] || current.region_corridor }))
   }
-  const sectorsField = (
+  const sectorsField = membership && (
     <div className="om-multi" role="group" aria-label={t('Sectors you work in (optional)')}>
       <span>{t('Sectors you work in (optional)')}</span>
       {SECTORS.map(([code, label]) => (
         <label key={code}>
           <input
             type="checkbox"
-            checked={form.sectors.includes(code)}
-            onChange={(event) => setForm((current) => ({ ...current, sectors: event.target.checked ? [...current.sectors, code] : current.sectors.filter((item) => item !== code) }))}
+            checked={membership.sectors.includes(code)}
+            onChange={(event) => setMembership((current) => ({ ...current, sectors: event.target.checked ? [...current.sectors, code] : current.sectors.filter((item) => item !== code) }))}
           />
           {t(label)}
         </label>
       ))}
     </div>
   )
-
-  const paying = form.org_type !== 'INVESTOR' && form.membership_track === 'MEMBER'
 
   const register = async (event) => {
     event.preventDefault()
@@ -114,13 +147,8 @@ function Onboarding() {
         pic_code: form.pic_code || null,
         contact_phone: form.contact_phone || null,
         language,
-        // Investors and funds join free (the server applies this too).
-        membership_track: form.org_type === 'INVESTOR' ? 'INVESTOR' : form.membership_track,
-        membership_plan_code: paying ? form.membership_plan_code || null : null,
-        billing_address: paying ? form.billing_address : null,
-        survey: Object.fromEntries(Object.entries(form.survey).filter(([, value]) => (Array.isArray(value) ? value.length : String(value).trim()))),
       })
-      setNotice(t('Registration received. Save this page’s link to continue later.'))
+      setNotice(t('Registration received. We have emailed you this page’s private link, so you can stop and continue later.'))
       navigate(`/onboarding?ref=${response.data.data.token}`, { replace: true })
     } catch (err) {
       setError(t(err.response?.data?.message || 'Registration failed. Please check the form.'))
@@ -141,6 +169,29 @@ function Onboarding() {
       await loadStatus()
     } catch (err) {
       setError(t(err.response?.data?.message || 'Upload failed. Use PDF, Word or image files up to 25 MB.'))
+    } finally {
+      setBusy('')
+    }
+  }
+
+  const saveMembership = async (event) => {
+    event.preventDefault()
+    setBusy('membership')
+    setError('')
+    const paying = membership.org_type !== 'INVESTOR' && membership.membership_track === 'MEMBER'
+    try {
+      await api.put(`/public/onboarding/${token}/membership`, {
+        membership_track: membership.org_type === 'INVESTOR' ? 'INVESTOR' : membership.membership_track,
+        membership_plan_code: paying ? membership.membership_plan_code || null : null,
+        billing_address: paying ? membership.billing_address : null,
+        survey: Object.fromEntries(Object.entries(membership.survey).filter(([, value]) => (Array.isArray(value) ? value.length : String(value).trim()))),
+        sectors: membership.sectors,
+      })
+      setEditMembership(false)
+      setNotice(t('Membership saved.'))
+      await loadStatus()
+    } catch (err) {
+      setError(t(err.response?.data?.message || 'Could not save the membership.'))
     } finally {
       setBusy('')
     }
@@ -171,14 +222,24 @@ function Onboarding() {
 
   const uploaded = new Set((status?.documents || []).map((doc) => doc.doc_type))
   const canEdit = status && status.verification_status === 'PENDING' && status.onboarding_stage <= 3
+  // What is left before the application can be sent, in plain words.
+  const missingDocs = DOCUMENTS.filter(([code, , required]) => required && !uploaded.has(code))
+  const membershipMissing = status?.membership?.missing || null
+  const todo = [
+    { id: 'onboarding-membership', done: !membershipMissing, label: status?.org_type === 'INVESTOR' ? t('About your company (optional)') : t('Choose your membership') },
+    { id: 'onboarding-documents', done: !missingDocs.length, label: t('Upload the 3 required documents') },
+    { id: 'onboarding-people', done: (status?.people || []).length > 0, label: t('Add your directors and owners'), optional: true },
+  ]
+  const ready = !membershipMissing && !missingDocs.length
+  const showMembershipForm = canEdit && membership && (membershipMissing || editMembership)
 
   return (
     <main className="public-upload-page onboarding-page">
       <LanguageSwitch className="language-switch--login" />
       <div className="public-upload-card onboarding-card">
-        <div className="feature-eyebrow">{t('KYC / KYB VERIFICATION')}</div>
-        <h1>{t('Register your organisation')}</h1>
-        <p>{t('Join the Grupo Global ecosystem. Every organisation is verified in 5 steps to meet EU anti-money-laundering rules.')}</p>
+        <div className="feature-eyebrow">{t('JOIN GRUPO GLOBAL')}</div>
+        <h1>{t('Register your company')}</h1>
+        <p>{t('It takes two minutes to start. You can finish the rest later from the private link we email you. Every company is checked by our Compliance Office before it gets access.')}</p>
 
         <ol className="onboarding-stages" aria-label={t('Verification steps')}>
           {STAGES.map((label, index) => {
@@ -194,7 +255,23 @@ function Onboarding() {
 
         {!token && (
           <form onSubmit={register} className="onboarding-form">
-            <h2>{t('1. Organisation details')}</h2>
+            {verified ? (
+              <p className="onboarding-done">✓ {t('Signed in with {provider} as {email}. Now tell us about your company.', { provider: verified.label, email: verified.email })}</p>
+            ) : providers.length > 0 && (
+              <div className="onboarding-providers">
+                {providers.map(({ id, label }) => {
+                  const Logo = PROVIDER_LOGOS[id]
+                  return (
+                    <a key={id} className="onboarding-provider" href={`${api.defaults.baseURL}/auth/oidc/${id}/start?purpose=register`}>
+                      <Logo />
+                      <span>{t('Continue with {provider}', { provider: label })}</span>
+                    </a>
+                  )
+                })}
+                <div className="onboarding-or"><span /> {t('or fill in the form')} <span /></div>
+              </div>
+            )}
+            <h2>{t('Your company')}</h2>
             <label>{t('Legal name')}
               <input value={form.legal_name} onChange={change('legal_name')} required placeholder="Iberia Retail S.L." />
             </label>
@@ -217,11 +294,6 @@ function Onboarding() {
                   {ORG_TYPES.map(([code, name]) => <option key={code} value={code}>{t(name)}</option>)}
                 </select>
               </label>
-              <label>{t('Corridor')}
-                <select value={form.region_corridor} onChange={change('region_corridor')}>
-                  {CORRIDORS.map(([code, name]) => <option key={code} value={code}>{t(name)}</option>)}
-                </select>
-              </label>
               {showPic ? (
                 <label>{t('EU PIC (optional, 9 digits)')}
                   <input value={form.pic_code} onChange={change('pic_code')} inputMode="numeric" placeholder="861161733" autoFocus />
@@ -230,14 +302,13 @@ function Onboarding() {
                 <button type="button" className="onboarding-link" onClick={() => setShowPic(true)}>+ {t('I have an EU PIC number')}</button>
               )}
             </div>
-            <OnboardingMembership form={form} setForm={setForm}>{sectorsField}</OnboardingMembership>
-            <h2>{t('3. Primary contact')}</h2>
+            <h2>{t('You (main contact)')}</h2>
             <div className="onboarding-grid">
               <label>{t('Full name')}
                 <input value={form.contact_name} onChange={change('contact_name')} required />
               </label>
               <label>{t('Email')}
-                <input type="email" value={form.contact_email} onChange={change('contact_email')} required placeholder="you@company.com" />
+                <input type="email" value={form.contact_email} onChange={change('contact_email')} required placeholder="you@company.com" readOnly={Boolean(verified)} />
               </label>
               <label>{t('Phone (optional)')}
                 <input value={form.contact_phone} onChange={change('contact_phone')} />
@@ -252,7 +323,7 @@ function Onboarding() {
               </span>
             </label>
             <button type="submit" className="primary-action" disabled={busy === 'register' || !form.privacy_accepted}>
-              {busy === 'register' ? t('Registering…') : t('Continue to documents')}
+              {busy === 'register' ? t('Registering…') : t('Register')}
             </button>
           </form>
         )}
@@ -265,7 +336,41 @@ function Onboarding() {
               <button type="button" onClick={copyLink}>{t('Copy private link')}</button>
             </div>
 
-            <h2>{t('2. Legal documents')}</h2>
+            {canEdit && (
+              <div className="onboarding-todo">
+                <strong>{ready ? t('All done. Send your application below.') : t('To send your application:')}</strong>
+                <ul>
+                  {todo.map((item) => (
+                    <li key={item.id} className={item.done ? 'done' : ''}>
+                      <span aria-hidden="true">{item.done ? '✓' : '○'}</span>
+                      <a href={`#${item.id}`}>{item.label}</a>
+                      {item.optional && !item.done && <small>{t('(recommended)')}</small>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <section id="onboarding-membership" className="onboarding-step">
+              <h2>{status.org_type === 'INVESTOR' ? t('About your company') : t('Membership')}</h2>
+              {showMembershipForm ? (
+                <form onSubmit={saveMembership} className="onboarding-form">
+                  <OnboardingMembership form={membership} setForm={setMembership}>{sectorsField}</OnboardingMembership>
+                  <button type="submit" className="primary-action" disabled={busy === 'membership'}>
+                    {busy === 'membership' ? t('Saving…') : t('Save')}
+                  </button>
+                </form>
+              ) : (
+                <p className="onboarding-done">
+                  ✓ {status.org_type === 'INVESTOR'
+                    ? t('Investors and funds join free of charge.')
+                    : status.membership?.track === 'EXISTING_PARTNER' ? t('Existing Grupo Global partner (no fee).') : t('Membership chosen.')}
+                  {canEdit && <button type="button" className="onboarding-link" onClick={() => setEditMembership(true)}>{t('Change')}</button>}
+                </p>
+              )}
+            </section>
+
+            <h2 id="onboarding-documents">{t('Legal documents')}</h2>
             <ul className="onboarding-docs">
               {DOCUMENTS.map(([code, label, required]) => (
                 <li key={code} className={uploaded.has(code) ? 'uploaded' : ''}>
@@ -283,9 +388,11 @@ function Onboarding() {
               ))}
             </ul>
 
-            <OnboardingPeople token={token} people={status.people || []} canEdit={canEdit} onChange={loadStatus} onError={setError} />
+            <div id="onboarding-people">
+              <OnboardingPeople token={token} people={status.people || []} canEdit={canEdit} onChange={loadStatus} onError={setError} />
+            </div>
 
-            <h2>{t('3. Submit for verification')}</h2>
+            <h2>{t('Send your application')}</h2>
             {status.validation && (
               <div className={`onboarding-check ${status.validation.result === 'PASS' ? 'ok' : 'bad'}`}>
                 <strong>{status.validation.result === 'PASS' ? t('Automatic checks passed') : t('Please fix the following')}</strong>
@@ -293,12 +400,12 @@ function Onboarding() {
               </div>
             )}
             {canEdit ? (
-              <button type="button" className="primary-action" onClick={submit} disabled={busy === 'submit'}>
-                {busy === 'submit' ? t('Submitting…') : status.submitted_at ? t('Re-submit') : t('Submit for verification')}
+              <button type="button" className="primary-action" onClick={submit} disabled={busy === 'submit' || !ready}>
+                {busy === 'submit' ? t('Sending…') : status.submitted_at ? t('Send again') : t('Send application')}
               </button>
             ) : (
               <p className="onboarding-next">
-                {status.verification_status === 'VERIFIED' && t('Your organisation is verified. Check your email for your sign-in link.')}
+                {status.verification_status === 'VERIFIED' && t('Your company is verified. Check your email for your sign-in link. If it has not arrived, contact Grupo Global and we will send it again.')}
                 {status.verification_status === 'REJECTED' && t('Your application was not approved. Our team will contact you.')}
                 {status.verification_status === 'PENDING' && t('Your application is with our Compliance Office for screening and approval. We will email you.')}
               </p>
@@ -306,7 +413,7 @@ function Onboarding() {
           </div>
         )}
 
-        <p className="onboarding-footer"><Link to="/login">{t('Already verified? Sign in')}</Link></p>
+        <p className="onboarding-footer"><Link to="/login">{t('Already have an account? Sign in')}</Link></p>
       </div>
       <AssistantWidget />
     </main>

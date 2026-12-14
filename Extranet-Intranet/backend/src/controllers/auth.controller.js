@@ -207,10 +207,16 @@ export async function mfaVerify(req, res) {
 }
 
 const RESET_MESSAGE = 'If an account exists for that email, a password reset link has been sent.'
+const RESET_UNAVAILABLE_MESSAGE = 'Password reset by email is not available at the moment. Ask your Grupo Global administrator to send you a new sign-in link.'
 
 export async function requestPasswordReset(req, res) {
   const email = String(req.body?.email || '').trim()
   if (!email) return res.status(400).json({ message: 'Email is required.' })
+  // Without an email service no link can reach anyone: say so, the same way for every address,
+  // instead of claiming a link was sent. An administrator can send a link from User Management.
+  if (!smtpConfigured() && process.env.NODE_ENV === 'production') {
+    return res.json({ message: RESET_UNAVAILABLE_MESSAGE, email_unavailable: true })
+  }
 
   const { rows } = await query(
     "SELECT id, email FROM users WHERE LOWER(email) = LOWER($1) AND status = 'active'",

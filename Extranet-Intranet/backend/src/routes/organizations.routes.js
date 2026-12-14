@@ -6,6 +6,7 @@ import {
   publicStatus,
   publicUploadDocument,
   publicSubmit,
+  publicSaveMembership,
   publicAddPerson,
   publicRemovePerson,
   erasePerson,
@@ -25,6 +26,7 @@ import {
   acceptNda,
 } from '../controllers/organizations.controller.js'
 import { requireRole } from '../middleware/authorize.js'
+import { companyProfile, companyProfilePdf, memberDirectory, myProfile, updateMyProfile } from '../controllers/companyProfile.controller.js'
 import { upload, persistUpload } from '../middleware/upload.js'
 import { COMPLIANCE_ROLES, REGISTRY_READ_ROLES } from '../config/roles.js'
 
@@ -44,6 +46,7 @@ publicOnboardingRoutes.get('/:token', publicStatus)
 publicOnboardingRoutes.post('/:token/documents', upload.single('file'), persistUpload, publicUploadDocument)
 publicOnboardingRoutes.post('/:token/people', publicAddPerson)
 publicOnboardingRoutes.delete('/:token/people/:personId', publicRemovePerson)
+publicOnboardingRoutes.put('/:token/membership', publicSaveMembership)
 publicOnboardingRoutes.post('/:token/submit', publicSubmit)
 
 // Authenticated routes (mounted behind authenticate).
@@ -52,11 +55,17 @@ const canRead = requireRole(...REGISTRY_READ_ROLES)
 const compliance = requireRole(...COMPLIANCE_ROLES)
 
 router.get('/me', myOrganization)
+router.get('/me/profile', myProfile)
+router.put('/me/profile', updateMyProfile)
+router.get('/me/profile/pdf', companyProfilePdf)
+router.get('/directory', memberDirectory)
 router.post('/me/nda/accept', acceptNda)
 
 router.get('/', canRead, listOrganizations)
 router.post('/', requireRole('admin', 'tech_admin', ...COMPLIANCE_ROLES), createOrganization)
 router.get('/:id', canRead, getOrganization)
+router.get('/:id/profile', companyProfile)
+router.get('/:id/profile/pdf', companyProfilePdf)
 router.post('/:id/documents', compliance, upload.single('file'), persistUpload, uploadOrganizationDocument)
 router.get('/:id/documents/:docId/download', compliance, downloadOrganizationDocument)
 router.post('/:id/validate', compliance, validateOrganization)

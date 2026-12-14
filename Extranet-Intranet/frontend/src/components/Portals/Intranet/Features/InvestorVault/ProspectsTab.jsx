@@ -4,6 +4,7 @@ import { dateLocale } from '../../../../../i18n'
 import { money } from './prospectFormat'
 import './Prospects.css'
 import LivePanel from './LivePanel'
+import InviteMessageCard from '../../../Shared/invite/InviteMessageCard'
 import { SECTOR_LABELS, SECTOR_OPTIONS, SPACE_LABELS, SPACE_OPTIONS } from '../../../Shared/sectors'
 
 const STAGE_LABELS = {
@@ -320,6 +321,10 @@ function ProspectDetail({ id, t, onClose, onChanged, setNotice }) {
           <p className="vault-muted">{t('Check the email address and send it yourself, one fund at a time. No mass emails.')}</p>
         </details>
       )}
+      <details className="prospect-more">
+        <summary>{t('Invitation to join Grupo Global')}</summary>
+        <InviteMessageCard to={(item.contacts.find((contact) => contact.primary) || item.contacts[0])?.email || ''} />
+      </details>
 
       <h3>{t('Notes')} 🔒</h3>
       <form className="prospect-note" onSubmit={(e) => { e.preventDefault(); act(() => api.post(`/vault/prospects/${item.prospect_id}/notes`, { body: note }), () => { setNote(''); load() }) }}>

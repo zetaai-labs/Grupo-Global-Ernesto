@@ -4,6 +4,9 @@ import './MySubmissions.css'
 import { useT, dateLocale } from '../../../../../i18n'
 import { translateServer } from '../../../../../i18n/serverMessages'
 
+// Review status of a received file, as shown to people.
+const STATUS_LABELS = { pending: 'Awaiting review', approved: 'Approved', rejected: 'Rejected' }
+
 function MySubmissions() {
   const t = useT()
   const [items, setItems] = useState([])
@@ -93,7 +96,7 @@ function MySubmissions() {
               <div className="submission-row" key={item.id}>
                 <span className="list-item-icon">⇧</span>
                 <span className="list-item-copy"><strong>{item.original_name}</strong><span>{new Date(item.created_at).toLocaleString(dateLocale())}{item.message ? ` · ${item.message}` : ''}</span></span>
-                <span className="item-status">{item.status}</span>
+                <span className="item-status">{t(STATUS_LABELS[item.status] || item.status)}</span>
               </div>
             ))}
           </div>

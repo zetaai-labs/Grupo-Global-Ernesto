@@ -3,7 +3,7 @@ import LanguageSwitch from '../../i18n/LanguageSwitch'
 import ThemeSwitch from '../../theme/ThemeSwitch'
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { startAuthentication } from '@simplewebauthn/browser'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import api from '../../api/client'
 import { saveSession, PORTAL_ROLES, canAccessPortal } from '../../api/auth'
 import './Login.css'
@@ -150,18 +150,59 @@ function destinationFor(role, requested) {
   return '/intranet'
 }
 
+const NEXT_KEY = 'gg_login_next'
+
+/** A page inside this app to return to after signing in (never another site or the login page). */
+function safeNext(value) {
+  const path = typeof value === 'string' ? value.trim() : ''
+  if (!path.startsWith('/') || path.startsWith('//') || path.includes('\\') || /^\/login(\?|$)/.test(path)) return ''
+  return path.slice(0, 500)
+}
+
+/** The page the person opened before signing in, if their role may open it; otherwise their portal. */
+function returnPathFor(role, next, requested) {
+  const portal = next.match(/^\/(intranet|extranet)(\/|\?|$)/)?.[1]
+  if (next && (!portal || canAccessPortal(portal, role))) return next
+  return destinationFor(role, requested)
+}
+
+/** The website menu session; only once the privacy policy is accepted (the server refuses it before). */
+function startNavSession(user) {
+  if (!user?.privacy?.required) api.post('/auth/nav-session').catch(() => {})
+}
+
 const SSO_ERRORS = {
   denied: 'Sign-in was cancelled.',
   not_allowed: 'This account cannot use single sign-on. Use your email and password.',
   failed: 'Single sign-on could not be completed. Please try again.',
   unavailable: 'Single sign-on is not available right now.',
+  account_exists: 'You already have an account with this email. Sign in instead.',
 }
 
 function Login() {
   const t = useT()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
+  const location = useLocation()
   const choice = readPortalChoice()
+  // Where to go after signing in: the link that brought the person here (kept across SSO and MFA steps).
+  const [next] = useState(() => {
+    const requested = safeNext(searchParams.get('next') || location.state?.from || '')
+    try {
+      if (requested) sessionStorage.setItem(NEXT_KEY, requested)
+      return requested || safeNext(sessionStorage.getItem(NEXT_KEY) || '')
+    } catch {
+      return requested
+    }
+  })
+  const goAfterLogin = (role) => {
+    try {
+      sessionStorage.removeItem(NEXT_KEY)
+    } catch {
+      // Storage unavailable.
+    }
+    navigate(returnPathFor(role, next, requestedWorkspace), { replace: true })
+  }
   // The side chosen on /access (or passed back by a provider sign-in), else no preference.
   const requestedWorkspace = PORTALS[searchParams.get('workspace')] ? searchParams.get('workspace') : (choice?.workspace || null)
   const chosenRegion = choice?.workspace === requestedWorkspace ? regionLabel(requestedWorkspace, choice.region) : ''
@@ -189,7 +230,7 @@ function Login() {
 
     if (payload.token) {
       saveSession(payload.token, payload.user, keepSignedIn)
-      api.post('/auth/nav-session').catch(() => {})
+      startNavSession(payload.user)
     }
 
     // Privileged roles must enable MFA before using the workspace (Technical Spec §3.1).
@@ -198,7 +239,7 @@ function Login() {
       return
     }
 
-    navigate(destinationFor(payload.user?.role, requestedWorkspace), { replace: true })
+    goAfterLogin(payload.user?.role)
   }
 
   useEffect(() => {
@@ -272,8 +313,8 @@ function Login() {
       const response = await api.post('/auth/mfa/verify', { mfa_token: mfaToken, code: mfaCode })
       const payload = response.data?.data || {}
       saveSession(payload.token, payload.user, remember)
-      api.post('/auth/nav-session').catch(() => {})
-      navigate(destinationFor(payload.user?.role, requestedWorkspace), { replace: true })
+      startNavSession(payload.user)
+      goAfterLogin(payload.user?.role)
     } catch (err) {
       setError(err.response?.data?.message || 'Invalid authentication code.')
     } finally {
@@ -290,8 +331,8 @@ function Login() {
       const response = await api.post('/auth/mfa/webauthn/login/verify', { mfa_token: mfaToken, response: assertion })
       const payload = response.data?.data || {}
       saveSession(payload.token, payload.user, remember)
-      api.post('/auth/nav-session').catch(() => {})
-      navigate(destinationFor(payload.user?.role, requestedWorkspace), { replace: true })
+      startNavSession(payload.user)
+      goAfterLogin(payload.user?.role)
     } catch (err) {
       setError(t(err.response?.data?.message || 'The security key was not used or could not be verified.'))
     } finally {

@@ -34,7 +34,7 @@ import governanceRoutes from './routes/governance.routes.js'
 import vaultRoutes from './routes/vault.routes.js'
 import gasbitRoutes from './routes/gasbit.routes.js'
 import projectRoutes from './routes/projects.routes.js'
-import videoRoutes from './routes/video.routes.js'
+import videoRoutes, { publicMeetingRoutes } from './routes/video.routes.js'
 import aiRoutes from './routes/ai.routes.js'
 import commercialRoutes, { commercialPortalRoutes } from './routes/commercial.routes.js'
 import zylaxRoutes from './zylax/routes.js'
@@ -170,6 +170,7 @@ export function createApp() {
   app.use('/api/public/onboarding', publicOnboardingRoutes)
   app.get('/api/public/legal', legalInfo)
   app.use('/api/public/assistant', publicAssistantRoutes)
+  app.use('/api/public/meetings', publicMeetingRoutes)
   app.use('/api/webhooks', crmWebhookRoutes)
   app.use('/api/webhooks', paymentWebhookRoutes)
   app.use('/api/webhooks', videoWebhookRoutes)

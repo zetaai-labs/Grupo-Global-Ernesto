@@ -143,7 +143,7 @@ function ChatWorkspace({ portal = 'intranet' }) {
             >
               <div className="chat-avatar">{conversation.e2ee ? '🔒' : conversation.name.charAt(0)}</div>
               <div className="chat-contact-info">
-                <strong><bdi>{conversation.e2ee ? conversation.with_name || t('Private chat') : conversation.name}</bdi></strong>
+                <strong><bdi>{conversation.e2ee ? conversation.with_name || t('Private chat') : conversation.name}</bdi>{portal === 'intranet' && !conversation.e2ee && conversation.portal === 'extranet' && <span className="chat-client-tag">{t('Client')}</span>}</strong>
                 <span className={conversation.e2ee ? 'pc-tag' : ''}>{conversation.e2ee ? t('End-to-end encrypted') : conversation.last_message || t("No messages yet")}</span>
               </div>
             </button>

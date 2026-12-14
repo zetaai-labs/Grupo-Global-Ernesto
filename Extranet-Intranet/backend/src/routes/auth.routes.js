@@ -22,7 +22,7 @@ import {
   registerVerify,
   removeKey,
 } from '../controllers/webauthn.controller.js'
-import { oidcCallback, oidcComplete, oidcStart, oidcStatus } from '../controllers/oidc.controller.js'
+import { oidcCallback, oidcComplete, oidcSignupProfile, oidcStart, oidcStatus } from '../controllers/oidc.controller.js'
 import { authenticate } from '../middleware/authenticate.js'
 import { exportMyData } from '../controllers/users.controller.js'
 import { acceptPrivacy, myConsents, withdrawPrivacy } from '../controllers/consent.controller.js'
@@ -49,6 +49,7 @@ router.get('/oidc/status', oidcStatus)
 router.get('/oidc/start', loginLimiter, oidcStart)
 router.get('/oidc/callback', loginLimiter, oidcCallback)
 router.post('/oidc/complete', loginLimiter, oidcComplete)
+router.post('/oidc/signup', loginLimiter, oidcSignupProfile)
 // Google, Microsoft and LinkedIn (see integrations/oidc/providers.js).
 router.get('/oidc/:provider/start', loginLimiter, oidcStart)
 router.get('/oidc/:provider/callback', loginLimiter, oidcCallback)

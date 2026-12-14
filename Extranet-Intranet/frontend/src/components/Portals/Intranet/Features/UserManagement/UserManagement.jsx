@@ -3,6 +3,7 @@ import api from '../../../../../api/client'
 import { getUser } from '../../../../../api/auth'
 import { downloadFromApi } from '../../../../../utils/download'
 import './UserManagement.css'
+import AccessLinkCard from './AccessLinkCard'
 import { dateLocale, useT } from '../../../../../i18n'
 import { translateServer } from '../../../../../i18n/serverMessages'
 import { roleLabel } from '../../../../../utils/roles'
@@ -41,6 +42,7 @@ function UserManagement() {
   const [showPassword, setShowPassword] = useState(false)
   const [created, setCreated] = useState(null)
   const [copied, setCopied] = useState(false)
+  const [accessLink, setAccessLink] = useState(null)
 
   const load = useCallback(async () => {
     try {
@@ -102,6 +104,19 @@ function UserManagement() {
   }
 
   // GDPR: right of access (export) and right to erasure.
+  // A fresh set-password link: emailed when possible, otherwise shown here to pass on privately.
+  const sendLink = async (user) => {
+    setAccessLink(null)
+    try {
+      const response = await api.post(`/users/${user.id}/setup-link`)
+      const result = response.data?.data
+      setNotice(response.data?.message || '')
+      if (result?.link) setAccessLink({ name: user.name, email: result.email, link: result.link })
+    } catch (error) {
+      setNotice(error.response?.data?.message || 'Could not create a sign-in link.')
+    }
+  }
+
   const exportData = async (user) => {
     try {
       await downloadFromApi(`/users/${user.id}/export`, `user-${user.id}-data.json`)
@@ -164,6 +179,7 @@ function UserManagement() {
       </div>
 
       {notice && <div className="cloud-notice">{translateServer(notice)}</div>}
+      {accessLink && <AccessLinkCard {...accessLink} onClose={() => setAccessLink(null)} />}
 
       {canManage && (
       <div className="feature-panel">
@@ -281,6 +297,11 @@ function UserManagement() {
               {canChangeStatus(user) && (
                 <button type="button" onClick={() => toggleStatus(user)}>
                   {user.status === 'active' ? t("Suspend") : t("Activate")}
+                </button>
+              )}
+              {canChangeStatus(user) && user.status === 'active' && (
+                <button type="button" onClick={() => sendLink(user)} title={t('Email a new set-password link (or show it to copy when email is unavailable)')}>
+                  {t('Send sign-in link')}
                 </button>
               )}
               {isSuperAdmin && user.status !== 'erased' && (

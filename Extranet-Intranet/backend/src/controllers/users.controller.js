@@ -4,6 +4,8 @@ import { writeAudit } from '../services/audit.js'
 import { exportUserData, eraseUser } from '../services/gdpr.service.js'
 import { HR_MANAGED_ROLES } from '../config/roles.js'
 import { suspendLinkedAccounts } from './provisioning.controller.js'
+import { issueSetupLink, deliverByEmail } from '../services/accountLinks.service.js'
+import { config } from '../config/env.js'
 
 const USER_LIST_QUERY = `
   SELECT u.id, u.uuid, u.name, u.email, u.status, r.name AS role, r.code AS role_code, rg.code AS region,
@@ -90,25 +92,67 @@ export async function getUser(req, res) {
   return res.json({ data: rows[0] })
 }
 
+/**
+ * Loads the account the caller wants to act on, or answers the request with the reason they cannot.
+ * HR acts on employees and managers only; only the Super Administrator acts on administrators.
+ */
+async function manageableUser(req, res) {
+  if (!/^\d+$/.test(req.params.id)) { res.status(404).json({ message: 'User not found.' }); return null }
+  const { rows } = await query(
+    'SELECT u.id, u.name, u.email, u.status, r.name AS role FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = $1',
+    [req.params.id],
+  )
+  const target = rows[0]
+  if (!target) { res.status(404).json({ message: 'User not found.' }); return null }
+  if (Number(req.params.id) === Number(req.user.sub)) {
+    res.status(400).json({ message: 'You cannot change your own account here.' }); return null
+  }
+  if (req.user.role === 'hr' && !HR_MANAGED_ROLES.includes(target.role)) {
+    res.status(403).json({ message: 'HR can only manage employee and manager accounts.' }); return null
+  }
+  if (PRIVILEGED_ROLES.includes(target.role) && req.user.role !== 'admin') {
+    res.status(403).json({ message: 'Only the Super Administrator can change administrator accounts.' }); return null
+  }
+  return target
+}
+
+/**
+ * Sends the user a fresh link to set their password (7 days). Used when someone never received
+ * their first email, lost it, or forgot their password while email is down. When the email cannot
+ * be sent, the link is returned so the administrator can pass it on privately; that is audited.
+ */
+export async function sendSetupLink(req, res) {
+  const target = await manageableUser(req, res)
+  if (!target) return undefined
+  if (target.status !== 'active') {
+    return res.status(409).json({ message: 'Activate this account before sending a sign-in link.' })
+  }
+
+  const { link } = await issueSetupLink({ query }, target.id)
+  const delivery = await deliverByEmail({
+    to: target.email,
+    subject: 'Global Group — set your password',
+    text: `Hello ${target.name},\n\nUse this link to set your Global Group password (valid for 7 days):\n${link}\n\nThen sign in at ${config.frontendOrigin}/login with ${target.email}.\n\nIf you did not expect this, contact your administrator.`,
+  })
+  await writeAudit(req.user.sub, delivery.emailed ? 'ACCOUNT_LINK_EMAILED' : 'ACCOUNT_LINK_SHOWN_TO_ADMIN', 'users', target.id, {
+    ...(delivery.reason ? { reason: delivery.reason } : {}),
+    ...(delivery.error ? { error: delivery.error } : {}),
+  })
+  return res.json({
+    data: { emailed: delivery.emailed, link: delivery.emailed ? null : link, email: target.email },
+    message: delivery.emailed
+      ? 'A set-password link was emailed to this user.'
+      : 'The email could not be sent. Copy the link and send it to this user privately.',
+  })
+}
+
 export async function updateUserStatus(req, res) {
   const { status } = req.body || {}
   if (!['active', 'suspended'].includes(status)) {
     return res.status(400).json({ message: 'Status must be active or suspended.' })
   }
-  if (!/^\d+$/.test(req.params.id)) return res.status(404).json({ message: 'User not found.' })
-
-  const target = await query('SELECT r.name AS role FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = $1', [req.params.id])
-  if (!target.rows[0]) return res.status(404).json({ message: 'User not found.' })
-  if (Number(req.params.id) === Number(req.user.sub)) {
-    return res.status(400).json({ message: 'You cannot change the status of your own account.' })
-  }
-  if (req.user.role === 'hr' && !HR_MANAGED_ROLES.includes(target.rows[0].role)) {
-    return res.status(403).json({ message: 'HR can only change the status of employee and manager accounts.' })
-  }
-  // Mirrors account creation: only the Super Administrator controls administrator accounts.
-  if (PRIVILEGED_ROLES.includes(target.rows[0].role) && req.user.role !== 'admin') {
-    return res.status(403).json({ message: 'Only the Super Administrator can change administrator accounts.' })
-  }
+  const target = await manageableUser(req, res)
+  if (!target) return undefined
 
   // A Code of Ethics suspension can only be lifted through HR clearance (Schema Document §5.2).
   if (status === 'active') {

@@ -15,8 +15,10 @@ import { simpleHomeFr } from './simplehome'
 import { privateChatFr } from './privatechat'
 import { userMgmtFr } from './usermgmt'
 import { loginMapFr } from './loginmap'
+import { meetingFr } from './meeting'
+import { accessFr } from './access'
 import { presidentialFr } from './presidential'
 import { extranetHubFr } from './extranethub'
 import { onboardingFormFr } from './onboardingform'
 
-export default { ...fr1, ...fr2, ...fr3, ...fr4, ...fr5, ...fr6, ...privacyFr, ...membershipFr, ...assistantFr, ...auditFr, ...prospectsFr, ...simpleHomeFr, ...callCenterFr, ...privateChatFr, ...userMgmtFr, ...loginMapFr, ...presidentialFr, ...extranetHubFr, ...onboardingFormFr }
+export default { ...fr1, ...fr2, ...fr3, ...fr4, ...fr5, ...fr6, ...privacyFr, ...membershipFr, ...assistantFr, ...auditFr, ...prospectsFr, ...simpleHomeFr, ...callCenterFr, ...privateChatFr, ...userMgmtFr, ...loginMapFr, ...meetingFr, ...accessFr, ...presidentialFr, ...extranetHubFr, ...onboardingFormFr }

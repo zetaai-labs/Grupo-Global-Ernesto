@@ -8,6 +8,9 @@ function formatSize(bytes) {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1048576).toFixed(1)} MB`
 }
 
+// Review status of a received file, as shown to people.
+const STATUS_LABELS = { pending: 'Awaiting review', approved: 'Approved', rejected: 'Rejected' }
+
 function WebReceivedFiles() {
   const t = useT()
   const [items, setItems] = useState([])
@@ -93,7 +96,7 @@ function WebReceivedFiles() {
                   <strong>{item.original_name}</strong>
                   <span>{item.sender_name} · {item.sender_email} · {formatSize(item.size_bytes)}</span>
                 </span>
-                <span className="item-status">{item.status}</span>
+                <span className="item-status">{t(STATUS_LABELS[item.status] || item.status)}</span>
                 <button type="button" onClick={() => download(item)}>{t("Download")}</button>
                 <button type="button" onClick={() => review(item, 'approved')}>{t("Approve")}</button>
                 <button type="button" className="cloud-remove" onClick={() => review(item, 'rejected')}>{t("Reject")}</button>

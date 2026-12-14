@@ -10,10 +10,11 @@ import { CONSENT_EVENT } from './consentEvents'
 import './Privacy.css'
 
 /**
- * Blocks the workspace until the current privacy policy is accepted (the server refuses everything else
- * meanwhile). Declining signs the person out: nobody uses the platform without accepting it.
+ * Shows the privacy step instead of the workspace until the current policy is accepted. The workspace
+ * is not even mounted meanwhile, so no screen asks the server for data it would refuse. Declining signs
+ * the person out: nobody uses the platform without accepting it.
  */
-function ConsentGate() {
+function ConsentGate({ children }) {
   const t = useT()
   const language = useLanguage()
   const navigate = useNavigate()
@@ -44,7 +45,7 @@ function ConsentGate() {
     return () => window.removeEventListener(CONSENT_EVENT, open)
   }, [])
 
-  if (!needed) return null
+  if (!needed) return children
 
   const accept = async () => {
     setBusy(true)
@@ -52,8 +53,11 @@ function ConsentGate() {
     try {
       const response = await api.post('/auth/consent', { accept: true, language })
       updateStoredUser({ privacy: response.data.data.privacy })
-      // Screens that were refused while waiting load again with the acceptance in place.
-      window.location.reload()
+      api.post('/auth/nav-session').catch(() => {})
+      // The workspace opens now, with the acceptance in place.
+      setNeeded(false)
+      setChecked(false)
+      setBusy(false)
     } catch (err) {
       setError(translateServer(err.response?.data?.message) || t('Your acceptance could not be recorded. Try again.'))
       setBusy(false)

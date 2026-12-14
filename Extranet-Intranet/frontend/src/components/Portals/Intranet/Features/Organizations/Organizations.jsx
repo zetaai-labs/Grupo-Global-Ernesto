@@ -2,10 +2,12 @@ import { useCallback, useEffect, useState } from 'react'
 import api from '../../../../../api/client'
 import { getUser, hasRole, COMPLIANCE_ROLES } from '../../../../../api/auth'
 import { downloadFromApi } from '../../../../../utils/download'
-import { useT, dateLocale } from '../../../../../i18n'
+import { useT, dateLocale, getLanguage } from '../../../../../i18n'
 import './Organizations.css'
 import { translateServer } from '../../../../../i18n/serverMessages'
 import OrgMembership from './OrgMembership'
+import AccessLinkCard from '../UserManagement/AccessLinkCard'
+import InviteMessageCard from '../../../Shared/invite/InviteMessageCard'
 import { roleLabel } from '../../../../../utils/roles'
 
 const STEPS = [
@@ -60,9 +62,11 @@ function Organizations() {
   const [decisionNotes, setDecisionNotes] = useState('')
   const [membershipChoice, setMembershipChoice] = useState(null)
   const [showCreate, setShowCreate] = useState(false)
+  const [showInvite, setShowInvite] = useState(false)
   const [newOrg, setNewOrg] = useState(EMPTY_ORG)
   const [upload, setUpload] = useState({ doc_type: 'INCORPORATION_CERTIFICATE', file: null })
   const [notice, setNotice] = useState('')
+  const [accessLink, setAccessLink] = useState(null)
 
   const load = useCallback(async () => {
     try {
@@ -121,9 +125,10 @@ function Organizations() {
       }),
       'Decision recorded.',
     )
-    if (response?.data?.data?.set_password_link) {
-      setNotice(`${response.data.message} Development mode (no SMTP): set-password link — ${response.data.data.set_password_link}`)
-    }
+    const result = response?.data?.data
+    setAccessLink(result?.set_password_link
+      ? { name: selected.legal_name, email: result.contact_email, link: result.set_password_link }
+      : null)
     setDecisionNotes('')
   }
   const setStatus = (status) => act(() => api.patch(`/organizations/${selected.org_id}/status`, { status }), 'Status updated.')
@@ -170,6 +175,7 @@ function Organizations() {
         </div>
         <div className="org-heading-actions">
           <a className="org-link-button" href="/onboarding" target="_blank" rel="noreferrer">{t('Public registration form')} ↗</a>
+          <button type="button" className="org-link-button" aria-expanded={showInvite} onClick={() => setShowInvite((value) => !value)}>{t('Invitation message')}</button>
           {canRegister && (
             <button type="button" className="primary-action" onClick={() => setShowCreate((value) => !value)}>
               ＋ {t('Register organisation')}
@@ -191,6 +197,9 @@ function Organizations() {
           <button type="button" onClick={() => setNotice('')} aria-label="Dismiss">✕</button>
         </div>
       )}
+      {accessLink && <AccessLinkCard {...accessLink} onClose={() => setAccessLink(null)} />}
+
+      {showInvite && <InviteMessageCard onClose={() => setShowInvite(false)} />}
 
       {showCreate && (
         <form className="feature-panel org-create" onSubmit={createOrg}>
@@ -262,6 +271,9 @@ function Organizations() {
               <header>
                 <h2>{selected.legal_name}</h2>
                 <span className={`org-status org-status-${selected.verification_status.toLowerCase()}`}>{t(selected.verification_status)}</span>
+                <button type="button" className="secondary-action" onClick={() => downloadFromApi(`/organizations/${selected.org_id}/profile/pdf?lang=${getLanguage()}`, `${selected.legal_name} - profile.pdf`).catch(() => setNotice('Could not create the PDF.'))}>
+                  {t('Profile PDF')}
+                </button>
               </header>
               <dl className="org-facts">
                 <div><dt>{t('Type')}</dt><dd>{t(TYPE_LABELS[selected.org_type] || selected.org_type)}</dd></div>

@@ -13,6 +13,9 @@ import { providerSettings } from '../integrations/oidc/providers.js'
 
 const FLOW_COOKIE = 'gg_oidc_flow'
 const RESULT_COOKIE = 'gg_oidc_result'
+// A new company registering "with Google/Microsoft": the provider proves the contact's name and email.
+const SIGNUP_COOKIE = 'gg_oidc_signup'
+const SIGNUP_SECONDS = 3600
 const COOKIE_PATH = '/api/auth/oidc'
 const FLOW_SECONDS = 600
 const RESULT_SECONDS = 60
@@ -104,13 +107,18 @@ async function linkUser(provider, user, issuer, subject) {
   return linked.rowCount > 0
 }
 
+const backToRegister = (res, code) => res.redirect(302, `${loginPage()}/onboarding?sso_error=${code}`)
+
 export async function oidcStart(req, res) {
   const provider = providerFrom(req)
   const workspace = WORKSPACES.includes(req.query.workspace) ? req.query.workspace : null
-  if (!provider || !oidcConfigured(provider)) return backToLogin(res, 'unavailable', workspace)
+  // Registering is offered with the public providers only (Google, Microsoft, LinkedIn), not the staff SSO.
+  const register = req.query.purpose === 'register' && provider?.id !== 'sso'
+  if (!provider || !oidcConfigured(provider)) return register ? backToRegister(res, 'unavailable') : backToLogin(res, 'unavailable', workspace)
   const flow = {
     provider: provider.id,
     workspace,
+    register,
     state: randomBytes(32).toString('base64url'),
     nonce: randomBytes(32).toString('base64url'),
     verifier: randomBytes(48).toString('base64url'),
@@ -120,7 +128,7 @@ export async function oidcStart(req, res) {
     res.cookie(FLOW_COOKIE, seal(FLOW_COOKIE, flow, FLOW_SECONDS), cookieOptions(FLOW_SECONDS))
     return res.redirect(302, url)
   } catch {
-    return backToLogin(res, 'unavailable', workspace)
+    return register ? backToRegister(res, 'unavailable') : backToLogin(res, 'unavailable', workspace)
   }
 }
 
@@ -149,6 +157,20 @@ export async function oidcCallback(req, res) {
   // After that only that subject can open it, whatever email the provider later reports.
   const issuer = String(claims.iss)
   const subject = String(claims.sub)
+
+  if (flow.register) {
+    // Only a provider-verified email is used. Nothing is created yet: the applicant still fills in the
+    // company. After approval, signing in with the same provider and email opens the new account.
+    if (!provider.emailTrusted(claims) || typeof claims.email !== 'string') return backToRegister(res, 'not_verified')
+    const email = claims.email.trim().toLowerCase()
+    const existing = await query('SELECT 1 FROM users WHERE LOWER(email) = $1', [email])
+    if (existing.rowCount) return res.redirect(302, `${loginPage()}/login?sso_error=account_exists`)
+    const name = String(claims.name || [claims.given_name, claims.family_name].filter(Boolean).join(' ') || '').trim().slice(0, 255)
+    res.cookie(SIGNUP_COOKIE, seal(SIGNUP_COOKIE, { provider: provider.id, label: provider.label, email, name }, SIGNUP_SECONDS), cookieOptions(SIGNUP_SECONDS))
+    await audit(null, 'REGISTRATION_IDENTITY_VERIFIED', { provider: provider.id })
+    return res.redirect(302, `${loginPage()}/onboarding?sso=1`)
+  }
+
   let user = await findLinkedUser(provider, issuer, subject)
 
   if (!user) {
@@ -174,6 +196,21 @@ export async function oidcCallback(req, res) {
   await audit(user.id, 'LOGIN_SUCCESS', { method: 'oidc', provider: provider.id })
   res.cookie(RESULT_COOKIE, seal(RESULT_COOKIE, { user_id: user.id }, RESULT_SECONDS), cookieOptions(RESULT_SECONDS))
   return res.redirect(302, `${loginPage()}/login?sso=1${workspaceParam(workspace)}`)
+}
+
+/** The verified name and email for the registration form (after "Register with Google/Microsoft"). */
+export function oidcSignupProfile(req, res) {
+  const profile = readSignupProfile(req)
+  if (!profile) return res.status(404).json({ message: 'Your Google or Microsoft sign-in expired. Please try again.' })
+  return res.json({ data: { provider: profile.provider, label: profile.label, email: profile.email, name: profile.name } })
+}
+
+export function readSignupProfile(req) {
+  return unseal(SIGNUP_COOKIE, readCookie(req, SIGNUP_COOKIE))
+}
+
+export function clearSignupProfile(res) {
+  clearCookie(res, SIGNUP_COOKIE)
 }
 
 export async function oidcComplete(req, res) {

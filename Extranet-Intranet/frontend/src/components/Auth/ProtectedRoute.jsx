@@ -11,8 +11,10 @@ function ProtectedRoute({ children, portal, roles }) {
   const user = getUser()
 
   if (!token) {
-    const query = portal ? `?workspace=${portal}` : ''
-    return <Navigate to={`/login${query}`} replace state={{ from: location.pathname }} />
+    // The login page brings the person back here (meeting links, invoices, shared files…).
+    const from = `${location.pathname}${location.search}`
+    const query = new URLSearchParams({ ...(portal ? { workspace: portal } : {}), next: from })
+    return <Navigate to={`/login?${query}`} replace state={{ from }} />
   }
 
   if (portal && !canAccessPortal(portal, user?.role)) {

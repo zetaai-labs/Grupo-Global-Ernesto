@@ -78,6 +78,8 @@ const extranet = [
       { name: 'All features', path: '/extranet/workspace', icon: '⊞', sidebar: false, description: 'Every tool in one place, with search and favourites.' },
       { name: 'Quotes & Orders', path: '/extranet/orders', icon: '▣', roles: ['client', 'partner'], description: 'Your quotes, orders and invoices.' },
       { name: 'Billing', path: '/extranet/billing', icon: '€', roles: ['client', 'partner', 'supplier', 'investor'], description: 'Membership, subscription and payments.' },
+      { name: 'Company profile', path: '/extranet/company-profile', icon: '▦', roles: ['client', 'partner', 'supplier', 'investor'], description: 'Your one-page profile: choose what members see, download the PDF.' },
+      { name: 'Member directory', path: '/extranet/members', icon: '◎', description: 'Verified members that share their company profile.' },
       { name: 'ZYLAX Extranet', path: '/extranet/zylax', icon: '◆', roles: ['client', 'partner', 'supplier'], description: 'Support tickets, bids and shared modules.' },
     ],
   },

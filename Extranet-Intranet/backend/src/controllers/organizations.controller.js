@@ -4,11 +4,14 @@ import { config } from '../config/env.js'
 import { writeAudit } from '../services/audit.js'
 import { notify, notifyRoles } from '../services/notification.service.js'
 import { sendMail, smtpConfigured } from '../services/email.service.js'
+import { deliverByEmail, setupLinkFor } from '../services/accountLinks.service.js'
+import { ensureCompanyChat } from '../services/companyChat.service.js'
 import { sendStoredFile } from '../services/storage.service.js'
 import { COMPLIANCE_ROLES, CORRIDORS } from '../config/roles.js'
 import { amlConfigured, screenParties } from '../integrations/aml/openSanctions.js'
 import { SECTORS } from './vault.controller.js'
 import { recordConsent } from './consent.controller.js'
+import { clearSignupProfile, readSignupProfile } from './oidc.controller.js'
 import { MEMBERSHIP_SURVEY, checkSurvey, membershipPlans, startMembership } from '../services/membership.service.js'
 import {
   REQUIRED_DOCUMENTS,
@@ -63,7 +66,8 @@ function fail(res, status, message) {
 
 async function applicationByToken(token) {
   const { rows } = await query(
-    `SELECT a.*, o.legal_name, o.verification_status, o.onboarding_stage, o.org_type, o.country, o.region_corridor
+    `SELECT a.*, o.legal_name, o.verification_status, o.onboarding_stage, o.org_type, o.country, o.region_corridor,
+            o.billing_address, o.sectors
      FROM kyc_applications a JOIN organizations o ON o.org_id = a.org_id
      WHERE a.access_token_hash = $1`,
     [sha256(String(token || ''))],
@@ -80,20 +84,23 @@ export async function publicRegister(req, res) {
   const parsed = registrationSchema.safeParse(req.body || {})
   if (!parsed.success) return fail(res, 400, parsed.error.issues[0]?.message || 'Please complete all required fields.')
   const data = parsed.data
+  // Registered with Google/Microsoft: the contact email is the one the provider verified.
+  const verified = readSignupProfile(req)
+  if (verified) data.contact_email = verified.email
   // Investors bring the capital, so they never pay (client meeting, 11 Dec 2026); only investors get this track.
   data.membership_track = membershipTrackFor(data.org_type, data.membership_track)
 
-  // Membership: new members answer the survey, pick a plan and give an invoicing address;
-  // existing partners only name their contact at Grupo Global; investors answer the survey and pay nothing.
-  const survey = checkSurvey(data.survey, data.membership_track)
-  if (!survey.ok) return fail(res, 400, survey.message)
+  // Registering asks only for the company and the contact (client, 12 Dec 2026: "make it simple").
+  // Membership plan, invoicing address and survey are completed afterwards on the private page and
+  // checked before the application can be submitted. A form that sends them now is still checked here.
+  const sentMembership = Boolean(data.membership_plan_code || data.billing_address || (data.survey && Object.keys(data.survey).length))
+  let survey = { ok: true, answers: {} }
   let plan = null
-  if (data.membership_track === 'MEMBER') {
-    plan = (await membershipPlans()).find((item) => item.code === data.membership_plan_code)
-    if (!plan) return fail(res, 400, 'Choose a membership plan.')
-    if (!data.billing_address || data.billing_address.length < 10) return fail(res, 400, 'Enter the full invoicing address.')
-  } else if (data.membership_track === 'EXISTING_PARTNER' && !survey.answers.referred_by) {
-    return fail(res, 400, 'Existing partners: tell us who at Grupo Global you work with.')
+  if (sentMembership) {
+    const checked = await checkMembership(data)
+    if (checked.error) return fail(res, 400, checked.error)
+    survey = { ok: true, answers: checked.survey }
+    plan = checked.plan
   }
 
   const exists = await query('SELECT 1 FROM organizations WHERE LOWER(legal_name) = LOWER($1)', [data.legal_name])
@@ -119,21 +126,90 @@ export async function publicRegister(req, res) {
     return rows[0]
   })
 
-  await writeAudit(null, 'KYC_PRE_REGISTRATION', 'organizations', org.org_id, { org_type: data.org_type })
+  await writeAudit(null, 'KYC_PRE_REGISTRATION', 'organizations', org.org_id, { org_type: data.org_type, verified_with: verified?.provider || null })
+  if (verified) clearSignupProfile(res)
 
   const link = `${config.frontendOrigin}/onboarding?ref=${token}`
   if (smtpConfigured()) {
     sendMail({
       to: data.contact_email,
       subject: 'Global Group — continue your registration',
-      text: `Thank you for registering ${data.legal_name}.\n\nContinue your verification (upload legal documents) here:\n${link}\n\nKeep this link private.`,
+      text: `Thank you for registering ${data.legal_name}.\n\nFinish your registration here (membership, legal documents, then send it):\n${link}\n\nKeep this link private.`,
     }).catch(() => {})
   }
 
   return res.status(201).json({
     data: { org_id: org.org_id, token, stage: 2 },
-    message: 'Registration received. Upload your legal documents to continue.',
+    message: 'Registration received. Complete the steps below to send your application.',
   })
+}
+
+/**
+ * The membership rules, in one place: new members pick a plan, give an invoicing address and answer the
+ * two required survey questions; existing partners name their contact at Grupo Global; investors pay nothing.
+ */
+async function checkMembership({ membership_track: track, membership_plan_code: planCode, billing_address: address, survey: answers }) {
+  const survey = checkSurvey(answers, track)
+  if (track === 'MEMBER') {
+    const plan = (await membershipPlans()).find((item) => item.code === planCode)
+    if (!plan) return { error: 'Choose a membership plan.' }
+    if (!address || address.trim().length < 10) return { error: 'Enter the full invoicing address.' }
+    if (!survey.ok) return { error: survey.message }
+    return { plan, survey: survey.answers }
+  }
+  if (!survey.ok) return { error: survey.message }
+  if (track === 'EXISTING_PARTNER' && !survey.answers.referred_by) {
+    return { error: 'Existing partners: tell us who at Grupo Global you work with.' }
+  }
+  return { plan: null, survey: survey.answers }
+}
+
+/** What is still missing in an application's membership step, or null when it is complete. */
+async function membershipGap(app) {
+  if (app.membership_track === 'INVESTOR') return null
+  const plans = await membershipPlans({ activeOnly: false })
+  const checked = await checkMembership({
+    membership_track: app.membership_track,
+    membership_plan_code: plans.find((item) => item.plan_id === app.membership_plan_id)?.code,
+    billing_address: app.billing_address,
+    survey: app.survey || {},
+  })
+  return checked.error || null
+}
+
+const membershipSchema = z.object({
+  membership_track: z.enum(['MEMBER', 'EXISTING_PARTNER', 'INVESTOR']).default('MEMBER'),
+  membership_plan_code: z.string().trim().max(40).optional().nullable(),
+  billing_address: z.string().trim().max(500).optional().nullable(),
+  survey: z.record(z.string(), z.unknown()).optional(),
+  sectors: z.array(z.enum(SECTORS)).max(5).optional(),
+})
+
+/** Membership step on the private page: plan, invoicing address, survey and sectors. */
+export async function publicSaveMembership(req, res) {
+  const app = await applicationByToken(req.params.token)
+  if (!app) return fail(res, 404, 'Application not found.')
+  if (app.verification_status !== 'PENDING' || app.onboarding_stage > 3) {
+    return fail(res, 409, 'This application can no longer be changed.')
+  }
+  const parsed = membershipSchema.safeParse(req.body || {})
+  if (!parsed.success) return fail(res, 400, parsed.error.issues[0]?.message || 'Please check the membership details.')
+  const data = { ...parsed.data, membership_track: membershipTrackFor(app.org_type, parsed.data.membership_track) }
+  const checked = await checkMembership(data)
+  if (checked.error) return fail(res, 400, checked.error)
+
+  await withTransaction(async (client) => {
+    await client.query(
+      'UPDATE kyc_applications SET membership_track = $2, membership_plan_id = $3, survey = $4 WHERE application_id = $1',
+      [app.application_id, data.membership_track, checked.plan?.plan_id || null, JSON.stringify(checked.survey)],
+    )
+    await client.query(
+      'UPDATE organizations SET billing_address = $2, sectors = COALESCE($3, sectors) WHERE org_id = $1',
+      [app.org_id, data.membership_track === 'MEMBER' ? data.billing_address.trim() : null, data.sectors || null],
+    )
+  })
+  await writeAudit(null, 'KYC_MEMBERSHIP_SAVED', 'organizations', app.org_id, { track: data.membership_track, plan: checked.plan?.code || null })
+  return res.json({ data: { complete: true }, message: 'Membership saved.' })
 }
 
 /** Public: the membership plans and survey questions shown on the registration form. */
@@ -176,6 +252,16 @@ export async function publicStatus(req, res) {
          FROM org_people WHERE org_id = $1 AND erased_at IS NULL ORDER BY created_at`, [app.org_id],
       )).rows,
       validation: auto.rows[0] ? { result: auto.rows[0].result, issues: auto.rows[0].details.issues || [] } : null,
+      membership: {
+        track: app.membership_track,
+        plan_code: app.membership_plan_id
+          ? (await membershipPlans({ activeOnly: false })).find((item) => item.plan_id === app.membership_plan_id)?.code || null
+          : null,
+        billing_address: app.billing_address,
+        survey: app.survey || {},
+        sectors: app.sectors || [],
+        missing: await membershipGap(app),
+      },
     },
   })
 }
@@ -228,6 +314,8 @@ export async function publicSubmit(req, res) {
   const app = await applicationByToken(req.params.token)
   if (!app) return fail(res, 404, 'Application not found.')
   if (app.verification_status !== 'PENDING') return fail(res, 409, 'This application has already been decided.')
+  const gap = await membershipGap(app)
+  if (gap) return fail(res, 409, `Complete the membership step first: ${gap}`)
 
   await query('UPDATE kyc_applications SET submitted_at = COALESCE(submitted_at, now()) WHERE application_id = $1', [app.application_id])
   await query('UPDATE organizations SET onboarding_stage = GREATEST(onboarding_stage, 3) WHERE org_id = $1', [app.org_id])
@@ -634,6 +722,8 @@ export async function decideOrganization(req, res) {
         }
       }
       if (membershipPlanId) membership = await startMembership(client, { orgId: org.org_id, planId: membershipPlanId, actorId: req.user.sub })
+      // The company's chat room with Grupo Global, with the approver as its first contact.
+      await ensureCompanyChat(org.org_id, { db: client, staffIds: [req.user.sub] })
     }
   })
 
@@ -648,17 +738,23 @@ export async function decideOrganization(req, res) {
 Your ${membership.plan_name} invoice ${membership.invoice_number} (€${membership.total_eur}, VAT included) is ready. Pay it by card or PayPal from Billing in your portal.`
     : ''
 
+  // The new member must always receive their link: by email, or from the approver when email
+  // is not available. Showing it to the approver is audited.
   let setPasswordLink = null
+  let accessEmailed = false
   if (account) {
-    const link = `${config.frontendOrigin}/reset-password?token=${account.resetToken}`
-    if (smtpConfigured()) {
-      sendMail({
-        to: app.contact_email,
-        subject: 'Global Group — your organisation has been verified',
-        text: `${org.legal_name} has been verified on the Global Group platform.\n\nSet your password (link valid for 7 days):\n${link}\n\nYou will be asked to accept the confidentiality agreement (NDA) on first sign-in.${payNote}`,
-      }).catch(() => {})
-    } else if (process.env.NODE_ENV !== 'production') {
+    const link = setupLinkFor(account.resetToken)
+    const delivery = await deliverByEmail({
+      to: app.contact_email,
+      subject: 'Global Group — your organisation has been verified',
+      text: `${org.legal_name} has been verified on the Global Group platform.\n\nSet your password (link valid for 7 days):\n${link}\n\nIf you registered with Google or Microsoft, you can also simply sign in with it at ${config.frontendOrigin}/login\n\nYou will be asked to accept the confidentiality agreement (NDA) on first sign-in.${payNote}`,
+    })
+    accessEmailed = delivery.emailed
+    if (!delivery.emailed) {
       setPasswordLink = link
+      await writeAudit(req.user.sub, 'ACCOUNT_LINK_SHOWN_TO_ADMIN', 'users', account.userId, {
+        reason: delivery.reason, ...(delivery.error ? { error: delivery.error } : {}),
+      })
     }
   } else if (app && decision === 'REJECT' && smtpConfigured()) {
     sendMail({
@@ -672,11 +768,13 @@ Your ${membership.plan_name} invoice ${membership.invoice_number} (€${membersh
     data: {
       verification_status: decision === 'APPROVE' ? 'VERIFIED' : 'REJECTED',
       account_created: Boolean(account),
+      access_emailed: accessEmailed,
+      contact_email: account ? app.contact_email : null,
       set_password_link: setPasswordLink,
       membership: membership ? { plan_code: membership.plan_code, invoice_number: membership.invoice_number, total_eur: membership.total_eur } : null,
     },
     message: decision === 'APPROVE'
-      ? `Organisation verified.${account ? ' Account created and NDA issued.' : ' NDA issued.'}${membership ? ' Membership invoice issued.' : ''}`
+      ? `Organisation verified.${account ? (accessEmailed ? ' Account created and NDA issued. The set-password link was emailed.' : ' Account created and NDA issued. The email could not be sent: share the set-password link below with the contact.') : ' NDA issued.'}${membership ? ' Membership invoice issued.' : ''}`
       : 'Organisation rejected.',
   })
 }

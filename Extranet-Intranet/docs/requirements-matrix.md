@@ -18,6 +18,8 @@ Status legend: ✅ implemented · 🟡 partial · ⬜ planned
 | Secret management | ✅ | server refuses to start without JWT_SECRET / DATABASE_URL |
 | OIDC single sign-on | ✅ | provider account binding, MFA cannot be skipped |
 | WebAuthn / passkeys | ✅ | `webauthn.controller.js` |
+| Sign-in link handed over by an administrator | ✅ | `POST /api/users/:id/setup-link`; works without SMTP |
+| Register with Google / Microsoft | ✅ | OIDC `purpose=register` fills the registration form |
 
 ## Intranet modules
 
@@ -55,8 +57,13 @@ Status legend: ✅ implemented · 🟡 partial · ⬜ planned
 | My Submissions | ✅ | upload with review status |
 | Shared Links | ✅ | MetaLinks on shared folders |
 | Project Updates / Resources | ✅ | live content |
-| Partner chat / video | ✅ | portal-scoped rooms |
+| Partner chat / video | ✅ | each verified company gets its own room with Grupo Global; staff see client rooms in the Intranet chat |
 | Partner onboarding / KYC / KYB | ✅ | multi-step verification and NDA flow |
+| Simple company registration | ✅ | 8-field first screen, then a checklist (membership, documents, directors) |
+| One-page company profile + PDF | ✅ | `/extranet/company-profile`; member chooses what is shown; tax ID never shared |
+| Member directory | ✅ | `/extranet/members`; verified members that chose to share; staff download from Organizations |
+| Guest meeting links | ✅ | join a video meeting by link without an account |
+| Invitation message (ES/EN) | ✅ | Organizations and investor prospects; copy or open in email; text in `docs/marketing-message.md` |
 
 ## ZYLAX (separate product suite within the platform)
 
@@ -74,7 +81,7 @@ Status legend: ✅ implemented · 🟡 partial · ⬜ planned
 |---|---|---|
 | PostgreSQL schema + migrations | ✅ | idempotent init + numbered migrations |
 | Seed data | ✅ | roles, regions, users, folders, permissions, shares, demos |
-| Automated tests | ✅ | 252 tests / 70 suites passing |
+| Automated tests | ✅ | 336 tests / 93 suites passing |
 | Docker Compose | ✅ | app + PostgreSQL |
 | Root launcher script | ✅ | `run.py` starts both dev servers |
 | S3-compatible storage | ✅ | `STORAGE_DRIVER=s3` |

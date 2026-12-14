@@ -11,6 +11,7 @@ import '../Portal.css'
 
 function IntranetLayout() {
   return (
+    <ConsentGate>
     <div className="portal-shell intranet-shell">
       <IntranetSidebar />
 
@@ -23,9 +24,9 @@ function IntranetLayout() {
       </div>
       <BottomToolbar portal="intranet" />
       <HelpCenter />
-      <ConsentGate />
       <VisitTracker portal="intranet" />
     </div>
+    </ConsentGate>
   )
 }
 

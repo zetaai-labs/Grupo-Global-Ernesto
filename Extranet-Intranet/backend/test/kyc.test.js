@@ -82,6 +82,13 @@ describe('KYC / KYB onboarding (5 steps)', () => {
       const accepted = await request(app).post('/api/organizations/me/nda/accept').set(auth(login.body.data))
       assert.match(accepted.body.data.acceptance_hash, /^[0-9a-f]{64}$/)
 
+      // Approval opens the company's chat room with Grupo Global; the approver sees it in the Intranet chat.
+      const clientRooms = await request(app).get('/api/chat/conversations?portal=extranet').set(auth(login.body.data))
+      const room = clientRooms.body.data.find((item) => item.name === `${legalName} · Grupo Global`)
+      assert.ok(room, 'the new client has a room with Grupo Global')
+      const staffRooms = await request(app).get('/api/chat/conversations?portal=intranet').set(auth(admin))
+      assert.ok(staffRooms.body.data.some((item) => item.id === room.id && item.portal === 'extranet'))
+
       // Suspending the organisation blocks its users immediately.
       const suspended = await request(app).patch(`/api/organizations/${orgId}/status`).set(auth(admin)).send({ status: 'SUSPENDED' })
       assert.equal(suspended.status, 200)
@@ -96,6 +103,7 @@ describe('KYC / KYB onboarding (5 steps)', () => {
       assert.equal(externalDenied.status, 403)
     } finally {
       await query('DELETE FROM users WHERE email = $1', [email])
+      if (orgId) await query('DELETE FROM conversations WHERE org_id = $1', [orgId])
       if (orgId) await query('DELETE FROM organizations WHERE org_id = $1', [orgId])
       await query("DELETE FROM notifications WHERE title LIKE $1", [`%${legalName}%`])
     }

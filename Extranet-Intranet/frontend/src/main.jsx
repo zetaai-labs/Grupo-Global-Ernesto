@@ -56,6 +56,7 @@ import Unauthorized from './components/Auth/Unauthorized.jsx'
 import CookieNotice from './components/Portals/Shared/privacy/CookieNotice.jsx'
 const ReceivedFileUpload = page(() => import('./components/Public/ReceivedFileUpload.jsx'))
 const Onboarding = page(() => import('./components/Public/Onboarding.jsx'))
+const MeetingLink = page(() => import('./components/Public/MeetingLink.jsx'))
 const Legal = page(() => import('./components/Public/Legal.jsx'))
 const Privacy = page(() => import('./components/Portals/Shared/Privacy.jsx'))
 const VerifyCertificate = page(() => import('./components/Public/VerifyCertificate.jsx'))
@@ -75,6 +76,8 @@ const AssistantKnowledge = page(() => import('./components/Portals/Intranet/Feat
 const Billing = page(() => import('./components/Portals/Intranet/Features/Billing/Billing.jsx'))
 const Provisioning = page(() => import('./components/Portals/Intranet/Features/Provisioning/Provisioning.jsx'))
 const MyBilling = page(() => import('./components/Portals/Extranet/Features/MyBilling/MyBilling.jsx'))
+const CompanyProfile = page(() => import('./components/Portals/Extranet/Features/CompanyProfile/CompanyProfile.jsx'))
+const MemberDirectory = page(() => import('./components/Portals/Extranet/Features/CompanyProfile/MemberDirectory.jsx'))
 const ZylaxHub = page(() => import('./components/Portals/Shared/Zylax/ZylaxHub.jsx'))
 const ZylaxModule = page(() => import('./components/Portals/Shared/Zylax/ZylaxModule.jsx'))
 const MyOrders = page(() => import('./components/Portals/Extranet/Features/MyOrders/MyOrders.jsx'))
@@ -132,6 +135,7 @@ const router = createBrowserRouter(
       <Route path="/unauthorized" element={<Unauthorized />} />
       <Route path="/upload" element={<ReceivedFileUpload />} />
       <Route path="/onboarding" element={<Onboarding />} />
+      <Route path="/meet/:room" element={<MeetingLink />} />
       <Route path="/legal/:doc" element={<Legal />} />
       <Route path="/verify-certificate" element={<VerifyCertificate />} />
 
@@ -247,6 +251,8 @@ const router = createBrowserRouter(
         <Route path="zylax/:module" element={<ProtectedRoute roles={['client', 'partner', 'supplier']}><ZylaxModule /></ProtectedRoute>} />
         <Route path="orders" element={<ProtectedRoute roles={['client', 'partner']}><MyOrders /></ProtectedRoute>} />
         <Route path="billing" element={<ProtectedRoute roles={['client', 'partner', 'supplier', 'investor']}><MyBilling /></ProtectedRoute>} />
+        <Route path="company-profile" element={<ProtectedRoute roles={['client', 'partner', 'supplier', 'investor']}><CompanyProfile /></ProtectedRoute>} />
+        <Route path="members" element={<MemberDirectory />} />
         <Route path="ethics" element={<Ethics />} />
         <Route path="courses" element={<Courses />} />
         <Route path="privacy" element={<Privacy />} />

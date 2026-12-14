@@ -24,16 +24,6 @@
   border-color: var(--tc-bd-6366f1, #6366f1);
 }
 
-.cloud-notice {
-  margin-bottom: 18px;
-  padding: 12px 14px;
-  border: 1px solid var(--tc-bd-fecdd3, #fecdd3);
-  border-radius: 10px;
-  background: var(--tc-bg-fff1f2, #fff1f2);
-  color: var(--tc-fg-be123c, #be123c);
-  font-size: 12px;
-}
-
 .cloud-layout {
   display: grid;
   grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
@@ -79,12 +69,6 @@
 .cloud-file-row .cloud-remove {
   border-color: var(--tc-bd-fecdd3, #fecdd3);
   color: var(--tc-fg-be123c, #be123c);
-}
-
-.cloud-empty {
-  padding: 20px 0;
-  color: var(--tc-fg-64748b, #64748b);
-  font-size: 13px;
 }
 
 @media (max-width: 820px) {

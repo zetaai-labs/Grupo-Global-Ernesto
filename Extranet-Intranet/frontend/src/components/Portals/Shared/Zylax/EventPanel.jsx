@@ -43,7 +43,7 @@ function EventPanel({ event }) {
   const joinOnline = async () => {
     try {
       const response = await api.get(`${base}/join`)
-      navigate(`/intranet/video-conferencing?room=${encodeURIComponent(response.data.data.room)}`)
+      navigate(`/meet/${encodeURIComponent(response.data.data.room)}`)
     } catch (error) {
       setMessage(error.response?.data?.message || 'Could not join the meeting.')
     }
@@ -101,7 +101,7 @@ function EventPanel({ event }) {
                             <button type="button" onClick={() => call(() => api.post(`${base}/b2b/meetings/${meeting.meeting_id}/respond`, { accept: false }))}>{t('Decline')}</button>
                           </>
                         )}
-                        {meeting.room && <button type="button" className="primary-action" onClick={() => navigate(`/intranet/video-conferencing?room=${encodeURIComponent(meeting.room)}`)}>{t('Join meeting')}</button>}
+                        {meeting.room && <button type="button" className="primary-action" onClick={() => navigate(`/meet/${encodeURIComponent(meeting.room)}`)}>{t('Join meeting')}</button>}
                         {['REQUESTED', 'ACCEPTED'].includes(meeting.status) && <button type="button" onClick={() => call(() => api.post(`${base}/b2b/meetings/${meeting.meeting_id}/cancel`))}>{t('Cancel')}</button>}
                       </span>
                     </li>
