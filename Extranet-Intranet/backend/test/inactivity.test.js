@@ -18,8 +18,10 @@ describe('Inactive accounts', () => {
   let admin
   const original = { ...config.inactivity }
 
-  // A person whose last activity was `days` ago.
-  const idleFor = (id, days) => query('UPDATE users SET last_active_at = now() - make_interval(days => $2) WHERE id = $1', [id, days])
+  // A person whose last activity was `days` ago (plus 5 minutes, so the day is clearly reached: the
+  // database clock sets the time and the check reads Node's clock, which can be a fraction of a
+  // millisecond behind on fast CI machines).
+  const idleFor = (id, days) => query('UPDATE users SET last_active_at = now() - make_interval(days => $2, mins => 5) WHERE id = $1', [id, days])
   const state = async (id) => (await query('SELECT status, suspended_reason, inactivity_notice FROM users WHERE id = $1', [id])).rows[0]
 
   before(async () => {
