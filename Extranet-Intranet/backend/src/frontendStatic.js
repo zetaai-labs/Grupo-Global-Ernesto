@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import express from 'express'
 
 /**
@@ -20,9 +21,12 @@ const PAGE_HEADERS = {
 
 const NO_CACHE = new Set(['/index.html', '/sw.js', '/manifest.webmanifest'])
 
+/** On Render (RENDER=true) the build step leaves the screens in frontend/dist, next to this backend. */
+const RENDER_DIST = fileURLToPath(new URL('../../frontend/dist', import.meta.url))
+
 /** The built frontend folder, or null when single-app hosting is off or the folder is missing. */
 export function frontendDir() {
-  const dir = process.env.FRONTEND_DIST
+  const dir = process.env.FRONTEND_DIST || (process.env.RENDER === 'true' ? RENDER_DIST : '')
   if (!dir) return null
   const resolved = path.resolve(dir)
   return fs.existsSync(path.join(resolved, 'index.html')) ? resolved : null

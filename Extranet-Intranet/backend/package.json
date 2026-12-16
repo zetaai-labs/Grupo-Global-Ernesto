@@ -7,6 +7,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
+    "postinstall": "node -e \"if (process.env.RENDER === 'true') import('./scripts/render-build-frontend.js')\"",
     "dev": "nodemon server.js",
     "start:template": "node src/server.js",
     "db:init": "node database/scripts/init.js",
