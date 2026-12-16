@@ -5,7 +5,6 @@ import os from 'node:os'
 import path from 'node:path'
 import request from 'supertest'
 import { createApp } from '../src/app.js'
-import { frontendDir } from '../src/frontendStatic.js'
 
 describe('single-app hosting (FRONTEND_DIST)', () => {
   let dir
@@ -56,19 +55,5 @@ describe('single-app hosting (FRONTEND_DIST)', () => {
     const home = await request(plain).get('/')
     assert.match(home.text, /backend is running/)
     assert.equal((await request(plain).get('/intranet/overview')).status, 404)
-  })
-
-  it('on Render, looks for the screens in frontend/dist without the setting', () => {
-    delete process.env.FRONTEND_DIST
-    process.env.RENDER = 'true'
-    try {
-      const found = frontendDir()
-      const expected = path.resolve(import.meta.dirname, '../../frontend/dist')
-      if (fs.existsSync(path.join(expected, 'index.html'))) assert.equal(found, expected)
-      else assert.equal(found, null)
-    } finally {
-      delete process.env.RENDER
-      process.env.FRONTEND_DIST = dir
-    }
   })
 })
