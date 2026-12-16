@@ -49,7 +49,7 @@ const auditReady = () => isSet('AUDIT_S3_BUCKET') && isSet(auditRegion()) && Num
 
 /** `valid` is the code's own check, for settings that can be present but unusable. */
 const BUILT = [
-  { key: 'smtp', name: 'Outgoing email (SMTP)', group: 'Communication', launch: true, settings: () => ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASS', 'MAIL_FROM'], off: 'Password resets, quotes and invoices cannot be emailed.' },
+  { key: 'smtp', name: 'Outgoing email (SMTP)', group: 'Communication', launch: true, settings: () => (isSet('RESEND_API_KEY') ? ['RESEND_API_KEY', 'MAIL_FROM'] : ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASS', 'MAIL_FROM']), off: 'Password resets, quotes and invoices cannot be emailed.' },
   { key: 'imap', name: 'Incoming email (IMAP)', group: 'Communication', launch: false, settings: () => ['IMAP_HOST', 'IMAP_USER', 'IMAP_PASS'], off: 'The Emails inbox does not receive external mail.' },
   { key: 'livekit', name: 'Large video meetings (LiveKit)', group: 'Communication', launch: false, settings: () => ['LIVEKIT_URL', 'LIVEKIT_API_KEY', 'LIVEKIT_API_SECRET'], valid: livekitConfigured, off: 'Meetings use direct browser video, up to 8 people.' },
   { key: 'streaming', name: 'Video streaming (Mux or Cloudflare)', group: 'Communication', launch: false, settings: streamingSettings, valid: () => Boolean(streamingProvider()), off: 'Protected video streaming stays off.' },
