@@ -900,6 +900,7 @@ const hi4 = {
   "Details verified by Grupo Global": "Grupo Global ने विवरण सत्यापित किए",
   "Nothing new yet. Changes from imports and from your work on each fund appear here.": "अभी कुछ नया नहीं। इम्पोर्ट और हर फंड पर आपके काम से हुए बदलाव यहाँ दिखते हैं।",
   "Could not load the latest changes.": "नवीनतम बदलाव लोड नहीं हो सके।",
+  'the Grupo Global team': 'Grupo Global टीम',
 }
 
 export default hi4

@@ -192,6 +192,7 @@ const ar6 = {
   '✉ Send': '✉ إرسال',
   'Database backup created.': 'تم إنشاء نسخة احتياطية لقاعدة البيانات.',
   'File backup created.': 'تم إنشاء نسخة احتياطية للملفات.',
+  'the Grupo Global team': 'فريق Grupo Global',
 }
 
 export default ar6

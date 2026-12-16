@@ -208,6 +208,11 @@ function Login() {
   const chosenRegion = choice?.workspace === requestedWorkspace ? regionLabel(requestedWorkspace, choice.region) : ''
 
   const [email, setEmail] = useState('')
+  // The support address comes from the server (SUPPORT_EMAIL); hidden until it is set.
+  const [supportAddress, setSupportAddress] = useState(null)
+  useEffect(() => {
+    api.get('/public/legal').then((response) => setSupportAddress(response.data?.data?.contact || null)).catch(() => {})
+  }, [])
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [remember, setRemember] = useState(true)
@@ -539,12 +544,16 @@ function Login() {
             </Suspense>
           )}
 
-          <div className="login-help-divider">
-            <span /> {t('Need help?')} <span />
-          </div>
-          <a className="login-support" href="mailto:support@grupoglobal.es">
-            <SupportIcon /> {t('Contact Support')}
-          </a>
+          {supportAddress && (
+            <>
+              <div className="login-help-divider">
+                <span /> {t('Need help?')} <span />
+              </div>
+              <a className="login-support" href={`mailto:${supportAddress}`}>
+                <SupportIcon /> {t('Contact Support')}
+              </a>
+            </>
+          )}
 
           <div className="login-secure">
             <ShieldIcon />

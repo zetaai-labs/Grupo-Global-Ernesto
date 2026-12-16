@@ -57,10 +57,21 @@ describe('Profile photo and support', () => {
     assert.equal((await request(app).get(`/api/people/${customer.user.id}/avatar`).set(auth(customer))).status, 404)
   })
 
-  it('tells people how to reach support', async () => {
-    const info = await request(app).get('/api/support').set(auth(customer))
-    assert.equal(info.status, 200)
-    assert.match(info.body.data.email, /@/)
+  it('tells people how to reach support, and shows no made-up address when none is set', async () => {
+    const saved = process.env.SUPPORT_EMAIL
+    try {
+      process.env.SUPPORT_EMAIL = 'help@example.org'
+      const info = await request(app).get('/api/support').set(auth(customer))
+      assert.equal(info.status, 200)
+      assert.equal(info.body.data.email, 'help@example.org')
+
+      delete process.env.SUPPORT_EMAIL
+      const unset = await request(app).get('/api/support').set(auth(customer))
+      assert.equal(unset.body.data.email, null)
+    } finally {
+      if (saved === undefined) delete process.env.SUPPORT_EMAIL
+      else process.env.SUPPORT_EMAIL = saved
+    }
   })
 
   it('turns "Report a problem" into a HelpDesk or Client Support ticket', async () => {

@@ -193,6 +193,7 @@ const esExtra6 = {
   '✉ Send': '✉ Enviar',
   'Database backup created.': 'Copia de la base de datos creada.',
   'File backup created.': 'Copia de archivos creada.',
+  'the Grupo Global team': 'el equipo de Grupo Global',
 }
 
 export default esExtra6

@@ -3,6 +3,7 @@ import { config } from '../config/env.js'
 import { query } from '../config/database.js'
 import { writeAudit } from '../services/audit.js'
 import { USER_FIELDS, publicUser } from './auth.controller.js'
+import { privacyEmail } from '../utils/supportEmail.js'
 
 /**
  * Privacy and data-protection acceptance (GDPR art. 7 / LOPDGDD): nobody uses the platform before accepting
@@ -29,7 +30,7 @@ export function legalInfo(_req, res) {
     data: {
       version,
       required: enforce,
-      contact: process.env.PRIVACY_CONTACT_EMAIL || process.env.SUPPORT_EMAIL || 'support@grupoglobal.es',
+      contact: privacyEmail() || null,
       documents: {
         privacy: privacyUrl || '/legal/privacy',
         terms: termsUrl || '/legal/terms',

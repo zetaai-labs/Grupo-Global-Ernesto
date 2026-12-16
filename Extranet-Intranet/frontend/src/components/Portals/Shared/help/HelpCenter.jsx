@@ -27,7 +27,7 @@ function HelpCenter() {
 
   useEffect(() => {
     if (!open) return undefined
-    if (!contact) api.get('/support').then((response) => setContact(response.data.data)).catch(() => setContact({ email: 'support@grupoglobal.es' }))
+    if (!contact) api.get('/support').then((response) => setContact(response.data.data)).catch(() => setContact({ email: null }))
     closeRef.current?.focus()
     const onKey = (event) => { if (event.key === 'Escape') setOpen(false) }
     window.addEventListener('keydown', onKey)
@@ -63,7 +63,7 @@ function HelpCenter() {
           <h3>{t('Contact the support team')}</h3>
           {contact && (
             <ul>
-              <li>✉ <a href={`mailto:${contact.email}?subject=${encodeURIComponent(t('Help with the Global Group platform'))}`}>{contact.email}</a></li>
+              {contact.email && <li>✉ <a href={`mailto:${contact.email}?subject=${encodeURIComponent(t('Help with the Global Group platform'))}`}>{contact.email}</a></li>}
               {contact.phone && <li>☏ <a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`}>{contact.phone}</a></li>}
               <li>◷ {contact.hours || t('Monday to Friday, 9:00–18:00 (Madrid time)')}</li>
             </ul>

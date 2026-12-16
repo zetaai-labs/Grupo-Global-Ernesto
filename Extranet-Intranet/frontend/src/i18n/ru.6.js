@@ -192,6 +192,7 @@ const ru6 = {
   '✉ Send': '✉ Отправить',
   'Database backup created.': 'Резервная копия базы данных создана.',
   'File backup created.': 'Резервная копия файлов создана.',
+  'the Grupo Global team': 'команде Grupo Global',
 }
 
 export default ru6

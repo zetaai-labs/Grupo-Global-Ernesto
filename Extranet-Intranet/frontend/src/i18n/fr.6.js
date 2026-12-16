@@ -405,6 +405,7 @@ const fr6 = {
   'Send request': 'Envoyer la demande',
   'Create new': 'Créer',
   'Your records will appear here.': 'Vos enregistrements apparaîtront ici.',
+  'the Grupo Global team': 'l’équipe de Grupo Global',
 }
 
 export default fr6

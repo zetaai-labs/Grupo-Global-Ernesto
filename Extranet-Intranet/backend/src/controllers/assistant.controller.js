@@ -5,6 +5,7 @@ import { notifyRoles } from '../services/notification.service.js'
 import { sendMail, smtpConfigured } from '../services/email.service.js'
 import { aiConfigured, aiModel, askClaude } from '../integrations/ai/claude.js'
 import { membershipPlans } from '../services/membership.service.js'
+import { supportEmail } from '../utils/supportEmail.js'
 
 /**
  * Public AI assistant (client meeting, 26 Nov 2026): answers visitors' and members' questions about
@@ -17,7 +18,6 @@ export const ASSISTANT_EDITORS = ['admin', 'tech_admin']
 const LANGUAGES = { en: 'English', es: 'Spanish (Spain)', ar: 'Arabic', ru: 'Russian', fr: 'French', hi: 'Hindi' }
 const QUESTION_RETENTION_DAYS = 90
 const fail = (status, message) => Object.assign(new Error(message), { status })
-const supportEmail = () => String(process.env.SUPPORT_EMAIL || 'support@grupoglobal.es').trim()
 const dailyLimit = () => Math.max(1, Number(process.env.ASSISTANT_DAILY_LIMIT) || 1000)
 
 const askSchema = z.object({
@@ -52,7 +52,7 @@ async function knowledge() {
       keywords: 'price prices cost costs fee fees much pay precio precios coste cuota cuanto cuesta prix combien tarif цена стоимость сколько سعر تكلفة رسوم',
     },
     {
-      title: 'Contact', content: `The team answers by email at ${supportEmail()}. Visitors can also use "Talk to the team" in this chat.`,
+      title: 'Contact', content: supportEmail() ? `The team answers by email at ${supportEmail()}. Visitors can also use "Talk to the team" in this chat.` : 'Use "Talk to the team" in this chat and the team will reply by email.',
       keywords: 'contact email mail phone call talk person human team contacto correo llamar hablar persona equipo contacter téléphone связаться почта телефон اتصال بريد هاتف',
     },
   ]
@@ -169,7 +169,7 @@ export async function contactTeam(req, res) {
     [d.name, d.email.toLowerCase(), d.company || null, d.question, d.language],
   )
   await notifyRoles(ASSISTANT_EDITORS, { type: 'support', title: `Question from ${d.name}`, body: d.question.slice(0, 140), link: '/intranet/assistant-knowledge' })
-  if (smtpConfigured()) {
+  if (smtpConfigured() && supportEmail()) {
     sendMail({
       to: supportEmail(),
       replyTo: d.email,

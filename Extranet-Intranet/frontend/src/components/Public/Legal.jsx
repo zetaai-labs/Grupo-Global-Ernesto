@@ -40,7 +40,7 @@ function Legal() {
   }, [])
 
   const external = info?.documents?.[kind]?.startsWith('http') ? info.documents[kind] : null
-  const contact = info?.contact || 'support@grupoglobal.es'
+  const contact = info?.contact || t('the Grupo Global team')
 
   return (
     <main className="legal-page">

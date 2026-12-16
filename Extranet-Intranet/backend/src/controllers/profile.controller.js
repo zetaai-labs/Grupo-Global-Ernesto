@@ -12,6 +12,7 @@ import { persistUpload, removeStoredFiles, sendStoredFile } from '../services/st
 import { findEntity } from '../zylax/definitions.js'
 import { insertRecord } from '../zylax/engine.controller.js'
 import { rules } from '../zylax/rules.js'
+import { supportEmail } from '../utils/supportEmail.js'
 
 /** Profile photo, support contact and "Report a problem". */
 
@@ -100,7 +101,7 @@ export async function showAvatar(req, res) {
 // ---------------------------------------------------------------- Support
 export function supportContact() {
   return {
-    email: String(process.env.SUPPORT_EMAIL || 'support@grupoglobal.es').trim(),
+    email: supportEmail() || null,
     phone: String(process.env.SUPPORT_PHONE || '').trim() || null,
     hours: String(process.env.SUPPORT_HOURS || '').trim() || null,
   }
@@ -146,9 +147,9 @@ export async function createSupportRequest(req, res) {
     type: 'support', title: 'New support request', body: `${ref ? `${ref} · ` : ''}${subject}`,
     link: ticket ? `/intranet/zylax/${staff ? 'helpdesk' : 'client_support'}` : null,
   }, req.user.sub)
-  if (smtpConfigured()) {
+  if (smtpConfigured() && supportEmail()) {
     await sendMail({
-      to: supportContact().email,
+      to: supportEmail(),
       subject: `[Support]${ref ? ` ${ref}` : ''} ${subject}`,
       text: `${description}\n\nRole: ${req.user.role}${ref ? `\nTicket: ${ref}` : ''}`,
     }).catch(() => {})

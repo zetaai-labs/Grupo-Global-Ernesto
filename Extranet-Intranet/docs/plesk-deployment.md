@@ -86,6 +86,34 @@ Only people who already have an account can sign in this way (matched by a verif
 account from Google, Microsoft or LinkedIn alone. For Microsoft, add the optional claim `xms_edov` in the app's
 token configuration, and put Grupo Global's own tenant ID in `MICROSOFT_TRUSTED_TENANTS`.
 
+Google sign-in already has a client (project "Grupo Global"). Add the new callback
+`https://app.grupoglobalplataformabilateral.com.es/api/auth/oidc/google/callback` and the origin
+`https://app.grupoglobalplataformabilateral.com.es` to it (Google Cloud → Google Auth Platform → Clients → Grupo Global Web),
+and reuse its `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`.
+
+**Email (password resets, invitations, invoices).** The client's mail runs on this same hosting (Roundcube webmail,
+server `mail.grupoglobalplataformabilateral.com.es`). Use one of these:
+
+| Option | Settings |
+|---|---|
+| A. The client's own mail server (simplest here) | Create a mailbox `no-reply@grupoglobalplataformabilateral.com.es` in Plesk → Correo. Then `SMTP_HOST=mail.grupoglobalplataformabilateral.com.es`, `SMTP_PORT=587`, `SMTP_USER=no-reply@grupoglobalplataformabilateral.com.es`, `SMTP_PASS=<mailbox password>`, `MAIL_FROM=no-reply@grupoglobalplataformabilateral.com.es` |
+| B. Resend (better delivery) | The domain is added in Resend (EU region). Once its 4 DNS records are in and it shows **Verified**: `RESEND_API_KEY=<key>`, `MAIL_FROM=no-reply@grupoglobalplataformabilateral.com.es`. Resend takes priority over SMTP when both are set. |
+
+The domain already has SPF (`ip4:185.68.111.108 include:spf.profesionalhosting.com -all`) and DMARC
+(`p=quarantine`, strict). Do not add a second SPF or DMARC record.
+
+**Support and privacy addresses.** They have no default on purpose (an address on a domain the client does not own would
+send members' messages to a stranger). Set them to mailboxes that exist on this server:
+`SUPPORT_EMAIL`, `PRIVACY_CONTACT_EMAIL` (and optionally `SUPPORT_PHONE`, `SUPPORT_HOURS`).
+Until `SUPPORT_EMAIL` is set, the sign-in page hides "Contact Support" and requests stay inside the platform.
+
+**Company inbox (Emails → Inbox, optional).** Connect the mailbox the client chooses, read over IMAP:
+`IMAP_HOST=mail.grupoglobalplataformabilateral.com.es`, `IMAP_PORT=993`, `IMAP_SECURE=true`, `IMAP_USER=<mailbox>`,
+`IMAP_PASS=<password>`.
+
+**Files.** On this server, uploads and backups stay on its own disk (`backend/storage/`), which survives restarts.
+Include that folder in the Plesk backup. S3 (`STORAGE_DRIVER=s3`) can be added later; it is not needed to launch.
+
 Then: **NPM install** → **Ejecutar script** → `db:migrate` → **Reiniciar app**.
 Never run `db:seed` on this server: it creates demo accounts.
 
@@ -106,6 +134,7 @@ sign-in setup (authenticator app or security key) before anything else opens. Th
 - https://app.grupoglobalplataformabilateral.com.es/api/health → `{"status":"success"…}`
 - https://app.grupoglobalplataformabilateral.com.es → the login page, with the 🔒
 - Sign in as the admin, open **Team Chat** (live updates) and **Integrations** (what is still off)
+- **Forgot password?** on the login page with a real staff email: the reset email arrives and its link opens this site
 - Investor Vault → Prospects → **Import list** with the Gatsbie Excel (`investor_matches_200_results.xlsx`).
   Or by SSH in the `backend` folder: `npm run prospects:import -- --file /path/investor_matches_200_results.xlsx`.
   Running it again updates the same firms; it never duplicates them. Delete the uploaded Excel from the server afterwards.
