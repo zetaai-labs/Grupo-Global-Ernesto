@@ -374,7 +374,7 @@ const fr4 = {
   'Your current password is not correct.': 'Votre mot de passe actuel est incorrect.',
   'Choose a password you have not used here before.': 'Choisissez un mot de passe que vous n’avez jamais utilisé ici.',
   'Sign-in was cancelled.': 'La connexion a été annulée.',
-  'This account cannot use single sign-on. Use your email and password.': 'Ce compte ne peut pas utiliser l’authentification unique. Utilisez votre e-mail et votre mot de passe.',
+  'This Google or Microsoft account is not linked to a Global Group account. Choose the one with the email your administrator registered for you, or sign in with your email and password.': 'Ce compte Google ou Microsoft n’est lié à aucun compte Global Group. Choisissez celui dont l’e-mail a été enregistré par votre administrateur, ou connectez-vous avec votre e-mail et votre mot de passe.',
   'Single sign-on could not be completed. Please try again.': 'L’authentification unique n’a pas pu aboutir. Veuillez réessayer.',
   'Single sign-on is not available right now.': 'L’authentification unique n’est pas disponible pour le moment.',
   'Google Workspace admin credentials': 'Identifiants d’administration Google Workspace',

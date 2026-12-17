@@ -148,7 +148,7 @@ const ar4 = {
   'The selected period has no working days.': 'لا توجد أيام عمل في الفترة المحددة.',
   'The start date cannot be in the past.': 'لا يمكن أن يكون تاريخ البدء في الماضي.',
   'The validity date cannot be in the past.': 'لا يمكن أن يكون تاريخ الصلاحية في الماضي.',
-  'This account cannot use single sign-on. Use your email and password.': 'لا يمكن لهذا الحساب استخدام تسجيل الدخول الموحّد. استخدم بريدك وكلمة المرور.',
+  'This Google or Microsoft account is not linked to a Global Group account. Choose the one with the email your administrator registered for you, or sign in with your email and password.': 'حساب Google أو Microsoft هذا غير مرتبط بأي حساب في Global Group. اختر الحساب الذي يحمل البريد الذي سجّله المسؤول لك، أو سجّل الدخول ببريدك وكلمة المرور.',
   'This action is not allowed.': 'هذا الإجراء غير مسموح.',
   'This browser does not support security keys.': 'هذا المتصفح لا يدعم مفاتيح الأمان.',
   'This code does not match any certificate issued by Global Group.': 'هذا الرمز لا يطابق أي شهادة صادرة عن Global Group.',

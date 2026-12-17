@@ -173,7 +173,7 @@ function startNavSession(user) {
 
 const SSO_ERRORS = {
   denied: 'Sign-in was cancelled.',
-  not_allowed: 'This account cannot use single sign-on. Use your email and password.',
+  not_allowed: 'This Google or Microsoft account is not linked to a Global Group account. Choose the one with the email your administrator registered for you, or sign in with your email and password.',
   failed: 'Single sign-on could not be completed. Please try again.',
   unavailable: 'Single sign-on is not available right now.',
   account_exists: 'You already have an account with this email. Sign in instead.',

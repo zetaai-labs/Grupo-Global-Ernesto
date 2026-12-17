@@ -32,7 +32,7 @@ const hi3 = {
   "Your current password is not correct.": "आपका वर्तमान पासवर्ड सही नहीं है।",
   "Choose a password you have not used here before.": "ऐसा पासवर्ड चुनें जो आपने यहाँ पहले उपयोग नहीं किया हो।",
   "Sign-in was cancelled.": "साइन-इन रद्द हुआ।",
-  "This account cannot use single sign-on. Use your email and password.": "यह खाता सिंगल साइन-ऑन उपयोग नहीं कर सकता। अपना ईमेल और पासवर्ड उपयोग करें।",
+  "This Google or Microsoft account is not linked to a Global Group account. Choose the one with the email your administrator registered for you, or sign in with your email and password.": "यह Google या Microsoft खाता किसी Global Group खाते से जुड़ा नहीं है। वही खाता चुनें जिसका ईमेल आपके व्यवस्थापक ने पंजीकृत किया है, या अपने ईमेल और पासवर्ड से साइन इन करें।",
   "Single sign-on could not be completed. Please try again.": "सिंगल साइन-ऑन पूरा नहीं हो सका। कृपया फिर कोशिश करें।",
   "Single sign-on is not available right now.": "सिंगल साइन-ऑन अभी उपलब्ध नहीं है।",
   "Google Workspace admin credentials": "Google Workspace एडमिन क्रेडेंशियल",

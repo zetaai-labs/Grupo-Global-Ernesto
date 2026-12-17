@@ -110,7 +110,7 @@ const esIntegrations = {
   'Your current password is not correct.': 'Tu contraseña actual no es correcta.',
   'Choose a password you have not used here before.': 'Elige una contraseña que no hayas usado aquí antes.',
   'Sign-in was cancelled.': 'Se canceló el inicio de sesión.',
-  'This account cannot use single sign-on. Use your email and password.': 'Esta cuenta no puede usar el inicio de sesión único. Usa tu correo y contraseña.',
+  'This Google or Microsoft account is not linked to a Global Group account. Choose the one with the email your administrator registered for you, or sign in with your email and password.': 'Esta cuenta de Google o Microsoft no está vinculada a ninguna cuenta de Global Group. Elija la que tenga el correo que su administrador registró, o entre con su correo y contraseña.',
   'Single sign-on could not be completed. Please try again.': 'No se pudo completar el inicio de sesión único. Inténtalo de nuevo.',
   'Single sign-on is not available right now.': 'El inicio de sesión único no está disponible ahora.',
   'Google Workspace admin credentials': 'Credenciales de administrador de Google Workspace',

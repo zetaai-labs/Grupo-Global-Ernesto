@@ -148,7 +148,7 @@ const ru4 = {
   'The selected period has no working days.': 'В выбранном периоде нет рабочих дней.',
   'The start date cannot be in the past.': 'Дата начала не может быть в прошлом.',
   'The validity date cannot be in the past.': 'Срок действия не может быть в прошлом.',
-  'This account cannot use single sign-on. Use your email and password.': 'Эта учётная запись не может использовать единый вход. Войдите по e-mail и паролю.',
+  'This Google or Microsoft account is not linked to a Global Group account. Choose the one with the email your administrator registered for you, or sign in with your email and password.': 'Эта учётная запись Google или Microsoft не связана ни с одной учётной записью Global Group. Выберите ту, чей e-mail зарегистрировал ваш администратор, или войдите по e-mail и паролю.',
   'This action is not allowed.': 'Это действие запрещено.',
   'This browser does not support security keys.': 'Этот браузер не поддерживает ключи безопасности.',
   'This code does not match any certificate issued by Global Group.': 'Этот код не соответствует ни одному сертификату Global Group.',
