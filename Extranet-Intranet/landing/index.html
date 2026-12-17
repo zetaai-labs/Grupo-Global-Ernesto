@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Grupo Global · Plataforma Bilateral</title>
+  <meta name="description" content="Grupo Global Plataforma Bilateral conecta empresas, inversores e instituciones entre Europa, India, Emiratos, América Latina, Marruecos y África. Miembros verificados, una sola plataforma." />
+  <meta name="theme-color" content="#0b1f3f" />
+  <meta property="og:title" content="Grupo Global · Plataforma Bilateral" />
+  <meta property="og:description" content="Conectamos empresas, inversores e instituciones entre continentes." />
+  <meta property="og:image" content="assets/logo-nexus.png" />
+  <link rel="icon" href="assets/logo-nexus.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="config.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Saltar al contenido</a>
+
+  <!-- ===== Navigation ===== -->
+  <header class="nav" id="top">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="Grupo Global">
+        <span class="brand-mark"><img src="assets/logo-nexus.png" alt="" width="40" height="40" /></span>
+        <span class="brand-text"><strong>GRUPO GLOBAL</strong><small data-i18n="brandSub">Plataforma Bilateral</small></span>
+      </a>
+      <nav class="nav-links" aria-label="Principal">
+        <a href="#que-hacemos" data-i18n="navWhat">Qué hacemos</a>
+        <a href="#nexus" data-i18n="navAbout">Nosotros</a>
+        <a href="#corredores" data-i18n="navCorridors">Corredores</a>
+        <a href="#plataforma" data-i18n="navPlatform">Plataforma</a>
+        <a href="#unirse" data-i18n="navJoin">Cómo unirse</a>
+        <a href="#seguridad" data-i18n="navSecurity">Seguridad</a>
+        <button type="button" class="btn btn-primary nav-mobile-signin" data-open-signin data-i18n="signIn">Iniciar sesión</button>
+      </nav>
+      <div class="nav-actions">
+        <div class="lang" role="group" aria-label="Idioma / Language">
+          <button type="button" data-lang="es" aria-pressed="true">ES</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button type="button" class="btn btn-ghost" data-open-signin data-i18n="signIn">Iniciar sesión</button>
+        <a class="btn btn-primary nav-cta" data-app="/onboarding" href="#" data-i18n="joinShort">Únete</a>
+        <button type="button" class="nav-burger" aria-label="Menú" aria-expanded="false"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ===== Hero ===== -->
+    <section class="hero">
+      <canvas id="globe" aria-hidden="true"></canvas>
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow reveal"><span class="pulse-dot"></span><span data-i18n="heroEyebrow">Europa · India · Emiratos · LATAM · Marruecos · África</span></p>
+          <h1 class="reveal" data-i18n="heroTitle">Conectamos empresas, inversores e instituciones <span class="grad">entre continentes.</span></h1>
+          <p class="lead reveal" data-i18n="heroLead">Grupo Global es la plataforma bilateral donde miembros verificados encuentran socios, oportunidades de inversión y proyectos en otros países, con un equipo que acompaña cada paso.</p>
+          <div class="hero-ctas reveal">
+            <a class="btn btn-primary btn-lg" data-app="/onboarding" href="#" data-i18n="heroJoin">Registrar mi empresa</a>
+            <button type="button" class="btn btn-glass btn-lg" data-open-signin><span data-i18n="signIn">Iniciar sesión</span> <span aria-hidden="true">→</span></button>
+          </div>
+          <ul class="trust reveal">
+            <li data-i18n="trust1">✓ Miembros verificados (KYC / AML)</li>
+            <li data-i18n="trust2">✓ Cumplimiento RGPD</li>
+            <li data-i18n="trust3">✓ 6 idiomas</li>
+          </ul>
+        </div>
+        <aside class="hero-card reveal" aria-label="Corredores activos">
+          <p class="hero-card-title" data-i18n="liveTitle">Corredor activo</p>
+          <p class="hero-card-route"><span id="route-from">España</span> <span class="route-arrow">⇄</span> <span id="route-to">India</span></p>
+          <p class="hero-card-text" id="route-text">Tecnología, software y licencias, turismo e inversión.</p>
+          <div class="hero-card-bar"><span id="route-bar"></span></div>
+        </aside>
+      </div>
+      <a class="scroll-hint" href="#cifras" aria-label="Bajar"><span></span></a>
+    </section>
+
+    <!-- ===== Stats ===== -->
+    <section class="stats" id="cifras" aria-label="Cifras">
+      <div class="wrap stats-grid">
+        <div class="stat reveal"><strong data-count="7">0</strong><span data-i18n="stat1">corredores económicos</span></div>
+        <div class="stat reveal"><strong data-count="6">0</strong><span data-i18n="stat2">idiomas en la plataforma</span></div>
+        <div class="stat reveal"><strong data-count="30" data-suffix="+">0</strong><span data-i18n="stat3">módulos de negocio</span></div>
+        <div class="stat reveal"><strong data-count="3">0</strong><span data-i18n="stat4">pasos para unirse</span></div>
+      </div>
+    </section>
+
+    <!-- ===== What we do ===== -->
+    <section class="section" id="que-hacemos">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="kicker" data-i18n="whatKicker">Qué hacemos</p>
+          <h2 data-i18n="whatTitle">Un puente de confianza para hacer negocios en otro país</h2>
+          <p data-i18n="whatLead">La relación entre Europa, India, Emiratos, América Latina y Marruecos vive una nueva etapa. Hay muchos proyectos y foros, pero la información está fragmentada. Grupo Global los ordena en un solo ecosistema.</p>
+        </header>
+        <div class="pillars">
+          <article class="pillar reveal tilt">
+            <span class="pillar-icon" aria-hidden="true">⇄</span>
+            <h3 data-i18n="p1Title">Conectar</h3>
+            <p data-i18n="p1Text">Encuentros B2B y recomendaciones de socios por sector, país y tipo de empresa.</p>
+          </article>
+          <article class="pillar reveal tilt">
+            <span class="pillar-icon" aria-hidden="true">✓</span>
+            <h3 data-i18n="p2Title">Verificar</h3>
+            <p data-i18n="p2Text">Cada miembro pasa una revisión de documentos y de prevención de blanqueo antes de entrar. Sin intermediarios no autorizados.</p>
+          </article>
+          <article class="pillar reveal tilt">
+            <span class="pillar-icon" aria-hidden="true">◆</span>
+            <h3 data-i18n="p3Title">Invertir</h3>
+            <p data-i18n="p3Text">Salas confidenciales para inversores y fondos, con documentos cifrados y acceso controlado.</p>
+          </article>
+          <article class="pillar reveal tilt">
+            <span class="pillar-icon" aria-hidden="true">↗</span>
+            <h3 data-i18n="p4Title">Crecer</h3>
+            <p data-i18n="p4Text">Proyectos y licitaciones, eventos y misiones comerciales, formación con certificado.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Grupo Global Nexus ===== -->
+    <section class="section section-soft nexus" id="nexus">
+      <div class="wrap nexus-inner">
+        <figure class="nexus-frame reveal" data-depth>
+          <img src="assets/nexus-banner.jpg" alt="Grupo Global Nexus" width="1536" height="974" loading="lazy" />
+          <span class="nexus-shine" aria-hidden="true"></span>
+        </figure>
+        <div class="nexus-copy">
+          <p class="kicker reveal">Grupo Global Nexus</p>
+          <h2 class="reveal" data-i18n="nexTitle">El nudo que une tres mundos: personas, empresas e instituciones</h2>
+          <p class="reveal muted" data-i18n="nexLead">Nuestro símbolo son tres lazos entrelazados. Ninguno funciona solo: la fuerza está en la unión. Así trabajamos entre continentes.</p>
+          <ul class="values">
+            <li class="reveal"><b>01</b><div><h3 data-i18n="v1Title">Fundación</h3><p data-i18n="v1Text">Relaciones a largo plazo, transparentes y con respeto por cada cultura.</p></div></li>
+            <li class="reveal"><b>02</b><div><h3 data-i18n="v2Title">Seguridad y cumplimiento</h3><p data-i18n="v2Text">Cada miembro verificado; cada dato protegido según las normas europeas.</p></div></li>
+            <li class="reveal"><b>03</b><div><h3 data-i18n="v3Title">Soberanía de los datos</h3><p data-i18n="v3Text">La información de nuestros miembros se queda bajo nuestro control, en nuestra propia infraestructura.</p></div></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Corridors ===== -->
+    <section class="section section-dark" id="corredores">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="kicker" data-i18n="corKicker">Corredores</p>
+          <h2 data-i18n="corTitle">Varias orillas, un solo ecosistema</h2>
+          <p data-i18n="corLead">Cada región aporta su agenda, sus proyectos y su red institucional. La plataforma las conecta, con sede en España.</p>
+        </header>
+        <div class="corridors" role="tablist" aria-label="Corredores">
+          <button class="corridor-tab is-active" role="tab" aria-selected="true" data-corridor="eu"><b class="code">EU</b> <span data-i18n="cEU">España / UE</span></button>
+          <button class="corridor-tab" role="tab" aria-selected="false" data-corridor="in"><b class="code">IN</b> <span data-i18n="cIN">India</span></button>
+          <button class="corridor-tab" role="tab" aria-selected="false" data-corridor="ae"><b class="code">AE</b> <span data-i18n="cAE">Emiratos / Dubái</span></button>
+          <button class="corridor-tab" role="tab" aria-selected="false" data-corridor="la"><b class="code">LA</b> <span data-i18n="cLA">América Latina</span></button>
+          <button class="corridor-tab" role="tab" aria-selected="false" data-corridor="us"><b class="code">US</b> <span data-i18n="cUS">EE. UU. y Canadá</span></button>
+          <button class="corridor-tab" role="tab" aria-selected="false" data-corridor="ma"><b class="code">MA</b> <span data-i18n="cMA">Marruecos</span></button>
+          <button class="corridor-tab" role="tab" aria-selected="false" data-corridor="af"><b class="code">AF</b> <span data-i18n="cAF">África</span></button>
+        </div>
+        <div class="corridor-panel reveal" role="tabpanel" aria-live="polite">
+          <div class="corridor-text">
+            <h3 id="corridor-name">España / Unión Europea</h3>
+            <p id="corridor-desc"></p>
+            <ul id="corridor-tags" class="tags"></ul>
+          </div>
+          <div class="corridor-visual" aria-hidden="true">
+            <div class="orbit"><span></span><span></span><span></span></div>
+            <strong id="corridor-flag">EU</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Platform ===== -->
+    <section class="section" id="plataforma">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="kicker" data-i18n="platKicker">La plataforma</p>
+          <h2 data-i18n="platTitle">Dos espacios, una sola plataforma segura</h2>
+          <p data-i18n="platLead">El equipo de Grupo Global trabaja en la Intranet. Socios, clientes, proveedores e inversores entran en la Extranet.</p>
+        </header>
+        <div class="showcase reveal" aria-label="Capturas de la plataforma">
+          <div class="showcase-stage" id="showcase">
+            <figure class="screen screen-3" data-screen="2"><div class="screen-bar"><i></i><i></i><i></i><span>/onboarding</span></div><img src="assets/screen-register.jpg" alt="Registro de empresa" width="1440" height="900" loading="lazy" /></figure>
+            <figure class="screen screen-2" data-screen="1"><div class="screen-bar"><i></i><i></i><i></i><span>/login</span></div><img src="assets/screen-login.jpg" alt="Inicio de sesión" width="1440" height="900" loading="lazy" /></figure>
+            <figure class="screen screen-1" data-screen="0"><div class="screen-bar"><i></i><i></i><i></i><span>/access</span></div><img src="assets/screen-access.jpg" alt="Elegir Intranet o Extranet" width="1440" height="900" loading="lazy" /></figure>
+          </div>
+          <div class="showcase-tabs" role="tablist">
+            <button type="button" role="tab" class="is-active" data-show="0" data-i18n="shot1">1 · Elegir espacio</button>
+            <button type="button" role="tab" data-show="1" data-i18n="shot2">2 · Iniciar sesión</button>
+            <button type="button" role="tab" data-show="2" data-i18n="shot3">3 · Registrar empresa</button>
+          </div>
+        </div>
+        <div class="portals">
+          <article class="portal reveal tilt">
+            <p class="portal-tag" data-i18n="intraTag">INTRANET</p>
+            <h3 data-i18n="intraTitle">Para el equipo de Grupo Global</h3>
+            <ul>
+              <li data-i18n="intra1">Carpetas en la nube, enlaces seguros y papelera</li>
+              <li data-i18n="intra2">Chat del equipo, videollamadas y calendario</li>
+              <li data-i18n="intra3">RR. HH., fichaje, gastos, proyectos y tareas</li>
+              <li data-i18n="intra4">CRM, presupuestos, pedidos y facturación</li>
+            </ul>
+            <a class="btn btn-primary" data-app="/login?workspace=intranet" href="#"><span data-i18n="enterIntra">Entrar a la Intranet</span> →</a>
+          </article>
+          <article class="portal portal-alt reveal tilt">
+            <p class="portal-tag" data-i18n="extraTag">EXTRANET</p>
+            <h3 data-i18n="extraTitle">Para socios, clientes, proveedores e inversores</h3>
+            <ul>
+              <li data-i18n="extra1">Perfil de empresa y directorio de miembros verificados</li>
+              <li data-i18n="extra2">Documentos compartidos y envío de archivos</li>
+              <li data-i18n="extra3">Sala de inversores confidencial</li>
+              <li data-i18n="extra4">Chat y videollamadas con el equipo</li>
+            </ul>
+            <a class="btn btn-primary" data-app="/login?workspace=extranet" href="#"><span data-i18n="enterExtra">Entrar a la Extranet</span> →</a>
+          </article>
+        </div>
+        <div class="ring-wrap reveal" aria-label="Módulos">
+          <p class="ring-title" data-i18n="ringTitle">Todo lo que su equipo necesita, en un solo sitio</p>
+          <div class="ring-scene" aria-hidden="true">
+            <div class="ring" id="ring"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== How to join ===== -->
+    <section class="section section-soft" id="unirse">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="kicker" data-i18n="joinKicker">Cómo unirse</p>
+          <h2 data-i18n="joinTitle">Tres pasos, sin complicaciones</h2>
+          <p data-i18n="joinLead">Empiece en dos minutos. Puede terminar más tarde desde el enlace privado que le enviamos por email.</p>
+        </header>
+        <ol class="steps">
+          <li class="step reveal"><span class="step-n">1</span><h3 data-i18n="s1Title">Registro</h3><p data-i18n="s1Text">Datos de la empresa y de la persona de contacto. También con Google o Microsoft.</p></li>
+          <li class="step reveal"><span class="step-n">2</span><h3 data-i18n="s2Title">Documentos</h3><p data-i18n="s2Text">Suba los documentos legales. Un delegado individual solo necesita su DNI y la carta de delegación.</p></li>
+          <li class="step reveal"><span class="step-n">3</span><h3 data-i18n="s3Title">Revisión y acceso</h3><p data-i18n="s3Text">Nuestra Oficina de Cumplimiento revisa y aprueba. Recibirá su acceso por email.</p></li>
+        </ol>
+        <div class="center reveal">
+          <a class="btn btn-primary btn-lg" data-app="/onboarding" href="#" data-i18n="heroJoin">Registrar mi empresa</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Sectors marquee ===== -->
+    <section class="marquee" aria-label="Sectores">
+      <div class="marquee-track">
+        <span data-i18n="sec1">Energía</span><span data-i18n="sec2">Infraestructuras</span><span data-i18n="sec3">Agroalimentación</span><span data-i18n="sec4">Tecnología</span><span data-i18n="sec5">Turismo</span><span data-i18n="sec6">Finanzas verdes</span><span>Fintech</span><span data-i18n="sec7">Inmobiliario</span><span data-i18n="sec8">Salud</span><span data-i18n="sec9">Ciberseguridad</span><span data-i18n="sec10">Comercio transfronterizo</span><span data-i18n="sec11">Logística</span>
+      </div>
+    </section>
+
+    <!-- ===== Security ===== -->
+    <section class="section" id="seguridad">
+      <div class="wrap security">
+        <header class="section-head reveal left">
+          <p class="kicker" data-i18n="secKicker">Seguridad y cumplimiento</p>
+          <h2 data-i18n="secTitle">Confianza, por diseño</h2>
+          <p data-i18n="secLead">Instituciones y grandes empresas exigen garantías. La plataforma se ha construido con las normas europeas como punto de partida.</p>
+        </header>
+        <div class="sec-grid">
+          <div class="sec reveal"><b aria-hidden="true">⛨</b><h3 data-i18n="g1Title">RGPD</h3><p data-i18n="g1Text">Derechos de acceso, rectificación, cancelación y oposición, con exportación de datos.</p></div>
+          <div class="sec reveal"><b aria-hidden="true">✓</b><h3 data-i18n="g2Title">KYC / AML</h3><p data-i18n="g2Text">Verificación de empresas y control de personas expuestas políticamente.</p></div>
+          <div class="sec reveal"><b aria-hidden="true">🔑</b><h3 data-i18n="g3Title">Doble factor</h3><p data-i18n="g3Text">Código de autenticador y llaves de acceso (passkeys) para cuentas sensibles.</p></div>
+          <div class="sec reveal"><b aria-hidden="true">🔒</b><h3 data-i18n="g4Title">Cifrado</h3><p data-i18n="g4Text">Archivos y mensajes cifrados; la sala de inversores tiene sus propias claves.</p></div>
+          <div class="sec reveal"><b aria-hidden="true">≡</b><h3 data-i18n="g5Title">Registro de auditoría</h3><p data-i18n="g5Text">Quién hizo qué y cuándo, protegido contra manipulaciones.</p></div>
+          <div class="sec reveal"><b aria-hidden="true">⚖</b><h3 data-i18n="g6Title">Código Ético</h3><p data-i18n="g6Text">Normas de conducta para todos los miembros, con un régimen disciplinario claro.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== News TV ===== -->
+    <section class="section section-dark news" id="news">
+      <div class="wrap news-inner">
+        <div class="news-copy reveal">
+          <p class="kicker"><span class="live">● <span data-i18n="soon">PRÓXIMAMENTE</span></span> Grupo Global News TV</p>
+          <h2 data-i18n="newsTitle">El HUB audiovisual de la agenda bilateral</h2>
+          <p data-i18n="newsLead">Noticias, entrevistas y programas sobre diplomacia económica e inversión entre Europa, América Latina, Emiratos y Marruecos. No es un canal generalista: es el medio de la agenda donde se decide la inversión internacional.</p>
+        </div>
+        <div class="news-grid">
+          <div class="news-item reveal"><h3 data-i18n="n1">Noticias diarias</h3><p data-i18n="n1t">Inversión, diplomacia económica e innovación bilateral.</p></div>
+          <div class="news-item reveal"><h3 data-i18n="n2">Entrevistas</h3><p data-i18n="n2t">CEOs, ministros, embajadores y organismos multilaterales.</p></div>
+          <div class="news-item reveal"><h3 data-i18n="n3">Programas sectoriales</h3><p data-i18n="n3t">Energía, infraestructuras, agroalimentación, tecnología y turismo.</p></div>
+          <div class="news-item reveal"><h3 data-i18n="n4">Cumbres en directo</h3><p data-i18n="n4t">Foros y misiones comerciales en streaming con análisis.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Partners CTA ===== -->
+    <section class="section cta" id="alianzas">
+      <div class="wrap cta-inner reveal">
+        <h2 data-i18n="ctaTitle">Construyamos juntos el corredor</h2>
+        <p data-i18n="ctaLead">Buscamos aliados institucionales, empresariales y tecnológicos que quieran crecer entre continentes.</p>
+        <ul class="tags tags-light">
+          <li data-i18n="a1">Instituciones</li><li data-i18n="a2">Gobiernos</li><li data-i18n="a3">Empresas</li><li data-i18n="a4">Inversores</li><li data-i18n="a5">Cámaras de Comercio</li><li data-i18n="a6">Universidades</li>
+        </ul>
+        <div class="hero-ctas center">
+          <a class="btn btn-white btn-lg" data-app="/onboarding" href="#" data-i18n="ctaJoin">Quiero ser miembro</a>
+          <button type="button" class="btn btn-glass btn-lg" data-open-signin data-i18n="signIn">Iniciar sesión</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="footer">
+    <div class="wrap footer-grid">
+      <div>
+        <a class="brand" href="#top"><span class="brand-mark"><img src="assets/logo-nexus.png" alt="" width="40" height="40" /></span><span class="brand-text"><strong>GRUPO GLOBAL</strong><small data-i18n="brandSub">Plataforma Bilateral</small></span></a>
+        <p class="footer-text" data-i18n="footText">Conectando Europa, India y el mundo. Sede en España.</p>
+      </div>
+      <div>
+        <h4 data-i18n="footPlatform">Plataforma</h4>
+        <a data-app="/login?workspace=intranet" href="#">Intranet</a>
+        <a data-app="/login?workspace=extranet" href="#">Extranet</a>
+        <a data-app="/onboarding" href="#" data-i18n="heroJoin">Registrar mi empresa</a>
+      </div>
+      <div>
+        <h4 data-i18n="footLegal">Legal</h4>
+        <a data-app="/legal/privacy" href="#" data-i18n="privacy">Política de privacidad</a>
+        <a data-app="/legal/terms" href="#" data-i18n="terms">Términos de uso</a>
+        <a data-app="/legal/cookies" href="#" data-i18n="cookies">Política de cookies</a>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <span>© <span id="year">2026</span> Grupo Global Plataforma Bilateral</span>
+      <span data-i18n="footTech">Tecnología: Zeta AI Labs</span>
+    </div>
+  </footer>
+
+  <!-- ===== Sign-in chooser ===== -->
+  <div class="modal" id="signin" role="dialog" aria-modal="true" aria-labelledby="signin-title" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card">
+      <button type="button" class="modal-close" data-close aria-label="Cerrar">×</button>
+      <h2 id="signin-title" data-i18n="chooseTitle">¿A dónde quiere entrar?</h2>
+      <p data-i18n="chooseLead">Elija su espacio. Le llevamos directamente al inicio de sesión.</p>
+      <div class="choose">
+        <a class="choose-item" data-app="/login?workspace=intranet" href="#">
+          <span class="choose-tag">INTRANET</span>
+          <strong data-i18n="chooseIntra">Soy del equipo de Grupo Global</strong>
+          <small data-i18n="chooseIntraText">Empleados, delegados y dirección</small>
+        </a>
+        <a class="choose-item choose-alt" data-app="/login?workspace=extranet" href="#">
+          <span class="choose-tag">EXTRANET</span>
+          <strong data-i18n="chooseExtra">Soy socio, cliente, proveedor o inversor</strong>
+          <small data-i18n="chooseExtraText">Empresas miembro verificadas</small>
+        </a>
+      </div>
+      <p class="modal-foot"><span data-i18n="noAccount">¿Aún no es miembro?</span> <a data-app="/onboarding" href="#" data-i18n="heroJoin">Registrar mi empresa</a></p>
+    </div>
+  </div>
+</body>
+</html>
