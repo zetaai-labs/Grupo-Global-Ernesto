@@ -59,6 +59,7 @@
     $('#lang-code').textContent = info.short
     document.title = I18N.title[next]
     linkPlatform()
+    linkContacts()
     showCorridor(currentCorridor, false)
     showRoute(routeIndex)
     renderRing()
@@ -111,7 +112,15 @@
     document.body.removeChild(area)
     return Promise.resolve()
   }
-  $$('.footer-contact a').forEach(function (link) {
+  // WhatsApp and email open with a ready message in the page language.
+  function linkContacts() {
+    var message = encodeURIComponent(I18N.message[lang])
+    $$('[data-wa]').forEach(function (link) { link.href = 'https://wa.me/34643925187?text=' + message })
+    $$('[data-mail]').forEach(function (link) {
+      link.href = 'mailto:' + link.getAttribute('data-mail') + '?subject=' + encodeURIComponent(I18N.mailSubject[lang]) + '&body=' + message
+    })
+  }
+  $$('[data-copy]').forEach(function (link) {
     link.addEventListener('click', function () {
       var text = link.textContent.trim()
       copyText(text).catch(function () { /* the notice still shows the text */ })

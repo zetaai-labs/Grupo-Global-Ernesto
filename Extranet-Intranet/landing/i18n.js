@@ -24,6 +24,17 @@ window.GG_I18N = {
   spain: { es: 'España', en: 'Spain', fr: 'Espagne', ar: 'إسبانيا', ru: 'Испания', hi: 'स्पेन' },
 
   // Shown when a contact is clicked (it is copied, because many computers have no email app set up).
+  // Ready-made first message for WhatsApp and the contact emails.
+  message: {
+    es: 'Hola Ernesto, he visto la web de Grupo Global Plataforma Bilateral y me gustaría recibir más información sobre cómo unirme.',
+    en: 'Hello Ernesto, I have seen the Grupo Global Bilateral Platform website and would like more information about joining.',
+    fr: 'Bonjour Ernesto, j’ai vu le site de Grupo Global Plateforme bilatérale et j’aimerais recevoir plus d’informations pour adhérer.',
+    ar: 'مرحبًا إرنستو، اطلعت على موقع Grupo Global المنصة الثنائية وأود الحصول على مزيد من المعلومات حول الانضمام.',
+    ru: 'Здравствуйте, Эрнесто! Пишу с сайта Grupo Global. Хочу узнать больше о вступлении в платформу.',
+    hi: 'नमस्ते एर्नेस्टो, मैंने Grupo Global द्विपक्षीय मंच की वेबसाइट देखी है और जुड़ने के बारे में अधिक जानकारी चाहता/चाहती हूँ।',
+  },
+  mailSubject: { es: 'Información sobre Grupo Global', en: 'Information about Grupo Global', fr: 'Informations sur Grupo Global', ar: 'استفسار عن Grupo Global', ru: 'Запрос о Grupo Global', hi: 'Grupo Global के बारे में जानकारी' },
+
   copied: { es: 'Copiado:', en: 'Copied:', fr: 'Copié :', ar: 'تم النسخ:', ru: 'Скопировано:', hi: 'कॉपी किया गया:' },
 
   text: {
@@ -90,7 +101,7 @@ window.GG_I18N = {
       a1: 'Institutions', a2: 'Governments', a3: 'Companies', a4: 'Investors', a5: 'Chambers of Commerce', a6: 'Universities',
       ctaJoin: 'I want to become a member',
       footText: 'Connecting Europe, India and the world. Headquartered in Spain.',
-      footContact: 'Contact', footPlatform: 'Platform', footLegal: 'Legal', privacy: 'Privacy policy', terms: 'Terms of use', cookies: 'Cookie policy',
+      waChat: 'Message us on WhatsApp', footContact: 'Contact', footPlatform: 'Platform', footLegal: 'Legal', privacy: 'Privacy policy', terms: 'Terms of use', cookies: 'Cookie policy',
       footTech: 'Technology: Zeta AI Labs',
       chooseTitle: 'Where do you want to go?', chooseLead: 'Choose your space. We take you straight to sign-in.',
       chooseIntra: 'I am on the Grupo Global team', chooseIntraText: 'Employees, delegates and management',
@@ -161,7 +172,7 @@ window.GG_I18N = {
       a1: 'Institutions', a2: 'Gouvernements', a3: 'Entreprises', a4: 'Investisseurs', a5: 'Chambres de commerce', a6: 'Universités',
       ctaJoin: 'Je veux devenir membre',
       footText: 'Relier l’Europe, l’Inde et le monde. Siège en Espagne.',
-      footContact: 'Contact', footPlatform: 'Plateforme', footLegal: 'Mentions légales', privacy: 'Politique de confidentialité', terms: 'Conditions d’utilisation', cookies: 'Politique de cookies',
+      waChat: 'Écrivez-nous sur WhatsApp', footContact: 'Contact', footPlatform: 'Plateforme', footLegal: 'Mentions légales', privacy: 'Politique de confidentialité', terms: 'Conditions d’utilisation', cookies: 'Politique de cookies',
       footTech: 'Technologie : Zeta AI Labs',
       chooseTitle: 'Où souhaitez-vous aller ?', chooseLead: 'Choisissez votre espace. Nous vous menons directement à la connexion.',
       chooseIntra: 'Je fais partie de l’équipe Grupo Global', chooseIntraText: 'Employés, délégués et direction',
@@ -232,7 +243,7 @@ window.GG_I18N = {
       a1: 'المؤسسات', a2: 'الحكومات', a3: 'الشركات', a4: 'المستثمرون', a5: 'غرف التجارة', a6: 'الجامعات',
       ctaJoin: 'أريد أن أصبح عضوًا',
       footText: 'نربط أوروبا والهند والعالم. المقر في إسبانيا.',
-      footContact: 'اتصل بنا', footPlatform: 'المنصة', footLegal: 'قانوني', privacy: 'سياسة الخصوصية', terms: 'شروط الاستخدام', cookies: 'سياسة ملفات تعريف الارتباط',
+      waChat: 'راسلنا عبر واتساب', footContact: 'اتصل بنا', footPlatform: 'المنصة', footLegal: 'قانوني', privacy: 'سياسة الخصوصية', terms: 'شروط الاستخدام', cookies: 'سياسة ملفات تعريف الارتباط',
       footTech: 'التقنية: Zeta AI Labs',
       chooseTitle: 'إلى أين تريد الدخول؟', chooseLead: 'اختر مساحتك، وسننقلك مباشرة إلى تسجيل الدخول.',
       chooseIntra: 'أنا من فريق Grupo Global', chooseIntraText: 'الموظفون والمندوبون والإدارة',
@@ -303,7 +314,7 @@ window.GG_I18N = {
       a1: 'Институты', a2: 'Правительства', a3: 'Компании', a4: 'Инвесторы', a5: 'Торговые палаты', a6: 'Университеты',
       ctaJoin: 'Хочу стать участником',
       footText: 'Соединяем Европу, Индию и мир. Штаб-квартира в Испании.',
-      footContact: 'Контакты', footPlatform: 'Платформа', footLegal: 'Правовая информация', privacy: 'Политика конфиденциальности', terms: 'Условия использования', cookies: 'Политика cookie',
+      waChat: 'Напишите нам в WhatsApp', footContact: 'Контакты', footPlatform: 'Платформа', footLegal: 'Правовая информация', privacy: 'Политика конфиденциальности', terms: 'Условия использования', cookies: 'Политика cookie',
       footTech: 'Технологии: Zeta AI Labs',
       chooseTitle: 'Куда вы хотите войти?', chooseLead: 'Выберите пространство — мы сразу откроем страницу входа.',
       chooseIntra: 'Я из команды Grupo Global', chooseIntraText: 'Сотрудники, представители и руководство',
@@ -374,7 +385,7 @@ window.GG_I18N = {
       a1: 'संस्थाएँ', a2: 'सरकारें', a3: 'कंपनियाँ', a4: 'निवेशक', a5: 'वाणिज्य मंडल', a6: 'विश्वविद्यालय',
       ctaJoin: 'मैं सदस्य बनना चाहता/चाहती हूँ',
       footText: 'यूरोप, भारत और दुनिया को जोड़ते हुए। मुख्यालय स्पेन में।',
-      footContact: 'संपर्क', footPlatform: 'प्लेटफ़ॉर्म', footLegal: 'कानूनी', privacy: 'गोपनीयता नीति', terms: 'उपयोग की शर्तें', cookies: 'कुकी नीति',
+      waChat: 'WhatsApp पर संदेश भेजें', footContact: 'संपर्क', footPlatform: 'प्लेटफ़ॉर्म', footLegal: 'कानूनी', privacy: 'गोपनीयता नीति', terms: 'उपयोग की शर्तें', cookies: 'कुकी नीति',
       footTech: 'तकनीक: Zeta AI Labs',
       chooseTitle: 'आप कहाँ जाना चाहते हैं?', chooseLead: 'अपना स्थान चुनें। हम आपको सीधे साइन-इन पर ले जाएँगे।',
       chooseIntra: 'मैं Grupo Global टीम से हूँ', chooseIntraText: 'कर्मचारी, प्रतिनिधि और प्रबंधन',

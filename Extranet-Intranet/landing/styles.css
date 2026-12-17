@@ -209,7 +209,7 @@ p { margin: 0 0 1em; }
 .cta p { font-size: 18px; color: rgba(255, 255, 255, 0.85); }
 
 /* Footer */
-.footer { background: var(--navy-950); color: rgba(255, 255, 255, 0.7); padding: 60px 0 26px; }
+.footer { background: var(--navy-950); color: rgba(255, 255, 255, 0.7); padding: 60px 0 96px; }
 .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1.5fr; gap: 30px; }
 .footer-contact a { overflow-wrap: anywhere; font-size: 14px; }
 [dir='rtl'] .footer-contact a { text-align: right; }
@@ -363,3 +363,15 @@ p { margin: 0 0 1em; }
 /* Notice shown when a contact is copied */
 .toast { position: fixed; left: 50%; bottom: 24px; z-index: 120; max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 12px; background: var(--navy-800); color: #fff; font-size: 14px; box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.5); border: 1px solid rgba(127, 216, 245, 0.35); overflow-wrap: anywhere; opacity: 0; pointer-events: none; transform: translate(-50%, 12px); transition: opacity 0.25s ease, transform 0.25s ease; }
 .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+/* WhatsApp: footer link and floating button */
+.footer a.footer-wa { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 9px 14px; border-radius: 999px; background: #25d366; color: #06301a; font-weight: 700; font-size: 14px; }
+.footer a.footer-wa:hover { color: #06301a; background: #3be37a; }
+.wa-float { position: fixed; inset-inline-end: 22px; bottom: 22px; z-index: 90; display: inline-flex; align-items: center; gap: 10px; padding: 13px 18px; border-radius: 999px; background: #25d366; color: #06301a; font-weight: 700; font-size: 14px; text-decoration: none; box-shadow: 0 16px 34px -14px rgba(0, 0, 0, 0.55); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.wa-float:hover { transform: translateY(-2px); box-shadow: 0 20px 40px -14px rgba(0, 0, 0, 0.6); }
+.wa-float:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+@media (max-width: 720px) {
+  .wa-float { padding: 14px; inset-inline-end: 16px; bottom: 16px; }
+  .toast { bottom: 84px; }
+  .wa-float span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
