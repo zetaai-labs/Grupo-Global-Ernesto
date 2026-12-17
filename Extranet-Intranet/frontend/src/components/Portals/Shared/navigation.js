@@ -74,26 +74,26 @@ const extranet = [
   {
     label: 'PARTNER WORKSPACE',
     items: [
-      { name: 'Overview', path: '/extranet/overview', icon: '⌂', description: 'Your account at a glance.' },
+      { name: 'Overview', path: '/extranet/overview', main: true, icon: '⌂', description: 'Your account at a glance.' },
       { name: 'All features', path: '/extranet/workspace', icon: '⊞', sidebar: false, description: 'Every tool in one place, with search and favourites.' },
       { name: 'Quotes & Orders', path: '/extranet/orders', icon: '▣', roles: ['client', 'partner'], description: 'Your quotes, orders and invoices.' },
-      { name: 'Billing', path: '/extranet/billing', icon: '€', roles: ['client', 'partner', 'supplier', 'investor'], description: 'Membership, subscription and payments.' },
-      { name: 'Company profile', path: '/extranet/company-profile', icon: '▦', roles: ['client', 'partner', 'supplier', 'investor'], description: 'Your one-page profile: choose what members see, download the PDF.' },
-      { name: 'Member directory', path: '/extranet/members', icon: '◎', description: 'Verified members that share their company profile.' },
+      { name: 'Billing', path: '/extranet/billing', icon: '€', roles: ['client', 'partner', 'supplier', 'investor'], description: 'Your invoices and payments.' },
+      { name: 'Company profile', path: '/extranet/company-profile', main: true, icon: '▦', roles: ['client', 'partner', 'supplier', 'investor'], description: 'Your one-page profile: choose what members see, download the PDF.' },
+      { name: 'Member directory', path: '/extranet/members', main: true, icon: '◎', description: 'Verified members that share their company profile.' },
       { name: 'ZYLAX Extranet', path: '/extranet/zylax', icon: '◆', roles: ['client', 'partner', 'supplier'], description: 'Support tickets, bids and shared modules.' },
     ],
   },
   {
     label: 'CONFIDENTIAL',
     items: [
-      { name: 'Investor Vault', path: '/extranet/investor-vault', icon: '🔒', roles: ['investor'], description: 'Your confidential investor documents.' },
+      { name: 'Investor Vault', path: '/extranet/investor-vault', main: true, icon: '🔒', roles: ['investor'], description: 'Your confidential investor documents.' },
       { name: 'Grupo Global Gatsbie', path: '/extranet/gatsbie', icon: '⇗', description: 'Investor and business matching with Gatsbie, through Grupo Global.' },
     ],
   },
   {
     label: 'DOCUMENTS',
     items: [
-      { name: 'Shared Documents', path: '/extranet/shared-documents', icon: '▤', description: 'Folders Global Group shares with you.' },
+      { name: 'Shared Documents', path: '/extranet/shared-documents', main: true, icon: '▤', description: 'Folders Global Group shares with you.' },
       { name: 'My Submissions', path: '/extranet/my-submissions', icon: '⇧', description: 'Files you have sent to us.' },
       { name: 'Shared Links', path: '/extranet/shared-links', icon: '↗', description: 'Links shared with you.' },
     ],
@@ -112,7 +112,7 @@ const extranet = [
   {
     label: 'COMMUNICATION',
     items: [
-      { name: 'Team Chat', path: '/extranet/chat', icon: '💬', description: 'Conversations with the Global Group team.' },
+      { name: 'Team Chat', path: '/extranet/chat', main: true, icon: '💬', description: 'Conversations with the Global Group team.' },
       { name: 'Video Meetings', path: '/extranet/video-conferencing', icon: '📹', description: 'Video meetings in the browser.' },
     ],
   },

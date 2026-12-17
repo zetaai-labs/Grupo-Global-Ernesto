@@ -94,6 +94,7 @@ const TEXTS = {
   'Invoice {number} · {amount}. Pay it by card or PayPal to complete your membership.': ['Factura {number} · {amount}. Págala con tarjeta o PayPal para completar tu membresía.', 'الفاتورة {number} · {amount}. ادفعها بالبطاقة أو PayPal لإكمال عضويتك.', 'Счёт {number} · {amount}. Оплатите его картой или через PayPal, чтобы завершить оформление членства.', 'Facture {number} · {amount}. Réglez-la par carte ou PayPal pour finaliser votre adhésion.'],
   'Pay now': ['Pagar ahora', 'ادفع الآن', 'Оплатить', 'Payer maintenant'],
   'Membership, subscription and payments.': ['Membresía, suscripción y pagos.', 'العضوية والاشتراك والمدفوعات.', 'Членство, подписка и платежи.', 'Adhésion, abonnement et paiements.'],
+  'Your invoices and payments.': ['Sus facturas y pagos.', 'فواتيرك ومدفوعاتك.', 'Ваши счета и платежи.', 'Vos factures et paiements.'],
 
   // Server messages
   'Choose a membership plan.': ['Elige un plan de membresía.', 'اختر خطة عضوية.', 'Выберите план членства.', 'Choisissez une formule d’adhésion.'],
