@@ -92,6 +92,36 @@
     Object.keys(linkFor).forEach(function (id) { var section = document.getElementById(id); if (section) spy.observe(section) })
   }
 
+  /* ---------- Contact links: also copy, since many computers have no email or phone app to open ---------- */
+  var toast = document.createElement('div')
+  toast.className = 'toast'
+  toast.setAttribute('role', 'status')
+  document.body.appendChild(toast)
+  var toastTimer = null
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text)
+    var area = document.createElement('textarea')
+    area.value = text
+    area.setAttribute('readonly', '')
+    area.style.position = 'fixed'
+    area.style.opacity = '0'
+    document.body.appendChild(area)
+    area.select()
+    try { document.execCommand('copy') } catch (e) { /* the notice still shows the text */ }
+    document.body.removeChild(area)
+    return Promise.resolve()
+  }
+  $$('.footer-contact a').forEach(function (link) {
+    link.addEventListener('click', function () {
+      var text = link.textContent.trim()
+      copyText(text).catch(function () { /* the notice still shows the text */ })
+      toast.textContent = I18N.copied[lang] + ' ' + text
+      toast.classList.add('is-on')
+      clearTimeout(toastTimer)
+      toastTimer = setTimeout(function () { toast.classList.remove('is-on') }, 3200)
+    })
+  })
+
   /* ---------- Sign-in chooser ---------- */
   var modal = $('#signin')
   var lastFocus = null

@@ -23,6 +23,9 @@ window.GG_I18N = {
 
   spain: { es: 'España', en: 'Spain', fr: 'Espagne', ar: 'إسبانيا', ru: 'Испания', hi: 'स्पेन' },
 
+  // Shown when a contact is clicked (it is copied, because many computers have no email app set up).
+  copied: { es: 'Copiado:', en: 'Copied:', fr: 'Copié :', ar: 'تم النسخ:', ru: 'Скопировано:', hi: 'कॉपी किया गया:' },
+
   text: {
     en: {
       skip: 'Skip to content', brandSub: 'Bilateral Platform',
