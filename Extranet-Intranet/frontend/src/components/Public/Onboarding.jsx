@@ -7,7 +7,7 @@ import './ReceivedFileUpload.css'
 import './Onboarding.css'
 import { translateServer } from '../../i18n/serverMessages'
 import AssistantWidget from '../Portals/Shared/assistant/AssistantWidget'
-import { COUNTRY_CORRIDOR, countryOptions } from './countries'
+import { COUNTRY_CORRIDOR, countryOptions, guessCountry } from './countries'
 import { PROVIDER_LOGOS } from '../Login/ProviderLogos'
 
 const SIGNUP_ERRORS = {
@@ -57,7 +57,10 @@ function Onboarding() {
 
   const [form, setForm] = useState(() => {
     const corridor = searchParams.get('corridor')
-    return CORRIDOR_COUNTRY[corridor] ? { ...EMPTY, region_corridor: corridor, country: CORRIDOR_COUNTRY[corridor] } : EMPTY
+    if (CORRIDOR_COUNTRY[corridor]) return { ...EMPTY, region_corridor: corridor, country: CORRIDOR_COUNTRY[corridor] }
+    // No region asked anywhere: start from the country the browser suggests; the applicant can change it.
+    const country = guessCountry()
+    return { ...EMPTY, country, region_corridor: COUNTRY_CORRIDOR[country] || EMPTY.region_corridor }
   })
   const [status, setStatus] = useState(null)
   const [busy, setBusy] = useState('')

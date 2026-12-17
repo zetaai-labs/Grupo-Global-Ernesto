@@ -38,3 +38,33 @@ export function countryOptions(language = 'en') {
     ...named.filter((item) => !first.includes(item.code)).sort((a, b) => a.name.localeCompare(b.name, language)),
   ]
 }
+
+// Time zone → country, for the zones most applicants come from. Read from the browser clock: no location
+// permission, no IP lookup, nothing sent anywhere.
+const ZONE_COUNTRY = {
+  'Europe/Madrid': 'ESP', 'Atlantic/Canary': 'ESP', 'Africa/Ceuta': 'ESP', 'Europe/Lisbon': 'PRT', 'Europe/Paris': 'FRA',
+  'Europe/Rome': 'ITA', 'Europe/Berlin': 'DEU', 'Europe/Amsterdam': 'NLD', 'Europe/Brussels': 'BEL', 'Europe/London': 'GBR',
+  'Asia/Kolkata': 'IND', 'Asia/Calcutta': 'IND', 'Asia/Dubai': 'ARE', 'Asia/Riyadh': 'SAU', 'Asia/Qatar': 'QAT',
+  'Asia/Kuwait': 'KWT', 'Asia/Bahrain': 'BHR', 'Asia/Muscat': 'OMN', 'Africa/Casablanca': 'MAR',
+  'Africa/Johannesburg': 'ZAF', 'Africa/Lagos': 'NGA', 'Africa/Nairobi': 'KEN', 'Africa/Cairo': 'EGY',
+  'America/Mexico_City': 'MEX', 'America/Bogota': 'COL', 'America/Argentina/Buenos_Aires': 'ARG', 'America/Sao_Paulo': 'BRA',
+  'America/Santiago': 'CHL', 'America/Lima': 'PER', 'America/New_York': 'USA', 'America/Chicago': 'USA',
+  'America/Denver': 'USA', 'America/Los_Angeles': 'USA', 'America/Toronto': 'CAN', 'America/Vancouver': 'CAN',
+}
+
+/**
+ * A starting country for the registration form, guessed from the browser's time zone, then its language
+ * region (e.g. "es-MX"). Only a default: the applicant can change it. Falls back to Spain.
+ */
+export function guessCountry() {
+  try {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
+    if (ZONE_COUNTRY[zone]) return ZONE_COUNTRY[zone]
+  } catch { /* old browser: try the language */ }
+  const fromAlpha2 = Object.fromEntries(Object.entries(ALPHA2).map(([three, two]) => [two, three]))
+  for (const tag of navigator.languages || [navigator.language]) {
+    const region = String(tag || '').split('-')[1]?.toUpperCase()
+    if (region && fromAlpha2[region]) return fromAlpha2[region]
+  }
+  return 'ESP'
+}

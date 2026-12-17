@@ -9,15 +9,15 @@ import { PROVIDER_LOGOS } from './ProviderLogos'
 import './Access.css'
 
 /**
- * The page before sign-in: Intranet (employees) or Extranet (partners, clients, suppliers,
- * investors, members), then the country or region, then the sign-in page with the matching options.
+ * The page before sign-in: Intranet (employees) or Extranet (partners, clients, suppliers, investors,
+ * members), then the sign-in page with the matching options. No country is asked: after sign-in the
+ * region comes from the account, and the registration form suggests a country from the browser.
  */
 function Access() {
   const t = useT()
   const navigate = useNavigate()
   const saved = readPortalChoice()
   const [workspace, setWorkspace] = useState(saved?.workspace || '')
-  const [region, setRegion] = useState(saved?.region || '')
   const [providers, setProviders] = useState([])
 
   useEffect(() => {
@@ -29,11 +29,10 @@ function Access() {
   const choose = (value) => {
     if (value === workspace) return
     setWorkspace(value)
-    setRegion('')
   }
 
   const go = () => {
-    savePortalChoice(workspace, region)
+    savePortalChoice(workspace, null)
     navigate(`/login?workspace=${workspace}`)
   }
 
@@ -76,23 +75,7 @@ function Access() {
 
       {portal && (
         <section className="access-step" aria-live="polite">
-          <h2>{t('Where are you based?')}</h2>
-          <div className="access-regions" role="radiogroup" aria-label={t('Where are you based?')}>
-            {portal.regions.map(([code, label, badge]) => (
-              <button
-                key={code}
-                type="button"
-                role="radio"
-                aria-checked={region === code}
-                className={`access-region${region === code ? ' is-active' : ''}`}
-                onClick={() => setRegion(code)}
-              >
-                <b aria-hidden="true">{badge}</b> {t(label)}
-              </button>
-            ))}
-          </div>
-
-          <button type="button" className="access-go" disabled={!region} onClick={go}>
+          <button type="button" className="access-go" onClick={go}>
             {t('Continue to sign in')} <span aria-hidden="true">→</span>
           </button>
 
@@ -113,7 +96,7 @@ function Access() {
           {workspace === 'extranet' ? (
             <p className="access-note">
               {t('New company?')}{' '}
-              <Link to={`/onboarding${region && region !== 'GLOBAL' ? `?corridor=${region}` : ''}`}>{t('Register your company')}</Link>
+              <Link to="/onboarding">{t('Register your company')}</Link>
             </p>
           ) : (
             <p className="access-note">{t('Employees get their account from HR.')}</p>
