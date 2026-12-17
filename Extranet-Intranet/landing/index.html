@@ -12,6 +12,7 @@
   <link rel="icon" href="assets/logo-nexus.png" />
   <link rel="stylesheet" href="styles.css" />
   <script src="config.js"></script>
+  <script src="i18n.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -34,10 +35,13 @@
         <button type="button" class="btn btn-primary nav-mobile-signin" data-open-signin data-i18n="signIn">Iniciar sesión</button>
       </nav>
       <div class="nav-actions">
-        <div class="lang" role="group" aria-label="Idioma / Language">
-          <button type="button" data-lang="es" aria-pressed="true">ES</button>
-          <button type="button" data-lang="en" aria-pressed="false">EN</button>
-        </div>
+        <label class="lang">
+          <span class="lang-globe" aria-hidden="true">🌐</span>
+          <span class="lang-code" id="lang-code" aria-hidden="true">ES</span>
+          <select id="lang-select" aria-label="Idioma · Language · Langue · اللغة · Язык · भाषा">
+            <option value="es">Español</option>
+          </select>
+        </label>
         <button type="button" class="btn btn-ghost" data-open-signin data-i18n="signIn">Iniciar sesión</button>
         <a class="btn btn-primary nav-cta" data-app="/onboarding" href="#" data-i18n="joinShort">Únete</a>
         <button type="button" class="nav-burger" aria-label="Menú" aria-expanded="false"><span></span><span></span><span></span></button>
@@ -57,7 +61,7 @@
           <p class="lead reveal" data-i18n="heroLead">Grupo Global es la plataforma bilateral donde miembros verificados encuentran socios, oportunidades de inversión y proyectos en otros países, con un equipo que acompaña cada paso.</p>
           <div class="hero-ctas reveal">
             <a class="btn btn-primary btn-lg" data-app="/onboarding" href="#" data-i18n="heroJoin">Registrar mi empresa</a>
-            <button type="button" class="btn btn-glass btn-lg" data-open-signin><span data-i18n="signIn">Iniciar sesión</span> <span aria-hidden="true">→</span></button>
+            <button type="button" class="btn btn-glass btn-lg" data-open-signin><span data-i18n="signIn">Iniciar sesión</span> <span class="arr" aria-hidden="true">→</span></button>
           </div>
           <ul class="trust reveal">
             <li data-i18n="trust1">✓ Miembros verificados (KYC / AML)</li>
@@ -199,7 +203,7 @@
               <li data-i18n="intra3">RR. HH., fichaje, gastos, proyectos y tareas</li>
               <li data-i18n="intra4">CRM, presupuestos, pedidos y facturación</li>
             </ul>
-            <a class="btn btn-primary" data-app="/login?workspace=intranet" href="#"><span data-i18n="enterIntra">Entrar a la Intranet</span> →</a>
+            <a class="btn btn-primary" data-app="/login?workspace=intranet" href="#"><span data-i18n="enterIntra">Entrar a la Intranet</span> <span class="arr" aria-hidden="true">→</span></a>
           </article>
           <article class="portal portal-alt reveal tilt">
             <p class="portal-tag" data-i18n="extraTag">EXTRANET</p>
@@ -210,7 +214,7 @@
               <li data-i18n="extra3">Sala de inversores confidencial</li>
               <li data-i18n="extra4">Chat y videollamadas con el equipo</li>
             </ul>
-            <a class="btn btn-primary" data-app="/login?workspace=extranet" href="#"><span data-i18n="enterExtra">Entrar a la Extranet</span> →</a>
+            <a class="btn btn-primary" data-app="/login?workspace=extranet" href="#"><span data-i18n="enterExtra">Entrar a la Extranet</span> <span class="arr" aria-hidden="true">→</span></a>
           </article>
         </div>
         <div class="ring-wrap reveal" aria-label="Módulos">

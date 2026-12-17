@@ -8,9 +8,14 @@ Static files only (HTML, CSS, JavaScript, images). There is no build step and no
 
 | File | What it is |
 |---|---|
-| `index.html` | The page (Spanish text; English comes from `app.js`) |
+| `index.html` | The page (Spanish text) |
+| `i18n.js` | The other languages: English, French, Arabic (right to left), Russian, Hindi — the same six as the platform |
 | `styles.css` | Look and layout, in the Grupo Global Nexus colours |
-| `app.js` | Language switch, sign-in chooser, 3D globe, screen stack, module ring, scroll animations |
+| `app.js` | Language dropdown, sign-in chooser, 3D globe, screen stack, module ring, scroll animations |
+
+The page opens in the visitor's browser language if it is one of the six (else Spanish); `?lang=fr` forces one.
+Every platform link carries the chosen language (`?lang=`), so the platform opens in the same language.
+To change a text, edit it in `index.html` (Spanish) and under the same key in `i18n.js`.
 | `config.js` | **Where the buttons go** — the platform address |
 | `assets/` | Client logo and banner (from grupoglobalplataformabilateral.com.es), platform screenshots |
 

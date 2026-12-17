@@ -32,6 +32,12 @@ function applyToDocument(code) {
 
 function initialLanguage() {
   try {
+    // A link can choose the language (?lang=fr), e.g. from the public landing page; it is then remembered.
+    const requested = new URLSearchParams(window.location.search).get('lang')
+    if (CODES.includes(requested)) {
+      window.localStorage.setItem(STORAGE_KEY, requested)
+      return requested
+    }
     const saved = window.localStorage.getItem(STORAGE_KEY)
     if (CODES.includes(saved)) return saved
   } catch {

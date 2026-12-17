@@ -1,4 +1,4 @@
-/* Grupo Global landing page: links to the platform, ES/EN, interactive globe, scroll animations. No libraries. */
+/* Grupo Global landing page: links to the platform, six languages, interactive globe, scroll animations. No libraries. */
 (function () {
   'use strict'
 
@@ -8,119 +8,61 @@
   var $$ = function (selector, root) { return Array.prototype.slice.call((root || document).querySelectorAll(selector)) }
 
   /* ---------- Links into the platform ---------- */
-  $$('[data-app]').forEach(function (link) { link.href = APP_URL + link.getAttribute('data-app') })
+  // Set by linkPlatform() below, with the chosen language.
 
-  /* ---------- Language (Spanish is written in the page; English comes from here) ---------- */
-  var EN = {
-    skip: 'Skip to content', brandSub: 'Bilateral Platform',
-    navWhat: 'What we do', navCorridors: 'Corridors', navPlatform: 'Platform', navJoin: 'How to join', navSecurity: 'Security',
-    signIn: 'Sign in', joinShort: 'Join',
-    heroEyebrow: 'Europe · India · UAE · LATAM · Morocco · Africa',
-    heroTitle: 'We connect companies, investors and institutions <span class="grad">across continents.</span>',
-    heroLead: 'Grupo Global is the bilateral platform where verified members find partners, investment opportunities and projects in other countries, with a team that supports every step.',
-    heroJoin: 'Register my company',
-    trust1: '✓ Verified members (KYC / AML)', trust2: '✓ GDPR compliant', trust3: '✓ 6 languages',
-    liveTitle: 'Active corridor',
-    stat1: 'economic corridors', stat2: 'languages on the platform', stat3: 'business modules', stat4: 'steps to join',
-    whatKicker: 'What we do', whatTitle: 'A bridge of trust for doing business in another country',
-    whatLead: 'The relationship between Europe, India, the UAE, Latin America and Morocco is entering a new stage. There are many projects and forums, but information is fragmented. Grupo Global brings them together in one ecosystem.',
-    p1Title: 'Connect', p1Text: 'B2B meetings and partner recommendations by sector, country and type of company.',
-    p2Title: 'Verify', p2Text: 'Every member goes through a document and anti-money-laundering review before joining. No unauthorised intermediaries.',
-    p3Title: 'Invest', p3Text: 'Confidential rooms for investors and funds, with encrypted documents and controlled access.',
-    p4Title: 'Grow', p4Text: 'Projects and tenders, events and trade missions, training with certificates.',
-    corKicker: 'Corridors', corTitle: 'Many shores, one ecosystem',
-    corLead: 'Each region brings its agenda, its projects and its institutional network. The platform connects them, with headquarters in Spain.',
-    cEU: 'Spain / EU', cIN: 'India', cAE: 'UAE / Dubai', cLA: 'Latin America', cUS: 'USA & Canada', cMA: 'Morocco', cAF: 'Africa',
-    platKicker: 'The platform', platTitle: 'Two spaces, one secure platform',
-    platLead: 'The Grupo Global team works in the Intranet. Partners, clients, suppliers and investors use the Extranet.',
-    intraTag: 'INTRANET', intraTitle: 'For the Grupo Global team',
-    intra1: 'Cloud folders, secure links and recycle bin', intra2: 'Team chat, video calls and calendar',
-    intra3: 'HR, attendance, expenses, projects and tasks', intra4: 'CRM, quotes, orders and invoicing',
-    enterIntra: 'Enter the Intranet',
-    extraTag: 'EXTRANET', extraTitle: 'For partners, clients, suppliers and investors',
-    extra1: 'Company profile and directory of verified members', extra2: 'Shared documents and file submissions',
-    extra3: 'Confidential investor room', extra4: 'Chat and video calls with the team',
-    enterExtra: 'Enter the Extranet',
-    joinKicker: 'How to join', joinTitle: 'Three steps, no hassle',
-    joinLead: 'Start in two minutes. You can finish later from the private link we email you.',
-    s1Title: 'Register', s1Text: 'Company details and the contact person. Also with Google or Microsoft.',
-    s2Title: 'Documents', s2Text: 'Upload the legal documents. An individual delegate only needs their ID and the delegation letter.',
-    s3Title: 'Review and access', s3Text: 'Our Compliance Office reviews and approves. You receive your access by email.',
-    sec1: 'Energy', sec2: 'Infrastructure', sec3: 'Agri-food', sec4: 'Technology', sec5: 'Tourism', sec6: 'Green finance',
-    sec7: 'Real estate', sec8: 'Healthcare', sec9: 'Cybersecurity', sec10: 'Cross-border trade', sec11: 'Logistics',
-    secKicker: 'Security and compliance', secTitle: 'Trust, by design',
-    secLead: 'Institutions and large companies demand guarantees. The platform was built with European rules as the starting point.',
-    g1Title: 'GDPR', g1Text: 'Rights of access, rectification, erasure and objection, with data export.',
-    g2Title: 'KYC / AML', g2Text: 'Company verification and screening of politically exposed persons.',
-    g3Title: 'Two-step sign-in', g3Text: 'Authenticator codes and passkeys for sensitive accounts.',
-    g4Title: 'Encryption', g4Text: 'Encrypted files and messages; the investor room has its own keys.',
-    g5Title: 'Audit trail', g5Text: 'Who did what and when, protected against tampering.',
-    g6Title: 'Code of Ethics', g6Text: 'Rules of conduct for every member, with a clear disciplinary regime.',
-    soon: 'COMING SOON', newsTitle: 'The audiovisual hub of the bilateral agenda',
-    newsLead: 'News, interviews and programmes on economic diplomacy and investment between Europe, Latin America, the UAE and Morocco. Not a general channel: the medium of the agenda where international investment is decided.',
-    n1: 'Daily news', n1t: 'Investment, economic diplomacy and bilateral innovation.',
-    n2: 'Interviews', n2t: 'CEOs, ministers, ambassadors and multilateral bodies.',
-    n3: 'Sector programmes', n3t: 'Energy, infrastructure, agri-food, technology and tourism.',
-    n4: 'Live summits', n4t: 'Forums and trade missions streamed with analysis.',
-    ctaTitle: 'Let’s build the corridor together',
-    ctaLead: 'We are looking for institutional, business and technology allies who want to grow across continents.',
-    a1: 'Institutions', a2: 'Governments', a3: 'Companies', a4: 'Investors', a5: 'Chambers of Commerce', a6: 'Universities',
-    ctaJoin: 'I want to become a member',
-    footText: 'Connecting Europe, India and the world. Headquartered in Spain.',
-    footPlatform: 'Platform', footLegal: 'Legal', privacy: 'Privacy policy', terms: 'Terms of use', cookies: 'Cookie policy',
-    footTech: 'Technology: Zeta AI Labs',
-    chooseTitle: 'Where do you want to go?', chooseLead: 'Choose your space. We take you straight to sign-in.',
-    chooseIntra: 'I am on the Grupo Global team', chooseIntraText: 'Employees, delegates and management',
-    chooseExtra: 'I am a partner, client, supplier or investor', chooseExtraText: 'Verified member companies',
-    noAccount: 'Not a member yet?',
-    navAbout: 'About us',
-    nexTitle: 'The knot that joins three worlds: people, companies and institutions',
-    nexLead: 'Our symbol is three interlaced bonds. None works alone: the strength is in the union. That is how we work across continents.',
-    v1Title: 'Foundation', v1Text: 'Long-term, transparent relationships that respect every culture.',
-    v2Title: 'Security and compliance', v2Text: 'Every member verified; every piece of data protected under European rules.',
-    v3Title: 'Data sovereignty', v3Text: 'Our members’ information stays under our control, on our own infrastructure.',
-    shot1: '1 · Choose your space', shot2: '2 · Sign in', shot3: '3 · Register a company',
-    ringTitle: 'Everything your team needs, in one place',
-  }
-
-  var CORRIDORS = {
-    eu: { flag: 'EU', es: ['España / Unión Europea', 'Sede de Grupo Global. Fondos europeos NextGen, regulación, innovación, transición energética y relaciones comerciales con terceros mercados.', ['Fondos europeos', 'Innovación', 'Transición energética', 'Comercio exterior']],
-      en: ['Spain / European Union', 'Grupo Global headquarters. NextGenEU funds, regulation, innovation, the energy transition and trade with third markets.', ['EU funds', 'Innovation', 'Energy transition', 'Foreign trade']] },
-    in: { flag: 'IN', es: ['India', 'Corredor prioritario con Europa: tecnología, software y licencias, turismo India–España e inversión, con una red de representantes autorizados y verificación contra el fraude.', ['Tecnología', 'Software y licencias', 'Turismo', 'Inversión']],
-      en: ['India', 'Priority corridor with Europe: technology, software and licences, India–Spain tourism and investment, with a network of authorised representatives and anti-fraud checks.', ['Technology', 'Software & licences', 'Tourism', 'Investment']] },
-    ae: { flag: 'AE', es: ['Emiratos Árabes / Dubái', 'Fondos soberanos, logística global, centros financieros, diversificación económica e innovación tecnológica.', ['Fondos soberanos', 'Logística', 'Finanzas', 'Innovación']],
-      en: ['United Arab Emirates / Dubai', 'Sovereign funds, global logistics, financial hubs, economic diversification and technological innovation.', ['Sovereign funds', 'Logistics', 'Finance', 'Innovation']] },
-    la: { flag: 'LA', es: ['América Latina', 'Oportunidades de inversión, nearshoring, proyectos de infraestructura, minería sostenible y agroindustria.', ['Nearshoring', 'Infraestructuras', 'Minería sostenible', 'Agroindustria']],
-      en: ['Latin America', 'Investment opportunities, nearshoring, infrastructure projects, sustainable mining and agribusiness.', ['Nearshoring', 'Infrastructure', 'Sustainable mining', 'Agribusiness']] },
-    us: { flag: 'US', es: ['Estados Unidos y Canadá', 'Mercados en expansión para la red de Grupo Global: empresas, inversores y alianzas tecnológicas en Norteamérica.', ['Inversión', 'Tecnología', 'Alianzas']],
-      en: ['United States & Canada', 'Growing markets for the Grupo Global network: companies, investors and technology alliances in North America.', ['Investment', 'Technology', 'Alliances']] },
-    ma: { flag: 'MA', es: ['Marruecos', 'Puerta de África: zonas francas, energías renovables, automoción e industria agroalimentaria.', ['Zonas francas', 'Renovables', 'Automoción', 'Agroalimentación']],
-      en: ['Morocco', 'Gateway to Africa: free zones, renewable energy, automotive and the agri-food industry.', ['Free zones', 'Renewables', 'Automotive', 'Agri-food']] },
-    af: { flag: 'AF', es: ['África', 'Mercados en crecimiento en comercio, infraestructuras, energía y agroindustria, conectados a través de Marruecos y de la red de delegaciones.', ['Comercio', 'Infraestructuras', 'Energía', 'Agroindustria']],
-      en: ['Africa', 'Growing markets in trade, infrastructure, energy and agribusiness, connected through Morocco and the delegation network.', ['Trade', 'Infrastructure', 'Energy', 'Agribusiness']] },
-  }
+  /* ---------- Language (Spanish is written in the page; the others come from i18n.js) ---------- */
+  var I18N = window.GG_I18N
+  var LANGS = I18N.languages.map(function (l) { return l.code })
+  var FLAGS = { eu: 'EU', in: 'IN', ae: 'AE', la: 'LA', us: 'US', ma: 'MA', af: 'AF' }
+  var CORRIDORS = I18N.corridors
+  var MODULES = I18N.modules
 
   var ES = {}
   $$('[data-i18n]').forEach(function (el) { ES[el.getAttribute('data-i18n')] = el.innerHTML })
-  var lang = 'es'
-  try { lang = localStorage.getItem('gg_lang') || '' } catch (e) { /* private mode */ }
-  if (lang !== 'es' && lang !== 'en') lang = /^es\b/i.test(navigator.language || '') ? 'es' : 'en'
+
+  function pickLanguage() {
+    var asked = new URLSearchParams(window.location.search).get('lang')
+    if (LANGS.indexOf(asked) >= 0) return asked
+    try { var saved = localStorage.getItem('gg_lang'); if (LANGS.indexOf(saved) >= 0) return saved } catch (e) { /* private mode */ }
+    var browser = (navigator.languages || [navigator.language || '']).map(function (l) { return String(l).slice(0, 2).toLowerCase() })
+    for (var i = 0; i < browser.length; i++) if (LANGS.indexOf(browser[i]) >= 0) return browser[i]
+    return 'es'
+  }
+  var lang = pickLanguage()
+
+  // The platform opens in the same language (it reads ?lang=).
+  function linkPlatform() {
+    $$('[data-app]').forEach(function (link) {
+      var path = link.getAttribute('data-app')
+      link.href = APP_URL + path + (path.indexOf('?') >= 0 ? '&' : '?') + 'lang=' + lang
+    })
+  }
+
+  var langSelect = $('#lang-select')
+  langSelect.innerHTML = I18N.languages.map(function (l) {
+    return '<option value="' + l.code + '" lang="' + l.code + '">' + l.name + '</option>'
+  }).join('')
+  langSelect.addEventListener('change', function () { setLang(langSelect.value) })
 
   function setLang(next) {
     lang = next
     try { localStorage.setItem('gg_lang', next) } catch (e) { /* private mode */ }
+    var info = I18N.languages.filter(function (l) { return l.code === next })[0]
     document.documentElement.lang = next
+    document.documentElement.dir = info.dir || 'ltr'
+    var dict = I18N.text[next] || {}
     $$('[data-i18n]').forEach(function (el) {
       var key = el.getAttribute('data-i18n')
-      el.innerHTML = next === 'en' && EN[key] ? EN[key] : ES[key]
+      el.innerHTML = next !== 'es' && dict[key] ? dict[key] : ES[key]
     })
-    $$('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === next)) })
-    document.title = next === 'en' ? 'Grupo Global · Bilateral Platform' : 'Grupo Global · Plataforma Bilateral'
+    langSelect.value = next
+    $('#lang-code').textContent = info.short
+    document.title = I18N.title[next]
+    linkPlatform()
     showCorridor(currentCorridor, false)
     showRoute(routeIndex)
     renderRing()
   }
-  $$('.lang button').forEach(function (b) { b.addEventListener('click', function () { setLang(b.getAttribute('data-lang')) }) })
 
   /* ---------- Navigation ---------- */
   var nav = $('.nav')
@@ -230,7 +172,7 @@
     var data = CORRIDORS[key][lang]
     $('#corridor-name').textContent = data[0]
     $('#corridor-desc').textContent = data[1]
-    $('#corridor-flag').textContent = CORRIDORS[key].flag
+    $('#corridor-flag').textContent = FLAGS[key]
     $('#corridor-tags').innerHTML = data[2].map(function (tag) { return '<li>' + tag + '</li>' }).join('')
     $$('.corridor-tab').forEach(function (tab) {
       var on = tab.getAttribute('data-corridor') === key
@@ -253,7 +195,7 @@
   var routeIndex = 0
   function showRoute(index) {
     var key = ROUTES[index]
-    var spain = lang === 'en' ? 'Spain' : 'España'
+    var spain = I18N.spain[lang]
     var data = CORRIDORS[key][lang]
     $('#route-from').textContent = spain
     $('#route-to').textContent = data[0].split(' / ')[0]
@@ -268,10 +210,6 @@
   }
 
   /* ---------- 3D ring of platform modules ---------- */
-  var MODULES = {
-    es: ['Carpetas en la nube', 'Chat del equipo', 'Videollamadas', 'Calendario', 'CRM', 'Proyectos', 'RR. HH. y fichaje', 'Facturación', 'Eventos', 'Formación', 'Sala de inversores', 'Auditoría', 'Firma de NDA', 'Directorio de miembros'],
-    en: ['Cloud folders', 'Team chat', 'Video calls', 'Calendar', 'CRM', 'Projects', 'HR & attendance', 'Invoicing', 'Events', 'Training', 'Investor room', 'Audit trail', 'NDA signing', 'Member directory'],
-  }
   function renderRing() {
     var ring = $('#ring')
     if (!ring) return
