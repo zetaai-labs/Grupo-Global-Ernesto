@@ -41,13 +41,13 @@ describe('Paid membership', () => {
     assert.ok(res.body.data.survey.some((question) => question.key === 'interests'))
   })
 
-  it('requires a plan and an invoicing address from new members, but no survey', async () => {
+  it('needs no plan; when a plan is chosen, it needs an invoicing address', async () => {
     const noSurvey = await request(app).post('/api/public/onboarding').send({ ...company('ns'), membership_plan_code: 'MEMBERSHIP_1Y', billing_address: 'MG Road 12, Bengaluru 560001, India' })
     assert.equal(noSurvey.status, 201, noSurvey.body.message)
     const wrongAnswer = await request(app).post('/api/public/onboarding').send({ ...company('a'), survey: { ...SURVEY, company_size: '7' }, membership_plan_code: 'MEMBERSHIP_1Y', billing_address: 'MG Road 12, Bengaluru 560001, India' })
     assert.equal(wrongAnswer.status, 400)
-    const noPlan = await request(app).post('/api/public/onboarding').send({ ...company('a'), survey: SURVEY, billing_address: 'MG Road 12, Bengaluru 560001, India' })
-    assert.equal(noPlan.status, 400)
+    const noPlan = await request(app).post('/api/public/onboarding').send({ ...company('np'), survey: SURVEY })
+    assert.equal(noPlan.status, 201, noPlan.body.message)
     const noAddress = await request(app).post('/api/public/onboarding').send({ ...company('a'), survey: SURVEY, membership_plan_code: 'MEMBERSHIP_1Y' })
     assert.equal(noAddress.status, 400)
     const partnerWithoutContact = await request(app).post('/api/public/onboarding').send({ ...company('a'), survey: SURVEY, membership_track: 'EXISTING_PARTNER' })
@@ -121,8 +121,9 @@ describe('Paid membership', () => {
 
   it('keeps the free investor track for investors only', async () => {
     const company2 = await request(app).post('/api/public/onboarding').send({ ...company('ci'), survey: SURVEY, membership_track: 'INVESTOR' })
-    assert.equal(company2.status, 400, 'a company asking for the investor track is treated as a paying member')
-    assert.match(company2.body.message, /plan/i)
+    assert.equal(company2.status, 201, company2.body.message)
+    const detail = await request(app).get(`/api/organizations/${company2.body.data.org_id}`).set(auth(admin))
+    assert.equal(detail.body.data.application.membership_track, 'MEMBER', 'a company asking for the investor track is treated as a member')
   })
 
   it('lets the new member see and pay the invoice', async () => {

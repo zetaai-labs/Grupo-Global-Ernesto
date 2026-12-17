@@ -17,7 +17,7 @@ const uploadAll = async (token) => {
 }
 
 describe('Simple company registration', () => {
-  it('registers with only the company and contact, then asks for the membership before sending', async () => {
+  it('registers with only the company and contact, and sends after the documents (no plan, no fee)', async () => {
     const stamp = Date.now()
     const registered = await request(app).post('/api/public/onboarding').send(company('CLIENT', stamp))
     assert.equal(registered.status, 201, registered.body.message)
@@ -26,13 +26,12 @@ describe('Simple company registration', () => {
     try {
       const status = await request(app).get(`/api/public/onboarding/${token}`)
       assert.equal(status.body.data.membership.track, 'MEMBER')
-      assert.match(status.body.data.membership.missing, /plan/)
+      assert.equal(status.body.data.membership.missing, null, 'no plan is asked')
+
+      const early = await request(app).post(`/api/public/onboarding/${token}/submit`)
+      assert.equal(early.body.data.passed, false, 'the automatic checks fail without the documents')
 
       await uploadAll(token)
-      const early = await request(app).post(`/api/public/onboarding/${token}/submit`)
-      assert.equal(early.status, 409, 'cannot be sent before the membership step')
-      assert.match(early.body.message, /membership/i)
-
       const incomplete = await request(app).put(`/api/public/onboarding/${token}/membership`)
         .send({ membership_track: 'MEMBER', membership_plan_code: 'MEMBERSHIP_1Y', billing_address: 'Calle Mayor 1, 28013 Madrid, Spain', survey: { company_size: '7' } })
       assert.equal(incomplete.status, 400, 'an unknown survey answer is refused')

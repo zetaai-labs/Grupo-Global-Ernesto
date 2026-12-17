@@ -3,7 +3,6 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import api from '../../api/client'
 import { useLanguage, useT } from '../../i18n'
 import LanguageSwitch from '../../i18n/LanguageSwitch'
-import OnboardingMembership from './OnboardingMembership'
 import './ReceivedFileUpload.css'
 import './Onboarding.css'
 import { translateServer } from '../../i18n/serverMessages'
@@ -37,25 +36,16 @@ const DELEGATE_LABELS = {
   LEGAL_REPRESENTATION: 'Signed delegation letter from Grupo Global',
   DIRECTOR_ID: 'Identity document (DNI or passport)',
 }
-// Three steps for the applicant. The server keeps its five stages (1 register, 2–3 membership, documents and
-// automatic checks, 4–5 screening and approval); this maps them onto what the applicant does.
-const STAGES = ['Register', 'Membership & documents', 'Compliance review']
+// Three steps for the applicant. The server keeps its five stages (1 register, 2–3 documents and automatic
+// checks, 4–5 screening and approval); this maps them onto what the applicant does. No membership plan or
+// fee is asked (17 Dec 2026: the fees are not confirmed by the client).
+const STAGES = ['Register', 'Documents', 'Compliance review']
 const applicantStep = (stage) => (stage <= 1 ? 1 : stage <= 3 ? 2 : 3)
 // Registering asks only for the company and the contact; everything else comes after, on the private page.
 const EMPTY = {
   legal_name: '', tax_id: '', pic_code: '', country: 'ESP', region_corridor: 'SPAIN_EU', org_type: 'CLIENT',
   contact_name: '', contact_email: '', contact_phone: '', privacy_accepted: false,
 }
-
-/** The membership step's form, filled from what the application already holds. */
-const membershipForm = (status) => ({
-  org_type: status.org_type,
-  membership_track: status.membership?.track === 'EXISTING_PARTNER' ? 'EXISTING_PARTNER' : 'MEMBER',
-  membership_plan_code: status.membership?.plan_code || '',
-  billing_address: status.membership?.billing_address || '',
-  survey: status.membership?.survey || {},
-  sectors: status.membership?.sectors || [],
-})
 
 /** Public KYC/KYB onboarding (Schema Document §2.4): steps 1–3 for applicants, no account required. */
 function Onboarding() {
@@ -76,8 +66,6 @@ function Onboarding() {
   const [verified, setVerified] = useState(null)
   const [notice, setNotice] = useState('')
   const [otherCountry, setOtherCountry] = useState(false)
-  const [membership, setMembership] = useState(null)
-  const [editMembership, setEditMembership] = useState(false)
 
   const loadStatus = useCallback(async () => {
     if (!token) return
@@ -85,7 +73,6 @@ function Onboarding() {
       const response = await api.get(`/public/onboarding/${token}`)
       const data = response.data?.data
       setStatus(data)
-      setMembership((current) => current || (data ? membershipForm(data) : null))
     } catch (err) {
       setError(err.response?.data?.message || 'Application not found. Check your link.')
     }
@@ -163,29 +150,6 @@ function Onboarding() {
     }
   }
 
-  const saveMembership = async (event) => {
-    event.preventDefault()
-    setBusy('membership')
-    setError('')
-    const paying = membership.org_type !== 'INVESTOR' && membership.membership_track === 'MEMBER'
-    try {
-      await api.put(`/public/onboarding/${token}/membership`, {
-        membership_track: membership.org_type === 'INVESTOR' ? 'INVESTOR' : membership.membership_track,
-        membership_plan_code: paying ? membership.membership_plan_code || null : null,
-        billing_address: paying ? membership.billing_address : null,
-        survey: Object.fromEntries(Object.entries(membership.survey).filter(([, value]) => (Array.isArray(value) ? value.length : String(value).trim()))),
-        sectors: membership.sectors,
-      })
-      setEditMembership(false)
-      setNotice(t('Membership saved.'))
-      await loadStatus()
-    } catch (err) {
-      setError(t(err.response?.data?.message || 'Could not save the membership.'))
-    } finally {
-      setBusy('')
-    }
-  }
-
   const submit = async () => {
     setBusy('submit')
     setError('')
@@ -218,13 +182,10 @@ function Onboarding() {
   // Only the documents this applicant must send are shown; optional papers can be sent later to Compliance.
   const documentRows = DOCUMENTS.filter(([code]) => requiredCodes.has(code)).map(([code, label]) => [code, (individual && DELEGATE_LABELS[code]) || label, true])
   const missingDocs = documentRows.filter(([code, , required]) => required && !uploaded.has(code))
-  const membershipMissing = status?.membership?.missing || null
   const todo = [
-    { id: 'onboarding-membership', done: !membershipMissing, label: status?.org_type === 'INVESTOR' ? t('About your company (optional)') : t('Choose your membership') },
     { id: 'onboarding-documents', done: !missingDocs.length, label: t('Upload the required documents ({count})', { count: requiredCodes.size }) },
   ]
-  const ready = !membershipMissing && !missingDocs.length
-  const showMembershipForm = canEdit && membership && (membershipMissing || editMembership)
+  const ready = !missingDocs.length
 
   return (
     <main className="public-upload-page onboarding-page">
@@ -335,25 +296,6 @@ function Onboarding() {
                 </ul>
               </div>
             )}
-
-            <section id="onboarding-membership" className="onboarding-step">
-              <h2>{status.org_type === 'INVESTOR' ? t('About your company') : t('Membership')}</h2>
-              {showMembershipForm ? (
-                <form onSubmit={saveMembership} className="onboarding-form">
-                  <OnboardingMembership form={membership} setForm={setMembership} />
-                  <button type="submit" className="primary-action" disabled={busy === 'membership'}>
-                    {busy === 'membership' ? t('Saving…') : t('Save')}
-                  </button>
-                </form>
-              ) : (
-                <p className="onboarding-done">
-                  ✓ {status.org_type === 'INVESTOR'
-                    ? t('Investors and funds join free of charge.')
-                    : status.membership?.track === 'EXISTING_PARTNER' ? t('Existing Grupo Global partner (no fee).') : t('Membership chosen.')}
-                  {canEdit && <button type="button" className="onboarding-link" onClick={() => setEditMembership(true)}>{t('Change')}</button>}
-                </p>
-              )}
-            </section>
 
             <h2 id="onboarding-documents">{t('Legal documents')}</h2>
             <ul className="onboarding-docs">

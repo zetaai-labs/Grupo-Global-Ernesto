@@ -151,7 +151,9 @@ export async function publicRegister(req, res) {
  */
 async function checkMembership({ membership_track: track, membership_plan_code: planCode, billing_address: address, survey: answers }) {
   const survey = checkSurvey(answers, track)
-  if (track === 'MEMBER') {
+  // Registration asks for no plan (17 Dec 2026: the fees are not confirmed). A plan stays possible, and when
+  // one is chosen the invoicing address is still needed for the invoice issued on approval.
+  if (track === 'MEMBER' && planCode) {
     const plan = (await membershipPlans()).find((item) => item.code === planCode)
     if (!plan) return { error: 'Choose a membership plan.' }
     if (!address || address.trim().length < 10) return { error: 'Enter the full invoicing address.' }
@@ -206,7 +208,7 @@ export async function publicSaveMembership(req, res) {
     )
     await client.query(
       'UPDATE organizations SET billing_address = $2, sectors = COALESCE($3, sectors) WHERE org_id = $1',
-      [app.org_id, data.membership_track === 'MEMBER' ? data.billing_address.trim() : null, data.sectors || null],
+      [app.org_id, data.membership_track === 'MEMBER' ? data.billing_address?.trim() || null : null, data.sectors || null],
     )
   })
   await writeAudit(null, 'KYC_MEMBERSHIP_SAVED', 'organizations', app.org_id, { track: data.membership_track, plan: checked.plan?.code || null })
