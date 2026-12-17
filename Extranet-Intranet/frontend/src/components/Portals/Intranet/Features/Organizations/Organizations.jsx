@@ -24,6 +24,13 @@ const DOC_LABELS = {
   OPERATING_LICENSE: 'Operating licence',
   OTHER: 'Other',
 }
+// An individual delegate (personal DNI/NIE) files their ID and the signed delegation letter in these two slots.
+const DELEGATE_LABELS = {
+  LEGAL_REPRESENTATION: 'Signed delegation letter from Grupo Global',
+  DIRECTOR_ID: 'Identity document (DNI or passport)',
+}
+const isIndividual = (required) => Array.isArray(required) && !required.includes('INCORPORATION_CERTIFICATE')
+const docLabels = (required) => (isIndividual(required) ? { ...DOC_LABELS, ...DELEGATE_LABELS } : DOC_LABELS)
 const TYPE_LABELS = {
   PARENT: 'Parent entity',
   BUSINESS_UNIT: 'Business unit',
@@ -306,11 +313,14 @@ function Organizations() {
 
               <section>
                 <h3>{t('Legal documents')}</h3>
+                {isIndividual(selected.required_documents) && (
+                  <p className="org-muted">{t('Individual delegate: upload their identity document and the signed delegation letter.')}</p>
+                )}
                 {selected.documents.length ? (
                   <ul className="org-docs">
                     {selected.documents.map((doc) => (
                       <li key={doc.document_id}>
-                        <span><strong>{t(DOC_LABELS[doc.doc_type] || doc.doc_type)}</strong><small>{doc.original_name}</small></span>
+                        <span><strong>{t(docLabels(selected.required_documents)[doc.doc_type] || doc.doc_type)}</strong><small>{doc.original_name}</small></span>
                         {isCompliance && (
                           <button type="button" onClick={() => downloadFromApi(`/organizations/${selected.org_id}/documents/${doc.document_id}/download`, doc.original_name).catch(() => setNotice('Could not download this document.'))}>
                             {t('Download')}
@@ -323,7 +333,7 @@ function Organizations() {
                 {isCompliance && pending && (
                   <form className="org-upload" onSubmit={uploadDocument}>
                     <select value={upload.doc_type} onChange={(e) => setUpload({ ...upload, doc_type: e.target.value })} aria-label={t('Document type')}>
-                      {Object.entries(DOC_LABELS).map(([code, label]) => <option key={code} value={code}>{t(label)}</option>)}
+                      {Object.entries(docLabels(selected.required_documents)).map(([code, label]) => <option key={code} value={code}>{t(label)}</option>)}
                     </select>
                     <input type="file" onChange={(e) => setUpload({ ...upload, file: e.target.files?.[0] || null })} aria-label={t('File')} />
                     <button type="submit">{t('Upload')}</button>

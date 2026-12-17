@@ -65,6 +65,24 @@ export function validateTaxId(country, rawTaxId) {
   }
 }
 
+// An individual delegate (a person with a Spanish DNI or NIE, not a company) has no certificate of
+// incorporation. They prove who they are (ID) and that Grupo Global appointed them (signed delegation letter,
+// filed as LEGAL_REPRESENTATION). AML/PEP screening and the final approval still apply to them.
+const PERSONAL_TAX_IDS = ['Spanish NIF/DNI', 'Spanish NIE']
+export const INDIVIDUAL_DELEGATE_DOCUMENTS = ['DIRECTOR_ID', 'LEGAL_REPRESENTATION']
+
+/** True for a delegation registered by a person (personal DNI/NIE) rather than a company. */
+export function isIndividualDelegate(org) {
+  if (org?.org_type !== 'DELEGATION_NODE') return false
+  const tax = validateTaxId(org.country, org.tax_id)
+  return tax.ok && PERSONAL_TAX_IDS.includes(tax.rule)
+}
+
+/** The documents this organisation must upload before automatic validation can pass. */
+export function requiredDocuments(org) {
+  return isIndividualDelegate(org) ? INDIVIDUAL_DELEGATE_DOCUMENTS : REQUIRED_DOCUMENTS
+}
+
 /** EU Participant Identification Code: 9 digits. */
 export function validatePic(pic) {
   if (!pic) return { ok: true, skipped: true }
@@ -84,7 +102,9 @@ export async function runAutoValidation(orgId) {
 
   const docs = await query('SELECT DISTINCT doc_type FROM kyc_documents WHERE org_id = $1', [orgId])
   const present = new Set(docs.rows.map((row) => row.doc_type))
-  const missingDocuments = REQUIRED_DOCUMENTS.filter((type) => !present.has(type))
+  const required = requiredDocuments(org)
+  const individual = isIndividualDelegate(org)
+  const missingDocuments = required.filter((type) => !present.has(type))
 
   const tax = validateTaxId(org.country, org.tax_id)
   const pic = validatePic(org.pic_code)
@@ -112,14 +132,15 @@ export async function runAutoValidation(orgId) {
      FROM org_people WHERE org_id = $1 AND erased_at IS NULL`,
     [orgId],
   )
-  if (!people.rows[0].managers) warnings.push('No director or legal representative declared.')
-  if (!people.rows[0].owners && org.org_type !== 'BUSINESS_UNIT') warnings.push('No beneficial owner declared (owners of more than 25%).')
+  // A person acting on their own has no directors or owners to declare.
+  if (!individual && !people.rows[0].managers) warnings.push('No director or legal representative declared.')
+  if (!individual && !people.rows[0].owners && org.org_type !== 'BUSINESS_UNIT') warnings.push('No beneficial owner declared (owners of more than 25%).')
 
   const passed = issues.length === 0
   const details = {
     tax_id: { value: tax.normalized, valid: tax.ok, rule: tax.rule },
     pic: pic.skipped ? { provided: false } : { value: org.pic_code, valid: pic.ok },
-    documents: { required: REQUIRED_DOCUMENTS, missing: missingDocuments },
+    documents: { required, missing: missingDocuments, individual_delegate: individual },
     duplicate_tax_id: duplicate.rowCount > 0,
     vies,
     registry_lookup: vies.status === 'OFF' ? 'Format only (VIES is switched off)' : `VIES: ${vies.status}`,

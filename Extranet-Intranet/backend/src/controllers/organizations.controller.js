@@ -15,6 +15,7 @@ import { clearSignupProfile, readSignupProfile } from './oidc.controller.js'
 import { MEMBERSHIP_SURVEY, checkSurvey, membershipPlans, startMembership } from '../services/membership.service.js'
 import {
   REQUIRED_DOCUMENTS,
+  requiredDocuments,
   SCREENING_CHECKS,
   ROLE_FOR_ORG_TYPE,
   NDA_VERSION,
@@ -66,7 +67,7 @@ function fail(res, status, message) {
 
 async function applicationByToken(token) {
   const { rows } = await query(
-    `SELECT a.*, o.legal_name, o.verification_status, o.onboarding_stage, o.org_type, o.country, o.region_corridor,
+    `SELECT a.*, o.legal_name, o.verification_status, o.onboarding_stage, o.org_type, o.country, o.tax_id, o.region_corridor,
             o.billing_address, o.sectors
      FROM kyc_applications a JOIN organizations o ON o.org_id = a.org_id
      WHERE a.access_token_hash = $1`,
@@ -245,7 +246,7 @@ export async function publicStatus(req, res) {
       verification_status: app.verification_status,
       onboarding_stage: app.onboarding_stage,
       submitted_at: app.submitted_at,
-      required_documents: REQUIRED_DOCUMENTS,
+      required_documents: requiredDocuments(app),
       documents: docs.rows,
       people: (await query(
         `SELECT person_id, full_name, person_role, ownership_pct, nationality, birth_year, added_by_applicant
@@ -416,7 +417,7 @@ export async function getOrganization(req, res) {
       screening: await latestScreening(req.params.id),
       ndas: ndas.rows,
       members: members.rows,
-      required_documents: REQUIRED_DOCUMENTS,
+      required_documents: requiredDocuments(org.rows[0]),
       automatic_screening: amlConfigured(),
       people: (await query(
         `SELECT person_id, full_name, person_role, ownership_pct, nationality, birth_year, last_screening, screened_at, added_by_applicant, erased_at

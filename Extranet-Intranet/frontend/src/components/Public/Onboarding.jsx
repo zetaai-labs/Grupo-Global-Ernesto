@@ -34,6 +34,11 @@ const DOCUMENTS = [
   ['DIRECTOR_ID', 'Director identity document', true],
   ['OPERATING_LICENSE', 'Operating licence', false],
 ]
+// An individual delegate (personal DNI/NIE) has no company papers: the server then asks only for these two.
+const DELEGATE_LABELS = {
+  LEGAL_REPRESENTATION: 'Signed delegation letter from Grupo Global',
+  DIRECTOR_ID: 'Identity document (DNI or passport)',
+}
 const SECTORS = SECTOR_OPTIONS
 const STAGES = ['Register', 'Membership & documents', 'Automatic checks', 'Compliance review', 'Access']
 // Registering asks only for the company and the contact; everything else comes after, on the private page.
@@ -223,11 +228,15 @@ function Onboarding() {
   const uploaded = new Set((status?.documents || []).map((doc) => doc.doc_type))
   const canEdit = status && status.verification_status === 'PENDING' && status.onboarding_stage <= 3
   // What is left before the application can be sent, in plain words.
-  const missingDocs = DOCUMENTS.filter(([code, , required]) => required && !uploaded.has(code))
+  // The server decides which documents this applicant needs (fewer for an individual delegate).
+  const requiredCodes = new Set(status?.required_documents || DOCUMENTS.filter(([, , required]) => required).map(([code]) => code))
+  const individual = !requiredCodes.has('INCORPORATION_CERTIFICATE')
+  const documentRows = DOCUMENTS.map(([code, label]) => [code, (individual && DELEGATE_LABELS[code]) || label, requiredCodes.has(code)])
+  const missingDocs = documentRows.filter(([code, , required]) => required && !uploaded.has(code))
   const membershipMissing = status?.membership?.missing || null
   const todo = [
     { id: 'onboarding-membership', done: !membershipMissing, label: status?.org_type === 'INVESTOR' ? t('About your company (optional)') : t('Choose your membership') },
-    { id: 'onboarding-documents', done: !missingDocs.length, label: t('Upload the 3 required documents') },
+    { id: 'onboarding-documents', done: !missingDocs.length, label: t('Upload the required documents ({count})', { count: requiredCodes.size }) },
     { id: 'onboarding-people', done: (status?.people || []).length > 0, label: t('Add your directors and owners'), optional: true },
   ]
   const ready = !membershipMissing && !missingDocs.length
@@ -372,7 +381,7 @@ function Onboarding() {
 
             <h2 id="onboarding-documents">{t('Legal documents')}</h2>
             <ul className="onboarding-docs">
-              {DOCUMENTS.map(([code, label, required]) => (
+              {documentRows.map(([code, label, required]) => (
                 <li key={code} className={uploaded.has(code) ? 'uploaded' : ''}>
                   <span>
                     <strong>{uploaded.has(code) ? '✓ ' : ''}{t(label)}</strong>
