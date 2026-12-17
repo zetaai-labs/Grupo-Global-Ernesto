@@ -34,8 +34,8 @@ describe('Simple company registration', () => {
       assert.match(early.body.message, /membership/i)
 
       const incomplete = await request(app).put(`/api/public/onboarding/${token}/membership`)
-        .send({ membership_track: 'MEMBER', membership_plan_code: 'MEMBERSHIP_1Y', billing_address: 'Calle Mayor 1, 28013 Madrid, Spain', survey: {} })
-      assert.equal(incomplete.status, 400, 'the two required survey questions are still asked')
+        .send({ membership_track: 'MEMBER', membership_plan_code: 'MEMBERSHIP_1Y', billing_address: 'Calle Mayor 1, 28013 Madrid, Spain', survey: { company_size: '7' } })
+      assert.equal(incomplete.status, 400, 'an unknown survey answer is refused')
 
       const saved = await request(app).put(`/api/public/onboarding/${token}/membership`).send({
         membership_track: 'MEMBER', membership_plan_code: 'MEMBERSHIP_1Y', billing_address: 'Calle Mayor 1, 28013 Madrid, Spain',

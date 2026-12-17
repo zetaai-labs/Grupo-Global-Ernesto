@@ -15,18 +15,18 @@ export const MEMBERSHIP_SURVEY = [
   { key: 'annual_revenue', label: 'Annual revenue', type: 'select', required: false, options: ['Under €1M', '€1M-€10M', '€10M-€50M', 'Over €50M', 'Prefer not to say'] },
   { key: 'countries', label: 'Countries where you operate', type: 'text', required: false, max: 300 },
   {
-    key: 'interests', label: 'What are you interested in?', type: 'multi', required: true,
+    key: 'interests', label: 'What are you interested in?', type: 'multi', required: false,
     options: ['Business matchmaking', 'Investment opportunities', 'Projects and tenders', 'International expansion', 'Training and events'],
   },
-  { key: 'heard_from', label: 'How did you hear about Grupo Global?', type: 'select', required: true, options: ['Grupo Global team', 'Partner referral', 'Event', 'Website', 'LinkedIn', 'Other'] },
+  { key: 'heard_from', label: 'How did you hear about Grupo Global?', type: 'select', required: false, options: ['Grupo Global team', 'Partner referral', 'Event', 'Website', 'LinkedIn', 'Other'] },
   { key: 'referred_by', label: 'Who referred you? (optional)', type: 'text', required: false, max: 200 },
   { key: 'goals', label: 'What do you expect from the membership? (optional)', type: 'textarea', required: false, max: 1000 },
 ]
 
 /**
  * Turns the survey definition into a validator, so the server accepts only known questions and answers.
- * Kept short on purpose (11 Dec 2026): companies must answer only "interests" and "how did you hear";
- * the rest is optional. Investors skip the survey (every answer optional).
+ * Registration made simple (17 Dec 2026): every survey question is optional and the registration page no
+ * longer asks them. Existing partners still name their Grupo Global contact; investors answer nothing.
  */
 function surveySchema(track) {
   const shape = {}

@@ -41,10 +41,9 @@ describe('Paid membership', () => {
     assert.ok(res.body.data.survey.some((question) => question.key === 'interests'))
   })
 
-  it('requires the survey, a plan and an invoicing address from new members', async () => {
-    const noSurvey = await request(app).post('/api/public/onboarding').send({ ...company('a'), membership_plan_code: 'MEMBERSHIP_1Y', billing_address: 'MG Road 12, Bengaluru 560001, India' })
-    assert.equal(noSurvey.status, 400)
-    assert.match(noSurvey.body.message, /survey/i)
+  it('requires a plan and an invoicing address from new members, but no survey', async () => {
+    const noSurvey = await request(app).post('/api/public/onboarding').send({ ...company('ns'), membership_plan_code: 'MEMBERSHIP_1Y', billing_address: 'MG Road 12, Bengaluru 560001, India' })
+    assert.equal(noSurvey.status, 201, noSurvey.body.message)
     const wrongAnswer = await request(app).post('/api/public/onboarding').send({ ...company('a'), survey: { ...SURVEY, company_size: '7' }, membership_plan_code: 'MEMBERSHIP_1Y', billing_address: 'MG Road 12, Bengaluru 560001, India' })
     assert.equal(wrongAnswer.status, 400)
     const noPlan = await request(app).post('/api/public/onboarding').send({ ...company('a'), survey: SURVEY, billing_address: 'MG Road 12, Bengaluru 560001, India' })
@@ -107,7 +106,7 @@ describe('Paid membership', () => {
     assert.equal(invoices.rowCount, 0, 'investors are never invoiced')
   })
 
-  it('asks companies only two survey questions; the rest is optional', async () => {
+  it('accepts a partial survey: every question is optional', async () => {
     const short = await request(app).post('/api/public/onboarding').send({
       ...company('short'), survey: { interests: ['Business matchmaking'], heard_from: 'LinkedIn' },
       membership_plan_code: 'MEMBERSHIP_1Y', billing_address: 'MG Road 12, Bengaluru 560001, India',
@@ -117,8 +116,7 @@ describe('Paid membership', () => {
       ...company('short2'), survey: { interests: ['Business matchmaking'] },
       membership_plan_code: 'MEMBERSHIP_1Y', billing_address: 'MG Road 12, Bengaluru 560001, India',
     })
-    assert.equal(missing.status, 400)
-    assert.match(missing.body.message, /How did you hear/)
+    assert.equal(missing.status, 201, missing.body.message)
   })
 
   it('keeps the free investor track for investors only', async () => {

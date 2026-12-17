@@ -6,11 +6,11 @@ import { euro } from '../Portals/Shared/Zylax/zylaxFormat'
 const YEARS = { YEAR: 1, YEARS_2: 2, YEARS_3: 3 }
 
 /**
- * Membership step on the private registration page: new members choose a plan and answer the survey; existing direct
- * partners of Grupo Global answer the survey and name their contact (no fee). The survey and plans come
- * from the server, so Finance can change prices without a new release.
+ * Membership step on the private registration page, kept short (17 Dec 2026): new members choose a plan and
+ * give the invoicing address; existing direct partners of Grupo Global name their contact (no fee); investors
+ * answer nothing. The plans come from the server, so Finance can change prices without a new release.
  */
-function OnboardingMembership({ form, setForm, children }) {
+function OnboardingMembership({ form, setForm }) {
   const t = useT()
   const [info, setInfo] = useState(null)
 
@@ -26,12 +26,8 @@ function OnboardingMembership({ form, setForm, children }) {
   const investor = form.org_type === 'INVESTOR'
   const member = !investor && form.membership_track === 'MEMBER'
 
-  // Which questions this company must answer: members answer the required ones, existing partners name
-  // their contact at Grupo Global, investors answer nothing.
-  const asked = (info?.survey || []).filter((question) => (investor ? false : member || question.key === 'referred_by'))
-  const isRequired = (question) => (member ? question.required : question.key === 'referred_by')
-  const required = asked.filter(isRequired)
-  const optional = asked.filter((question) => !isRequired(question))
+  // The only question left: an existing partner names their contact at Grupo Global.
+  const contactQuestion = !investor && !member ? (info?.survey || []).find((question) => question.key === 'referred_by') : null
 
   const renderQuestion = (question, mandatory) => {
     const value = form.survey[question.key]
@@ -122,20 +118,7 @@ function OnboardingMembership({ form, setForm, children }) {
         </>
       )}
 
-      {required.length > 0 && (
-        <fieldset className="om-survey">
-          <legend>{t('About your company')}</legend>
-          {required.map((question) => renderQuestion(question, true))}
-        </fieldset>
-      )}
-      {/* Optional questions stay out of the way: open them only if you want to tell us more. */}
-      <details className="om-more">
-        <summary>{t('Tell us more about your company (optional)')}</summary>
-        <div className="om-survey">
-          {children}
-          {optional.map((question) => renderQuestion(question, false))}
-        </div>
-      </details>
+      {contactQuestion && <div className="om-survey">{renderQuestion(contactQuestion, true)}</div>}
     </section>
   )
 }

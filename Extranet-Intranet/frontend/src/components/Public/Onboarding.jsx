@@ -3,14 +3,12 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import api from '../../api/client'
 import { useLanguage, useT } from '../../i18n'
 import LanguageSwitch from '../../i18n/LanguageSwitch'
-import OnboardingPeople from './OnboardingPeople'
 import OnboardingMembership from './OnboardingMembership'
 import './ReceivedFileUpload.css'
 import './Onboarding.css'
 import { translateServer } from '../../i18n/serverMessages'
 import AssistantWidget from '../Portals/Shared/assistant/AssistantWidget'
 import { COUNTRY_CORRIDOR, countryOptions } from './countries'
-import { SECTOR_OPTIONS } from '../Portals/Shared/sectors'
 import { PROVIDER_LOGOS } from '../Login/ProviderLogos'
 
 const SIGNUP_ERRORS = {
@@ -39,8 +37,10 @@ const DELEGATE_LABELS = {
   LEGAL_REPRESENTATION: 'Signed delegation letter from Grupo Global',
   DIRECTOR_ID: 'Identity document (DNI or passport)',
 }
-const SECTORS = SECTOR_OPTIONS
-const STAGES = ['Register', 'Membership & documents', 'Automatic checks', 'Compliance review', 'Access']
+// Three steps for the applicant. The server keeps its five stages (1 register, 2–3 membership, documents and
+// automatic checks, 4–5 screening and approval); this maps them onto what the applicant does.
+const STAGES = ['Register', 'Membership & documents', 'Compliance review']
+const applicantStep = (stage) => (stage <= 1 ? 1 : stage <= 3 ? 2 : 3)
 // Registering asks only for the company and the contact; everything else comes after, on the private page.
 const EMPTY = {
   legal_name: '', tax_id: '', pic_code: '', country: 'ESP', region_corridor: 'SPAIN_EU', org_type: 'CLIENT',
@@ -75,7 +75,6 @@ function Onboarding() {
   const [providers, setProviders] = useState([])
   const [verified, setVerified] = useState(null)
   const [notice, setNotice] = useState('')
-  const [showPic, setShowPic] = useState(false)
   const [otherCountry, setOtherCountry] = useState(false)
   const [membership, setMembership] = useState(null)
   const [editMembership, setEditMembership] = useState(false)
@@ -125,21 +124,6 @@ function Onboarding() {
     if (code === 'OTHER') { setOtherCountry(true); setForm((current) => ({ ...current, country: '' })); return }
     setForm((current) => ({ ...current, country: code, region_corridor: COUNTRY_CORRIDOR[code] || current.region_corridor }))
   }
-  const sectorsField = membership && (
-    <div className="om-multi" role="group" aria-label={t('Sectors you work in (optional)')}>
-      <span>{t('Sectors you work in (optional)')}</span>
-      {SECTORS.map(([code, label]) => (
-        <label key={code}>
-          <input
-            type="checkbox"
-            checked={membership.sectors.includes(code)}
-            onChange={(event) => setMembership((current) => ({ ...current, sectors: event.target.checked ? [...current.sectors, code] : current.sectors.filter((item) => item !== code) }))}
-          />
-          {t(label)}
-        </label>
-      ))}
-    </div>
-  )
 
   const register = async (event) => {
     event.preventDefault()
@@ -231,13 +215,13 @@ function Onboarding() {
   // The server decides which documents this applicant needs (fewer for an individual delegate).
   const requiredCodes = new Set(status?.required_documents || DOCUMENTS.filter(([, , required]) => required).map(([code]) => code))
   const individual = !requiredCodes.has('INCORPORATION_CERTIFICATE')
-  const documentRows = DOCUMENTS.map(([code, label]) => [code, (individual && DELEGATE_LABELS[code]) || label, requiredCodes.has(code)])
+  // Only the documents this applicant must send are shown; optional papers can be sent later to Compliance.
+  const documentRows = DOCUMENTS.filter(([code]) => requiredCodes.has(code)).map(([code, label]) => [code, (individual && DELEGATE_LABELS[code]) || label, true])
   const missingDocs = documentRows.filter(([code, , required]) => required && !uploaded.has(code))
   const membershipMissing = status?.membership?.missing || null
   const todo = [
     { id: 'onboarding-membership', done: !membershipMissing, label: status?.org_type === 'INVESTOR' ? t('About your company (optional)') : t('Choose your membership') },
     { id: 'onboarding-documents', done: !missingDocs.length, label: t('Upload the required documents ({count})', { count: requiredCodes.size }) },
-    { id: 'onboarding-people', done: (status?.people || []).length > 0, label: t('Add your directors and owners'), optional: true },
   ]
   const ready = !membershipMissing && !missingDocs.length
   const showMembershipForm = canEdit && membership && (membershipMissing || editMembership)
@@ -253,7 +237,7 @@ function Onboarding() {
         <ol className="onboarding-stages" aria-label={t('Verification steps')}>
           {STAGES.map((label, index) => {
             const step = index + 1
-            const current = status ? status.onboarding_stage : 1
+            const current = status ? applicantStep(status.onboarding_stage) : 1
             const state = status?.verification_status === 'VERIFIED' || step < current ? 'done' : step === current ? 'current' : ''
             return <li key={label} className={state}><span>{state === 'done' ? '✓' : step}</span>{t(label)}</li>
           })}
@@ -303,13 +287,6 @@ function Onboarding() {
                   {ORG_TYPES.map(([code, name]) => <option key={code} value={code}>{t(name)}</option>)}
                 </select>
               </label>
-              {showPic ? (
-                <label>{t('EU PIC (optional, 9 digits)')}
-                  <input value={form.pic_code} onChange={change('pic_code')} inputMode="numeric" placeholder="861161733" autoFocus />
-                </label>
-              ) : (
-                <button type="button" className="onboarding-link" onClick={() => setShowPic(true)}>+ {t('I have an EU PIC number')}</button>
-              )}
             </div>
             <h2>{t('You (main contact)')}</h2>
             <div className="onboarding-grid">
@@ -353,7 +330,6 @@ function Onboarding() {
                     <li key={item.id} className={item.done ? 'done' : ''}>
                       <span aria-hidden="true">{item.done ? '✓' : '○'}</span>
                       <a href={`#${item.id}`}>{item.label}</a>
-                      {item.optional && !item.done && <small>{t('(recommended)')}</small>}
                     </li>
                   ))}
                 </ul>
@@ -364,7 +340,7 @@ function Onboarding() {
               <h2>{status.org_type === 'INVESTOR' ? t('About your company') : t('Membership')}</h2>
               {showMembershipForm ? (
                 <form onSubmit={saveMembership} className="onboarding-form">
-                  <OnboardingMembership form={membership} setForm={setMembership}>{sectorsField}</OnboardingMembership>
+                  <OnboardingMembership form={membership} setForm={setMembership} />
                   <button type="submit" className="primary-action" disabled={busy === 'membership'}>
                     {busy === 'membership' ? t('Saving…') : t('Save')}
                   </button>
@@ -385,7 +361,7 @@ function Onboarding() {
                 <li key={code} className={uploaded.has(code) ? 'uploaded' : ''}>
                   <span>
                     <strong>{uploaded.has(code) ? '✓ ' : ''}{t(label)}</strong>
-                    <small>{required ? t('Required') : t('Optional')}</small>
+                    {required && <small>{t('Required')}</small>}
                   </span>
                   {canEdit && (
                     <label className="onboarding-file">
@@ -396,10 +372,6 @@ function Onboarding() {
                 </li>
               ))}
             </ul>
-
-            <div id="onboarding-people">
-              <OnboardingPeople token={token} people={status.people || []} canEdit={canEdit} onChange={loadStatus} onError={setError} />
-            </div>
 
             <h2>{t('Send your application')}</h2>
             {status.validation && (
