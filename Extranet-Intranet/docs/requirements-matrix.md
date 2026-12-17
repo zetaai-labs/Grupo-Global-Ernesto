@@ -59,7 +59,7 @@ Status legend: ✅ implemented · 🟡 partial · ⬜ planned
 | Project Updates / Resources | ✅ | live content |
 | Partner chat / video | ✅ | each verified company gets its own room with Grupo Global; staff see client rooms in the Intranet chat |
 | Partner onboarding / KYC / KYB | ✅ | multi-step verification and NDA flow |
-| Simple company registration | ✅ | 8-field first screen, then a checklist (membership, documents, directors) |
+| Simple company registration | ✅ | 3 steps: company and contact, required documents, compliance review. No membership plan or fee asked (fees not confirmed, 17 Dec 2026); individual delegates (DNI/NIE) send only their ID and a signed delegation letter |
 | One-page company profile + PDF | ✅ | `/extranet/company-profile`; member chooses what is shown; tax ID never shared |
 | Member directory | ✅ | `/extranet/members`; verified members that chose to share; staff download from Organizations |
 | Guest meeting links | ✅ | join a video meeting by link without an account |
@@ -81,7 +81,7 @@ Status legend: ✅ implemented · 🟡 partial · ⬜ planned
 |---|---|---|
 | PostgreSQL schema + migrations | ✅ | idempotent init + numbered migrations |
 | Seed data | ✅ | roles, regions, users, folders, permissions, shares, demos |
-| Automated tests | ✅ | 336 tests / 93 suites passing |
+| Automated tests | ✅ | 342 tests passing |
 | Docker Compose | ✅ | app + PostgreSQL |
 | Root launcher script | ✅ | `run.py` starts both dev servers |
 | S3-compatible storage | ✅ | `STORAGE_DRIVER=s3` |
@@ -89,5 +89,8 @@ Status legend: ✅ implemented · 🟡 partial · ⬜ planned
 | GDPR export / retention / erasure | ✅ | implemented and tested |
 | Off-site backups | 🟡 | local backups + retention; off-site copy pending deployment |
 | India membership verification / WordPress subdomain | 🟡 | integrations scaffolded; final configuration pending |
-| HTTPS / production CORS | ⬜ | pending deployment confirmation |
-| Final AWS/VPS deployment | ⬜ | plan in `docs/deployment-plan.md` |
+| HTTPS / production CORS | 🟡 | HTTPS live on the Render demo; production domain pending the Plesk move |
+| Final AWS/VPS deployment | ⬜ | client's Plesk VPS; steps in `docs/plesk-deployment.md` |
+| GraphQL API (Technical Document §1.1) | ⬜ | REST API only; GraphQL not built (agree with the client whether it is needed) |
+| AI engine as a separate Python FastAPI / PyTorch service with a vector DB (Technical Document §2.2) | 🟡 | matchmaking (cosine similarity), churn risk and the multilingual assistant are built inside the Node backend instead |
+| Cloud infrastructure: Cloudflare WAF, multi-AZ cluster, multi-region DR, staging, S3 Object Lock, AWS KMS (Technical Document §3–4) | 🟡 | code supports S3/KMS/Object Lock when keys are set; the hosting chosen is a single Plesk VPS |
