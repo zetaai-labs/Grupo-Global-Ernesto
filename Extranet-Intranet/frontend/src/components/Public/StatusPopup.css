@@ -49,9 +49,32 @@
   color: var(--tc-fg-475569, #475569);
 }
 
+/* Own colours: the shared .primary-action is white text that only gets a background inside a portal shell,
+   so on the login and registration pages it was invisible. */
 .status-popup .primary-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 160px;
+  min-height: 42px;
   margin-top: 8px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--tc-bg-0b3d91, #0b3d91);
+  color: var(--tc-fg-ffffff, #ffffff);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.status-popup .primary-action:hover {
+  background: var(--tc-bg-082c6b, #082c6b);
+}
+
+.status-popup .primary-action:focus-visible {
+  outline: 3px solid var(--tc-bd-93c5fd, #93c5fd);
+  outline-offset: 2px;
 }
 
 @keyframes status-popup-fade {
