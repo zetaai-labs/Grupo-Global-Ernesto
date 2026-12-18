@@ -889,3 +889,51 @@
 .vault-detail .prospect-follow-up .prospect-due {
   font-size: 13px;
 }
+
+/* Prepared messages from a follow-up plan. */
+.prospect-plan-warn {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: #7c2d12;
+  background: #ffedd5;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.prospect-plan-facts {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+
+.prospect-plan-facts div {
+  display: grid;
+  gap: 2px;
+}
+
+.prospect-plan-facts dt {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--tc-fg-64748b, #64748b);
+}
+
+.prospect-plan-facts dd {
+  margin: 0;
+  font-size: 13px;
+}
+
+.prospect-plan-part {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 10px;
+}
+
+.prospect-plan-part strong {
+  font-size: 12px;
+}
+
+.prospect-plan-part button {
+  justify-self: start;
+}

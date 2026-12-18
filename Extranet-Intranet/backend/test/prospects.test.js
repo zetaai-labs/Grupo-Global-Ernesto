@@ -431,3 +431,71 @@ describe('Investor prospects: follow-up from the Intranet', { skip: !process.env
     }
   })
 })
+
+describe('Investor prospects: follow-up plan import', { skip: !process.env.VAULT_ENCRYPTION_KEY && 'VAULT_ENCRYPTION_KEY not set' }, () => {
+  it('fills priority, next step and encrypted messages of funds already imported; creates and sends nothing', async () => {
+    const admin = await loginAs('admin@gmail.com')
+    const employee = await loginAs('employee@gmail.com')
+    const stamp = Date.now()
+    const insert = async (name, stage = 'NOT_CONTACTED') => (await query(
+      "INSERT INTO vault_prospects (source, firm_name, stage) VALUES ('GATSBIE', $1, $2) RETURNING prospect_id", [name, stage],
+    )).rows[0].prospect_id
+    const plain = await insert(`Plan Fund ${stamp}`)
+    const short = await insert(`NIF${stamp}`)
+    const optedOut = await insert(`Quiet Fund ${stamp}`, 'OPTED_OUT')
+
+    // Ernesto's workbook: an instructions sheet first, then two sheets with title lines above the header.
+    const workbook = new ExcelJS.Workbook()
+    workbook.addWorksheet('INICIO Y AVISOS').addRow(['Mensajes personalizados — uno por uno'])
+    const messages = workbook.addWorksheet('MENSAJES UNO POR UNO')
+    messages.addRow(['Mensajes uno por uno — 3 firmas'])
+    messages.addRow([])
+    messages.addRow(['Prioridad', 'Firma', 'Contacto sugerido (nombre y cargo)', 'Estado de verificación', 'Asunto', 'Mensaje inicial en español', 'Mensaje inicial en inglés', 'Seguimiento día 3'])
+    messages.addRow(['P1 — Primera oleada', `Plan Fund ${stamp}`, 'Ana Ruiz — Partner', 'NO validado', 'Hola', 'Hola, Ana: …', 'Hello Ana …', 'Retomo mi mensaje'])
+    messages.addRow(['P2 — Segunda oleada', `NIF${stamp} (Innovation Fund)`, null, null, 'Asunto NIF', 'Hola NIF', null, null])
+    messages.addRow(['P3 — Reserva', `Quiet Fund ${stamp}`, null, null, 'x', 'x', null, null])
+    messages.addRow(['P1 — Primera oleada', `Missing Fund ${stamp}`, null, null, 'x', 'x', null, null])
+    const plan = workbook.addWorksheet('IMPORTACIÓN PLATAFORMA')
+    plan.addRow(['ID', 'Firma', 'Prioridad', 'Etiqueta CRM', 'Próximo paso'])
+    plan.addRow(['GG-1', `Plan Fund ${stamp}`, 'P1 — Primera oleada', 'VC-MADRID / P1', 'Verificar a Ana en la web oficial'])
+    const file = Buffer.from(await workbook.xlsx.writeBuffer())
+    const upload = (session, dryRun) => {
+      const call = request(app).post('/api/vault/prospects/import').set(auth(session))
+      if (dryRun) call.field('dry_run', 'true')
+      return call.attach('file', file, 'mensajes.xlsx')
+    }
+    try {
+      assert.equal((await upload(employee, true)).status, 403)
+      const preview = await upload(admin, true)
+      assert.equal(preview.status, 200, JSON.stringify(preview.body))
+      assert.equal(preview.body.data.kind, 'PLAN')
+      assert.equal(preview.body.data.total, 4)
+      assert.equal(preview.body.data.matched, 3)
+      assert.deepEqual(preview.body.data.not_found, [`Missing Fund ${stamp}`])
+      assert.deepEqual(preview.body.data.opted_out, [`Quiet Fund ${stamp}`])
+      assert.equal((await query('SELECT priority FROM vault_prospects WHERE prospect_id = $1', [plain])).rows[0].priority, null, 'a preview saves nothing')
+
+      const done = await upload(admin, false)
+      assert.equal(done.status, 201, JSON.stringify(done.body))
+      assert.deepEqual([done.body.data.updated, done.body.data.opted_out_skipped], [2, 1])
+      const { rows } = await query('SELECT prospect_id, priority, next_step, encrypted_plan FROM vault_prospects WHERE prospect_id = ANY($1)', [[plain, short, optedOut]])
+      const byId = Object.fromEntries(rows.map((row) => [row.prospect_id, row]))
+      assert.deepEqual([byId[plain].priority, byId[plain].next_step], ['P1', 'Verificar a Ana en la web oficial'])
+      assert.equal(byId[short].priority, 'P2', 'a bracketed part of the name is ignored when matching')
+      assert.deepEqual([byId[optedOut].priority, byId[optedOut].encrypted_plan], [null, null], 'an opted-out fund is left untouched')
+      assert.ok(!byId[plain].encrypted_plan.includes('Ana'), 'messages are stored encrypted')
+      assert.equal((await query('SELECT count(*)::int AS total FROM vault_prospects WHERE firm_name = $1', [`Missing Fund ${stamp}`])).rows[0].total, 0)
+
+      const detail = (await request(app).get(`/api/vault/prospects/${plain}`).set(auth(admin))).body.data
+      assert.equal(detail.plan.message_es, 'Hola, Ana: …')
+      assert.equal(detail.plan.message_en, 'Hello Ana …')
+      assert.equal(detail.plan.follow_up_3, 'Retomo mi mensaje')
+      assert.equal(detail.plan.suggested_contact, 'Ana Ruiz — Partner')
+      assert.equal(detail.plan.crm_tag, 'VC-MADRID / P1')
+      assert.equal(JSON.stringify((await request(app).get('/api/vault/prospects').set(auth(admin))).body).includes('Hola, Ana'), false, 'messages stay out of the list')
+    } finally {
+      await query('DELETE FROM vault_prospects WHERE prospect_id = ANY($1)', [[plain, short, optedOut]])
+      await query("DELETE FROM notifications WHERE title LIKE 'Security alert: unauthorised Investor Vault%'")
+    }
+  })
+})

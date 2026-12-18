@@ -188,7 +188,7 @@ function ImportPanel({ t, onDone, onCancel, defaultSpace }) {
     }
   }
 
-  const flagged = preview?.preview.filter((row) => row.data_issues.length) || []
+  const flagged = preview?.preview?.filter((row) => row.data_issues.length) || []
   return (
     <div className="feature-panel prospect-import">
       <h3>{t('Import an investor list')}</h3>
@@ -201,7 +201,28 @@ function ImportPanel({ t, onDone, onCancel, defaultSpace }) {
       </label>
       <label className="vault-upload">{busy && !preview ? t('Checking the file…') : t('Choose the Excel file (.xlsx or .csv)')}<input type="file" accept=".xlsx,.csv" onChange={check} disabled={busy} /></label>
       {error && <p className="prospect-error" role="alert">{t(error)}</p>}
-      {preview && (
+      {preview?.kind === 'PLAN' && (
+        <>
+          <div className="prospect-summary">
+            {[['Funds in the plan', preview.total], ['Found on the platform', preview.matched], ['Not on the platform yet', preview.not_found.length],
+              ['P1 · First wave', preview.priorities.P1], ['P2 · Second wave', preview.priorities.P2], ['P3 · Reserve', preview.priorities.P3]].map(([label, value]) => (
+              <div key={label}><strong>{value}</strong><span>{t(label)}</span></div>
+            ))}
+          </div>
+          {preview.not_found.length > 0 && (
+            <p className="prospect-error">{t('Not on the platform yet (import the investor list first):')} {preview.not_found.join(', ')}</p>
+          )}
+          {preview.opted_out.length > 0 && <p className="vault-muted">{t('Opted out, left untouched:')} {preview.opted_out.join(', ')}</p>}
+          <p className="vault-muted">{t('This is a follow-up plan: it fills in the priority, next step and prepared messages of funds already on the platform. It creates nothing and sends nothing.')}</p>
+          <div className="vault-actions">
+            <button type="button" className="primary-action" onClick={confirm} disabled={busy || !preview.matched}>
+              {busy ? t('Importing…') : t('Apply the plan to {count} funds', { count: preview.matched })}
+            </button>
+            <button type="button" onClick={onCancel} disabled={busy}>{t('Cancel')}</button>
+          </div>
+        </>
+      )}
+      {preview && preview.kind !== 'PLAN' && (
         <>
           <div className="prospect-summary">
             {[['Investors in the file', preview.total], ['Ready', preview.ready], ['Need checking', preview.needs_check], ['New', preview.new], ['Already imported (will be updated)', preview.already_imported], ['Rows skipped', preview.skipped]].map(([label, value]) => (
@@ -266,6 +287,54 @@ function FollowUpBox({ item, t, act, load }) {
       {followUpDue(item) && <p className="prospect-due wide">⏰ {t('Follow-up due since {date}', { date: formatDay(item.follow_up_on) })}</p>}
       <button type="submit" className="wide">{t('Save follow-up')}</button>
     </form>
+  )
+}
+
+// The prepared messages of a follow-up plan, in the order they are used.
+const PLAN_MESSAGES = [
+  ['subject', 'Subject'],
+  ['message_es', 'First message (Spanish)'],
+  ['message_es_short', 'Short message (Spanish)'],
+  ['message_en', 'First message (English)'],
+  ['short_message', 'Short LinkedIn / WhatsApp message'],
+  ['follow_up_3', 'Follow-up, day 3'],
+  ['follow_up_7', 'Follow-up, day 7'],
+  ['follow_up_14', 'Follow-up, day 14'],
+]
+const PLAN_FACTS = [
+  ['suggested_contact', 'Suggested contact'],
+  ['verification', 'Verification'],
+  ['reason', 'Why it fits'],
+  ['attachment', 'What to attach'],
+  ['crm_tag', 'CRM tag'],
+  ['room_idea', 'Extranet room idea'],
+]
+
+/** Messages prepared for this fund (from a follow-up plan). Copied and sent by hand, one by one. */
+function PlanMessages({ plan, t, setNotice }) {
+  const copy = async (text) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setNotice('Copied.')
+    } catch {
+      setNotice('Copy failed. Select the text and copy it by hand.')
+    }
+  }
+  return (
+    <details className="prospect-more prospect-plan" open>
+      <summary>{t('Prepared messages')} 🔒</summary>
+      <p className="prospect-plan-warn">⚠ {t('Verify the person and the address on the firm’s official website before sending. One by one, never in bulk.')}</p>
+      <dl className="prospect-plan-facts">
+        {PLAN_FACTS.filter(([key]) => plan[key]).map(([key, label]) => <div key={key}><dt>{t(label)}</dt><dd>{plan[key]}</dd></div>)}
+      </dl>
+      {PLAN_MESSAGES.filter(([key]) => plan[key]).map(([key, label]) => (
+        <div key={key} className="prospect-plan-part">
+          <strong>{t(label)}</strong>
+          <pre className="prospect-draft">{plan[key]}</pre>
+          <button type="button" onClick={() => copy(plan[key])}>{t('Copy')}</button>
+        </div>
+      ))}
+    </details>
   )
 }
 
@@ -351,6 +420,7 @@ function ProspectDetail({ id, t, onClose, onChanged, setNotice }) {
         </select>
       </label>
       <FollowUpBox key={`${item.prospect_id}-${item.priority}-${item.next_step}-${item.follow_up_on}-${item.stage}`} item={item} t={t} act={act} load={load} />
+      {item.plan && !optedOut && <PlanMessages plan={item.plan} t={t} setNotice={setNotice} />}
       <dl className="vault-facts">
         {[['Type', item.fund_type], ['Activity', item.activity], ['Location', item.location], ['Investment size', [item.ticket_text, ticketRange(item) && `(≈ ${ticketRange(item)})`].filter(Boolean).join(' ')],
           ['Stages', item.stages], ['Sectors', item.sectors], ['Regions', item.target_locations]].map(([label, value]) => (
@@ -521,7 +591,9 @@ export default function ProspectsTab({ t, setNotice, focusId, onFocusDone, onCha
       {(importing || (loaded && !items.length)) && (
         <ImportPanel t={t} defaultSpace={space} onCancel={() => setImporting(false)} onDone={async (result) => {
           setImporting(false)
-          setNotice(`${t('Imported')}: ${result.inserted} ${t('new')}, ${result.updated} ${t('updated')}.`)
+          setNotice(result.kind === 'PLAN'
+            ? t('Follow-up plan imported: {count} funds updated.', { count: result.updated })
+            : `${t('Imported')}: ${result.inserted} ${t('new')}, ${result.updated} ${t('updated')}.`)
           await load()
         }} />
       )}

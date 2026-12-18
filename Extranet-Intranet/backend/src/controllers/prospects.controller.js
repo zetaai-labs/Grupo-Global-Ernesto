@@ -9,6 +9,7 @@ import { readSpreadsheet } from '../imports/parser.js'
 import { sealProfile, openProfile, logVaultAccess, denyAndAlert } from '../services/vault.service.js'
 import { readProspectRows, rankProspect, roomKeywords, sectorsFor, ticketBand } from '../services/prospects.service.js'
 import { saveProspects } from '../services/prospectImport.service.js'
+import { matchPlan, openPlan, readPlanRows, readWorkbookRows, savePlan } from '../services/prospectPlan.service.js'
 import { SECTORS } from './vault.controller.js'
 import { INVESTOR_SPACES } from '../config/spaces.js'
 
@@ -70,6 +71,34 @@ export async function listProspects(req, res) {
   return res.json({ data, meta: { stages: STAGES, priorities: PRIORITIES, sectors: SECTORS, verification: VERIFICATION, spaces: INVESTOR_SPACES } })
 }
 
+/**
+ * A follow-up plan ("Firma", "Prioridad", "Próximo paso", messages): fills in the funds already on the
+ * platform. It never creates a fund, never sends a message and leaves opted-out funds untouched.
+ */
+async function importPlan(req, res, plan, fileName, dryRun) {
+  if (!plan.firms.length) return fail(res, 422, 'The file has no investors to import.')
+  const matched = await matchPlan(plan.firms)
+  const found = matched.filter((item) => item.matches.length)
+  const summary = {
+    kind: 'PLAN',
+    file: fileName,
+    total: matched.length,
+    matched: found.length,
+    not_found: matched.filter((item) => !item.matches.length).map((item) => item.firm_name),
+    opted_out: found.filter((item) => item.matches.some((row) => row.stage === 'OPTED_OUT')).map((item) => item.firm_name),
+    priorities: Object.fromEntries(['P1', 'P2', 'P3'].map((code) => [code, matched.filter((item) => item.priority === code).length])),
+    with_messages: matched.filter((item) => item.plan.message_es || item.plan.message_en).length,
+  }
+  if (dryRun) {
+    await logVaultAccess(req, null, 'PREVIEW_PROSPECT_PLAN', { file: fileName, total: summary.total, matched: summary.matched })
+    return res.json({ data: { ...summary, dry_run: true } })
+  }
+  if (!found.length) return fail(res, 422, 'None of these funds is on the platform yet. Import the investor list first.')
+  const counts = await savePlan(found)
+  await logVaultAccess(req, null, 'IMPORT_PROSPECT_PLAN', { file: fileName, ...counts })
+  return res.status(201).json({ data: { ...summary, ...counts, dry_run: false }, message: 'Follow-up plan imported.' })
+}
+
 /** Upload an investor-matching export. With dry_run the file is only checked; nothing is saved. */
 export async function importProspects(req, res) {
   if (!(await requireAdmin(req, res))) {
@@ -86,13 +115,19 @@ export async function importProspects(req, res) {
     return fail(res, 400, 'Choose a valid investor space.')
   }
   let parsed
+  let plan
   try {
-    parsed = await readProspectRows(readSpreadsheet(req.file.path, fileName))
+    // Read once; the rows are checked as an investor list first, then as a follow-up plan.
+    const rows = []
+    for await (const row of readSpreadsheet(req.file.path, fileName)) rows.push(row)
+    parsed = await readProspectRows(rows)
+    if (!parsed.headerRow) plan = await readPlanRows(fileName.toLowerCase().endsWith('.xlsx') ? await readWorkbookRows(req.file.path) : rows)
   } catch (error) {
     return fail(res, error.status || 422, error.status ? error.message : 'This file could not be read as a spreadsheet.')
   } finally {
     await rm(req.file.path, { force: true })
   }
+  if (!parsed.headerRow && plan?.found) return importPlan(req, res, plan, fileName, dryRun)
   if (!parsed.headerRow) return fail(res, 422, 'No "Firm Name" column was found. Upload the investor match results file.')
   if (!parsed.prospects.length) return fail(res, 422, 'The file has no investors to import.')
 
@@ -158,9 +193,12 @@ export async function getProspect(req, res) {
     note_id: note.note_id, created_at: note.created_at, author: note.author, body: (await openOrError(note.encrypted_body)).body ?? null,
   })))
   await logVaultAccess(req, null, 'VIEW_PROSPECT', { prospect_id: row.prospect_id })
-  const { encrypted_contacts: _sealed, ...facts } = row
+  const { encrypted_contacts: _sealed, encrypted_plan: sealedPlan, ...facts } = row
   return res.json({
-    data: { ...present(facts), contacts: secret.contacts || [], draft_outreach: secret.draft_outreach || null, decrypt_error: secret.error || null, notes: openedNotes },
+    data: {
+      ...present(facts), contacts: secret.contacts || [], draft_outreach: secret.draft_outreach || null, decrypt_error: secret.error || null,
+      plan: await openPlan(sealedPlan), notes: openedNotes,
+    },
   })
 }
 
