@@ -52,7 +52,7 @@ async function presidentialConsole() {
     single(`SELECT COUNT(*) FILTER (WHERE phase <> 'COMPLETED')::int AS active FROM projects_programs`),
     single("SELECT COUNT(*)::int AS total FROM investors_vault WHERE status = 'ACTIVE'"),
     // Prospects from an imported investor list that are still open (not yet an investor record, not declined).
-    single("SELECT COUNT(*)::int AS total FROM vault_prospects WHERE investor_id IS NULL AND stage <> 'NOT_INTERESTED'"),
+    single("SELECT COUNT(*)::int AS total FROM vault_prospects WHERE investor_id IS NULL AND stage NOT IN ('NOT_INTERESTED', 'OPTED_OUT')"),
     single(`SELECT COALESCE(SUM(CASE WHEN kind = 'SALE' THEN amount_eur ELSE -amount_eur END), 0)::float AS total
             FROM membership_revenue_shares WHERE booked_at >= date_trunc('year', now())`),
     attentionItems(),

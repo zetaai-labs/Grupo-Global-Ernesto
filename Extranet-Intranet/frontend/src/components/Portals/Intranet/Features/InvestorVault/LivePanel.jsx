@@ -14,10 +14,12 @@ const TABS = [['ALL', 'All'], ['INVESTORS', 'Investors'], ['OUTREACH', 'Outreach
 const STAGE_LABELS = {
   NOT_CONTACTED: 'Not contacted',
   CONTACTED: 'Contacted',
+  MEETING: 'Meeting',
   INTERESTED: 'Interested',
   NDA_SIGNED: 'NDA signed',
   IN_DEAL_ROOM: 'In deal room',
   NOT_INTERESTED: 'Not interested',
+  OPTED_OUT: 'Opted out (do not contact)',
 }
 
 const ICONS = { NEW_INVESTOR: '＋', ACTIVITY: '∿', JOINED_SPACE: '◎', STAGE: '✉', VERIFIED: '✓' }

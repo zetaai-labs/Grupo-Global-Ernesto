@@ -379,3 +379,55 @@ describe('Investor prospects in the vault', { skip: !process.env.VAULT_ENCRYPTIO
     }
   })
 })
+
+describe('Investor prospects: follow-up from the Intranet', { skip: !process.env.VAULT_ENCRYPTION_KEY && 'VAULT_ENCRYPTION_KEY not set' }, () => {
+  it('tracks priority, next step and follow-up date; an opted-out fund is never followed up', async () => {
+    const admin = await loginAs('admin@gmail.com')
+    const employee = await loginAs('employee@gmail.com')
+    const stamp = Date.now()
+    const name = `Follow Up Ventures ${stamp}`
+    const { rows } = await query("INSERT INTO vault_prospects (source, firm_name, verification_status) VALUES ('MANUAL', $1, 'VERIFIED') RETURNING prospect_id", [name])
+    const id = rows[0].prospect_id
+    const patch = (body, session = admin) => request(app).patch(`/api/vault/prospects/${id}`).set(auth(session)).send(body)
+    const fund = async () => (await request(app).get('/api/vault/prospects').set(auth(admin))).body.data.find((item) => item.firm_name === name)
+    try {
+      assert.equal((await patch({ priority: 'P1' }, employee)).status, 403)
+      const saved = await patch({ priority: 'P1', next_step: 'Verify the partner on the official website', follow_up_on: '2026-12-25' })
+      assert.equal(saved.status, 200, JSON.stringify(saved.body))
+      assert.equal(saved.body.message, 'Follow-up saved.')
+      let item = await fund()
+      assert.deepEqual([item.priority, item.next_step, item.follow_up_on], ['P1', 'Verify the partner on the official website', '2026-12-25'])
+
+      assert.equal((await patch({ priority: 'P9' })).body.message, 'Choose a valid priority.')
+      assert.equal((await patch({ follow_up_on: '25/12/2026' })).body.message, 'Choose a valid follow-up date.')
+      assert.equal((await patch({ next_step: 'x'.repeat(501) })).status, 400)
+      assert.equal((await patch({ stage: 'MEETING' })).status, 200, 'meeting is a stage')
+      assert.equal((await request(app).get('/api/vault/prospects').set(auth(admin))).body.meta.priorities.join(), 'P1,P2,P3')
+
+      // Clearing a field with null; the other fields stay.
+      assert.equal((await patch({ next_step: null })).status, 200)
+      item = await fund()
+      assert.deepEqual([item.priority, item.next_step, item.follow_up_on], ['P1', null, '2026-12-25'])
+
+      // Opting out: the follow-up date goes, it is noted, and no follow-up or investor record is allowed.
+      assert.equal((await patch({ stage: 'OPTED_OUT' })).status, 200)
+      item = await fund()
+      assert.equal(item.stage, 'OPTED_OUT')
+      assert.equal(item.follow_up_on, null)
+      assert.ok(item.opted_out_at)
+      assert.equal((await patch({ follow_up_on: '2027-01-10' })).status, 409)
+      assert.equal((await request(app).post(`/api/vault/prospects/${id}/investor`).set(auth(admin)).send({ email: 'x@example.test' })).status, 409)
+      // Reopening needs a written reason, which is kept as a note.
+      assert.equal((await patch({ stage: 'CONTACTED' })).status, 400)
+      assert.equal((await patch({ stage: 'CONTACTED', reason: 'Marked by mistake; they asked for a call' })).status, 200)
+      item = await fund()
+      assert.equal(item.opted_out_at, null)
+      const notes = (await request(app).get(`/api/vault/prospects/${id}`).set(auth(admin))).body.data.notes.map((note) => note.body)
+      assert.ok(notes.includes('Opted out: asked not to be contacted again.'))
+      assert.ok(notes.includes('Reopened after opting out: Marked by mistake; they asked for a call'))
+    } finally {
+      await query('DELETE FROM vault_prospects WHERE prospect_id = $1', [id])
+      await query("DELETE FROM notifications WHERE title LIKE 'Security alert: unauthorised Investor Vault%'")
+    }
+  })
+})

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import api from '../../../../../api/client'
 import { dateLocale } from '../../../../../i18n'
 import { money } from './prospectFormat'
+import { translateServer } from '../../../../../i18n/serverMessages'
 import './Prospects.css'
 import LivePanel from './LivePanel'
 import InviteMessageCard from '../../../Shared/invite/InviteMessageCard'
@@ -10,11 +11,25 @@ import { SECTOR_LABELS, SECTOR_OPTIONS, SPACE_LABELS, SPACE_OPTIONS } from '../.
 const STAGE_LABELS = {
   NOT_CONTACTED: 'Not contacted',
   CONTACTED: 'Contacted',
+  MEETING: 'Meeting',
   INTERESTED: 'Interested',
   NDA_SIGNED: 'NDA signed',
   IN_DEAL_ROOM: 'In deal room',
   NOT_INTERESTED: 'Not interested',
+  OPTED_OUT: 'Opted out (do not contact)',
 }
+
+// Follow-up from the Intranet: first wave, second wave, reserve.
+const PRIORITY_LABELS = { P1: 'P1 · First wave', P2: 'P2 · Second wave', P3: 'P3 · Reserve' }
+const PRIORITY_RANK = { P1: 1, P2: 2, P3: 3 }
+const CLOSED_STAGES = ['NOT_INTERESTED', 'OPTED_OUT']
+/** Today as YYYY-MM-DD in the user's own time zone. */
+const todayLocal = () => {
+  const now = new Date()
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+}
+const followUpDue = (item) => Boolean(item.follow_up_on) && !CLOSED_STAGES.includes(item.stage) && item.follow_up_on <= todayLocal()
+const formatDay = (day) => new Date(`${day}T00:00:00`).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', year: 'numeric' })
 
 const ISSUE_LABELS = {
   NO_EMAIL: 'No email',
@@ -46,17 +61,21 @@ const SCORE_FILTERS = [0, 40, 50, 60, 70]
 const EMPTY_FILTERS = { search: '', minScore: 0, stage: '', category: '', verification: '', amount: '', sector: '', region: '' }
 
 // The list is split into sections, so each kind of work has its own short list.
-const IN_PROGRESS = ['CONTACTED', 'INTERESTED', 'NDA_SIGNED', 'IN_DEAL_ROOM']
+const IN_PROGRESS = ['CONTACTED', 'MEETING', 'INTERESTED', 'NDA_SIGNED', 'IN_DEAL_ROOM']
 const SECTIONS = [
   ['ALL', 'All', () => true],
   ['READY', 'Ready to contact', (item) => !item.data_issues.length && item.stage === 'NOT_CONTACTED'],
+  ['FOLLOW_UP', 'Follow-up due', followUpDue],
   ['CHECK', 'Needs checking', (item) => item.data_issues.length > 0],
   ['VERIFIED', 'Verified', (item) => item.verification_status === 'VERIFIED'],
   ['ACTIVE', 'In progress', (item) => IN_PROGRESS.includes(item.stage)],
   ['CLOSED', 'Not interested', (item) => item.stage === 'NOT_INTERESTED'],
+  ['OPTED_OUT', 'Opted out', (item) => item.stage === 'OPTED_OUT'],
 ]
 const SORTS = {
   score: ['Best match first', (a, b) => (b.match_score ?? -1) - (a.match_score ?? -1)],
+  priority: ['Priority first', (a, b) => (PRIORITY_RANK[a.priority] || 9) - (PRIORITY_RANK[b.priority] || 9) || (b.match_score ?? -1) - (a.match_score ?? -1)],
+  followUp: ['Next follow-up first', (a, b) => (a.follow_up_on || '9999').localeCompare(b.follow_up_on || '9999')],
   name: ['Name A–Z', (a, b) => a.firm_name.localeCompare(b.firm_name)],
   ticket: ['Biggest investment first', (a, b) => (b.ticket_max_eur || b.ticket_min_eur || 0) - (a.ticket_max_eur || a.ticket_min_eur || 0)],
 }
@@ -215,6 +234,41 @@ function ImportPanel({ t, onDone, onCancel, defaultSpace }) {
   )
 }
 
+/** Priority, next step and follow-up date of one fund. An opted-out fund gets no follow-up date. */
+function FollowUpBox({ item, t, act, load }) {
+  const [priority, setPriority] = useState(item.priority || '')
+  const [nextStep, setNextStep] = useState(item.next_step || '')
+  const [date, setDate] = useState(item.follow_up_on || '')
+  const optedOut = item.stage === 'OPTED_OUT'
+  const save = (event) => {
+    event.preventDefault()
+    act(() => api.patch(`/vault/prospects/${item.prospect_id}`, {
+      priority: priority || null,
+      next_step: nextStep.trim() || null,
+      ...(optedOut ? {} : { follow_up_on: date || null }),
+    }), load)
+  }
+  return (
+    <form className="prospect-follow-up" onSubmit={save}>
+      <h3>{t('Follow-up')}</h3>
+      <label>{t('Priority')}
+        <select value={priority} onChange={(e) => setPriority(e.target.value)}>
+          <option value="">{t('No priority')}</option>
+          {Object.entries(PRIORITY_LABELS).map(([code, label]) => <option key={code} value={code}>{t(label)}</option>)}
+        </select>
+      </label>
+      <label>{t('Follow-up date')}
+        <input type="date" value={optedOut ? '' : date} onChange={(e) => setDate(e.target.value)} disabled={optedOut} />
+      </label>
+      <label className="wide">{t('Next step')}
+        <input value={nextStep} onChange={(e) => setNextStep(e.target.value)} maxLength={500} placeholder={t('e.g. Verify the partner on the official website, then send the first message')} />
+      </label>
+      {followUpDue(item) && <p className="prospect-due wide">⏰ {t('Follow-up due since {date}', { date: formatDay(item.follow_up_on) })}</p>}
+      <button type="submit" className="wide">{t('Save follow-up')}</button>
+    </form>
+  )
+}
+
 function ProspectDetail({ id, t, onClose, onChanged, setNotice }) {
   const [item, setItem] = useState(null)
   const [note, setNote] = useState('')
@@ -254,9 +308,23 @@ function ProspectDetail({ id, t, onClose, onChanged, setNotice }) {
     }
   }
 
+  const optedOut = item.stage === 'OPTED_OUT'
+  // Opting out is a GDPR objection: confirm it; reopening such a fund needs a written reason.
+  const changeStage = (stage) => {
+    const body = { stage }
+    if (stage === 'OPTED_OUT' && !window.confirm(t('Mark this fund as opted out? It asked not to be contacted again: its follow-up date is removed and nobody should write to it.'))) return
+    if (optedOut && stage !== 'OPTED_OUT') {
+      const reason = window.prompt(t('This fund asked not to be contacted. Why is it being reopened?'))
+      if (!reason?.trim()) return
+      body.reason = reason.trim()
+    }
+    act(() => api.patch(`/vault/prospects/${item.prospect_id}`, body), load)
+  }
+
   return (
     <aside className="feature-panel vault-detail">
       <header><h2>{item.firm_name}</h2><button type="button" onClick={onClose} aria-label={t('Close')}>✕</button></header>
+      {optedOut && <p className="prospect-optout" role="alert">⛔ {t('This fund asked not to be contacted again. Do not write to it.')}</p>}
       <p className="prospect-issues">
         {item.match_score !== null && <span className="vault-pill ok">{t('Match score')} {item.match_score}{item.quick_score ? ` (${t('quick')})` : ''}</span>}
         {item.verdict && <span className="vault-pill">{t(item.verdict)}</span>}
@@ -278,10 +346,11 @@ function ProspectDetail({ id, t, onClose, onChanged, setNotice }) {
         })}
       </fieldset>
       <label className="prospect-stage">{t('Stage')}
-        <select value={item.stage} onChange={(e) => act(() => api.patch(`/vault/prospects/${item.prospect_id}`, { stage: e.target.value }), load)}>
+        <select value={item.stage} onChange={(e) => changeStage(e.target.value)}>
           {Object.entries(STAGE_LABELS).map(([code, label]) => <option key={code} value={code}>{t(label)}</option>)}
         </select>
       </label>
+      <FollowUpBox key={`${item.prospect_id}-${item.priority}-${item.next_step}-${item.follow_up_on}-${item.stage}`} item={item} t={t} act={act} load={load} />
       <dl className="vault-facts">
         {[['Type', item.fund_type], ['Activity', item.activity], ['Location', item.location], ['Investment size', [item.ticket_text, ticketRange(item) && `(≈ ${ticketRange(item)})`].filter(Boolean).join(' ')],
           ['Stages', item.stages], ['Sectors', item.sectors], ['Regions', item.target_locations]].map(([label, value]) => (
@@ -313,7 +382,7 @@ function ProspectDetail({ id, t, onClose, onChanged, setNotice }) {
         ))}
         {!item.contacts.length && <li className="vault-muted">{t('No contact person in the list.')}</li>}
       </ul>
-      {item.draft_outreach && (
+      {item.draft_outreach && !optedOut && (
         <details className="prospect-more">
           <summary>{t('Ready-made first email')}</summary>
           <pre className="prospect-draft">{item.draft_outreach}</pre>
@@ -321,10 +390,12 @@ function ProspectDetail({ id, t, onClose, onChanged, setNotice }) {
           <p className="vault-muted">{t('Check the email address and send it yourself, one fund at a time. No mass emails.')}</p>
         </details>
       )}
-      <details className="prospect-more">
-        <summary>{t('Invitation to join Grupo Global')}</summary>
-        <InviteMessageCard to={(item.contacts.find((contact) => contact.primary) || item.contacts[0])?.email || ''} />
-      </details>
+      {!optedOut && (
+        <details className="prospect-more">
+          <summary>{t('Invitation to join Grupo Global')}</summary>
+          <InviteMessageCard to={(item.contacts.find((contact) => contact.primary) || item.contacts[0])?.email || ''} />
+        </details>
+      )}
 
       <h3>{t('Notes')} 🔒</h3>
       <form className="prospect-note" onSubmit={(e) => { e.preventDefault(); act(() => api.post(`/vault/prospects/${item.prospect_id}/notes`, { body: note }), () => { setNote(''); load() }) }}>
@@ -332,12 +403,14 @@ function ProspectDetail({ id, t, onClose, onChanged, setNotice }) {
         <button type="submit">{t('Save note')}</button>
       </form>
       <ol className="vault-log">
-        {item.notes.map((entry) => <li key={entry.note_id}><span className="mono">{new Date(entry.created_at).toLocaleString(dateLocale())}</span><strong>{entry.body}</strong><small>{entry.author || '—'}</small></li>)}
+        {item.notes.map((entry) => <li key={entry.note_id}><span className="mono">{new Date(entry.created_at).toLocaleString(dateLocale())}</span><strong>{translateServer(entry.body)}</strong><small>{entry.author || '—'}</small></li>)}
       </ol>
 
       <h3>{t('Investor record')}</h3>
       {item.investor_id
         ? <p className="vault-muted">✓ {t('This fund has an investor record. Give it deal-room access from the Deal rooms tab.')}</p>
+        : optedOut
+          ? <p className="vault-muted">{t('This fund asked not to be contacted, so it cannot get an investor record.')}</p>
         : item.verification_status !== 'VERIFIED'
           ? <p className="vault-muted">{t('Verify this fund first (Verification, above). Only checked investors can get an investor record.')}</p>
           : (
@@ -540,6 +613,7 @@ export default function ProspectsTab({ t, setNotice, focusId, onFocusDone, onCha
                     <tr key={item.prospect_id} className={selected === item.prospect_id ? 'selected' : ''} onClick={() => setSelected(item.prospect_id)}>
                       <td data-label={t('Fund')}>
                         <button type="button" className="prospect-name" onClick={(event) => { event.stopPropagation(); setSelected(item.prospect_id) }}>{item.firm_name}</button>
+                        {item.priority && <span className={`prospect-priority prospect-priority-${item.priority}`} title={t(PRIORITY_LABELS[item.priority])}>{item.priority}</span>}
                         {(item.fund_type || item.activity || item.spaces?.length > 0) && (
                           <span className="prospect-sub">
                             <SpaceDots spaces={item.spaces} t={t} />
@@ -556,7 +630,13 @@ export default function ProspectsTab({ t, setNotice, focusId, onFocusDone, onCha
                           {(item.categories || []).length > 2 && <em>+{item.categories.length - 2}</em>}
                         </span>
                       </td>
-                      <td data-label={t('Stage')}>{t(STAGE_LABELS[item.stage])}</td>
+                      <td data-label={t('Stage')} title={item.next_step || undefined}>
+                        <span className={item.stage === 'OPTED_OUT' ? 'prospect-optout-label' : ''}>{t(STAGE_LABELS[item.stage])}</span>
+                        {item.follow_up_on && !CLOSED_STAGES.includes(item.stage) && (
+                          <small className={followUpDue(item) ? 'prospect-due' : 'prospect-date'}>{followUpDue(item) ? '⏰ ' : ''}{formatDay(item.follow_up_on)}</small>
+                        )}
+                        {item.next_step && <small className="prospect-next">→ {item.next_step}</small>}
+                      </td>
                       <td data-label={t('Check')}>
                         <span className="prospect-pills">
                           <VerifyPill status={item.verification_status} t={t} />

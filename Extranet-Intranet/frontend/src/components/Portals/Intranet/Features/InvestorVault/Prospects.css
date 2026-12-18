@@ -14,6 +14,7 @@
 .prospect-toolbar button,
 .prospect-filters button,
 .prospect-note button,
+.prospect-follow-up button,
 .prospect-more button {
   padding: 7px 12px;
   border: 1px solid var(--border);
@@ -795,4 +796,96 @@
     position: static;
     max-height: 420px;
   }
+}
+
+/* Follow-up: priority, next step and date (18 Dec 2026). */
+.prospect-follow-up {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 10px;
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--tc-bd-e2e8f0, #e2e8f0);
+  border-radius: 10px;
+}
+
+.prospect-follow-up h3 {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.prospect-follow-up label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.prospect-follow-up .wide {
+  grid-column: 1 / -1;
+}
+
+.prospect-follow-up select,
+.prospect-follow-up input {
+  min-width: 0;
+  padding: 7px 9px;
+  border: 1px solid var(--tc-bd-cbd5e1, #cbd5e1);
+  border-radius: 8px;
+  font: inherit;
+}
+
+.prospect-priority {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+  background: #64748b;
+}
+
+.prospect-priority-P1 { background: #b91c1c; }
+.prospect-priority-P2 { background: #b45309; }
+
+.vault-detail .prospect-due,
+.prospect-table .prospect-due {
+  display: block;
+  margin: 0;
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.prospect-table .prospect-date,
+.prospect-table .prospect-next {
+  display: block;
+  color: var(--tc-fg-64748b, #64748b);
+}
+
+.prospect-table .prospect-next {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prospect-optout {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: #7f1d1d;
+  background: #fee2e2;
+  font-weight: 600;
+}
+
+.prospect-optout-label {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.prospect-follow-up button {
+  justify-self: start;
+}
+
+.vault-detail .prospect-follow-up .prospect-due {
+  font-size: 13px;
 }

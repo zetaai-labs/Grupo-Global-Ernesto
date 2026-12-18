@@ -18,7 +18,11 @@ import { INVESTOR_SPACES } from '../config/spaces.js'
  * Contact people, the outreach draft and notes are personal data and stay encrypted.
  */
 
-export const STAGES = ['NOT_CONTACTED', 'CONTACTED', 'INTERESTED', 'NDA_SIGNED', 'IN_DEAL_ROOM', 'NOT_INTERESTED']
+export const STAGES = ['NOT_CONTACTED', 'CONTACTED', 'MEETING', 'INTERESTED', 'NDA_SIGNED', 'IN_DEAL_ROOM', 'NOT_INTERESTED', 'OPTED_OUT']
+/** Follow-up priority: first wave, second wave, reserve. */
+export const PRIORITIES = ['P1', 'P2', 'P3']
+/** Closed stages: no follow-up date, not counted as open. */
+export const CLOSED_STAGES = ['NOT_INTERESTED', 'OPTED_OUT']
 /** Information filter: list data is not trusted until Grupo Global checks it. */
 export const VERIFICATION = ['UNVERIFIED', 'VERIFIED', 'MISMATCH']
 const uuid = z.string().uuid()
@@ -43,10 +47,19 @@ export const prospectUpload = multer({
 const LIST_COLUMNS = `p.prospect_id, p.source, p.firm_name, p.match_score, p.quick_score, p.verdict, p.location, p.website,
   p.stages, p.sectors, p.ticket_text, p.ticket_min_eur, p.ticket_max_eur, p.target_locations, p.why_match,
   p.contact_count, p.data_issues, p.stage, p.investor_id, p.verification_status, p.verified_at, p.created_at, p.updated_at,
-  p.spaces, p.fund_type, p.activity, p.linkedin`
+  p.spaces, p.fund_type, p.activity, p.linkedin, p.priority, p.next_step, p.follow_up_on, p.opted_out_at`
 
 const numberOrNull = (value) => (value === null || value === undefined ? null : Number(value))
-const present = (row) => ({ ...row, ticket_min_eur: numberOrNull(row.ticket_min_eur), ticket_max_eur: numberOrNull(row.ticket_max_eur) })
+// A DATE column comes back as local midnight; send it as the plain day (YYYY-MM-DD).
+const plainDay = (value) => (value instanceof Date
+  ? `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`
+  : value ?? null)
+const present = (row) => ({
+  ...row,
+  ticket_min_eur: numberOrNull(row.ticket_min_eur),
+  ticket_max_eur: numberOrNull(row.ticket_max_eur),
+  ...('follow_up_on' in row ? { follow_up_on: plainDay(row.follow_up_on) } : {}),
+})
 
 export async function listProspects(req, res) {
   if (!(await requireAdmin(req, res))) return undefined
@@ -54,7 +67,7 @@ export async function listProspects(req, res) {
   await logVaultAccess(req, null, 'LIST_PROSPECTS', { count: rows.length })
   // Platform sectors (including the Gatsbie categories) read from the fund's own description, for filtering.
   const data = rows.map(({ thesis, description, ...row }) => ({ ...present(row), categories: sectorsFor({ ...row, thesis, description }) }))
-  return res.json({ data, meta: { stages: STAGES, sectors: SECTORS, verification: VERIFICATION, spaces: INVESTOR_SPACES } })
+  return res.json({ data, meta: { stages: STAGES, priorities: PRIORITIES, sectors: SECTORS, verification: VERIFICATION, spaces: INVESTOR_SPACES } })
 }
 
 /** Upload an investor-matching export. With dry_run the file is only checked; nothing is saved. */
@@ -158,37 +171,76 @@ const updateSchema = z.object({
   verification_note: z.string().trim().max(4000).optional(),
   // The investor spaces this fund belongs to (the full list; empty removes it from all).
   spaces: z.array(z.enum(INVESTOR_SPACES)).max(INVESTOR_SPACES.length).optional(),
-}).refine((body) => body.stage || body.verification_status || body.spaces, 'Nothing to change.')
+  // Follow-up from the Intranet: priority, the next step and when to follow up. null clears a field.
+  priority: z.enum(PRIORITIES).nullable().optional(),
+  next_step: z.string().trim().max(500).nullable().optional(),
+  follow_up_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value) => !Number.isNaN(Date.parse(value))).nullable().optional(),
+  // Why a fund that opted out is being reopened (required for that change only).
+  reason: z.string().trim().max(4000).optional(),
+}).refine((body) => body.stage || body.verification_status || body.spaces
+  || body.priority !== undefined || body.next_step !== undefined || body.follow_up_on !== undefined, 'Nothing to change.')
+
+const FIELD_ERRORS = {
+  spaces: 'Choose a valid investor space.',
+  priority: 'Choose a valid priority.',
+  next_step: 'Keep the next step under 500 characters.',
+  follow_up_on: 'Choose a valid follow-up date.',
+}
 
 export async function updateProspect(req, res) {
   if (!(await requireAdmin(req, res))) return undefined
   if (!uuid.safeParse(req.params.id).success) return fail(res, 400, 'Invalid prospect id.')
   const parsed = updateSchema.safeParse(req.body || {})
-  if (!parsed.success) return fail(res, 400, parsed.error.issues.some((issue) => issue.path[0] === 'spaces') ? 'Choose a valid investor space.' : 'Choose a valid stage.')
-  const { stage, verification_status: verification, verification_note: note } = parsed.data
+  if (!parsed.success) {
+    const field = parsed.error.issues.map((issue) => issue.path[0]).find((name) => FIELD_ERRORS[name])
+    return fail(res, 400, FIELD_ERRORS[field] || 'Choose a valid stage.')
+  }
+  const { stage, verification_status: verification, verification_note: note, priority, reason } = parsed.data
+  const nextStep = parsed.data.next_step === undefined ? undefined : (parsed.data.next_step || null)
+  let followUp = parsed.data.follow_up_on
   const spaces = parsed.data.spaces ? [...new Set(parsed.data.spaces)].sort() : null
   if (verification === 'MISMATCH' && !note) return fail(res, 400, 'Write what did not match.')
   const before = (await query('SELECT stage, spaces, verification_status FROM vault_prospects WHERE prospect_id = $1', [req.params.id])).rows[0]
   if (!before) return fail(res, 404, 'Prospect not found.')
-  const { rowCount } = await query(
-    `UPDATE vault_prospects SET stage = COALESCE($2, stage),
-       verification_status = COALESCE($3, verification_status),
-       verified_by = CASE WHEN $3::text IS NULL THEN verified_by WHEN $3 = 'UNVERIFIED' THEN NULL ELSE $4 END,
-       verified_at = CASE WHEN $3::text IS NULL THEN verified_at WHEN $3 = 'UNVERIFIED' THEN NULL ELSE now() END,
-       spaces = COALESCE($5::text[], spaces),
-       updated_at = now()
-     WHERE prospect_id = $1`,
-    [req.params.id, stage || null, verification || null, req.user.sub, spaces],
-  )
+
+  // An opted-out fund asked not to be contacted: no follow-up for it, and reopening it needs a written reason.
+  const leavingOptOut = before.stage === 'OPTED_OUT' && Boolean(stage) && stage !== 'OPTED_OUT'
+  if (leavingOptOut && !reason) return fail(res, 400, 'This fund asked not to be contacted. Write why it is being reopened.')
+  const optedOut = stage === 'OPTED_OUT' || (before.stage === 'OPTED_OUT' && !leavingOptOut)
+  if (optedOut && followUp) return fail(res, 409, 'This fund asked not to be contacted, so it cannot have a follow-up date.')
+  // A closed fund needs no follow-up date.
+  if (stage && CLOSED_STAGES.includes(stage)) followUp = null
+
+  const sets = ['stage = COALESCE($2, stage)',
+    'verification_status = COALESCE($3, verification_status)',
+    "verified_by = CASE WHEN $3::text IS NULL THEN verified_by WHEN $3 = 'UNVERIFIED' THEN NULL ELSE $4 END",
+    "verified_at = CASE WHEN $3::text IS NULL THEN verified_at WHEN $3 = 'UNVERIFIED' THEN NULL ELSE now() END",
+    'spaces = COALESCE($5::text[], spaces)',
+    "opted_out_at = CASE WHEN $2 = 'OPTED_OUT' THEN COALESCE(opted_out_at, now()) WHEN $2::text IS NOT NULL THEN NULL ELSE opted_out_at END",
+    'updated_at = now()']
+  const values = [req.params.id, stage || null, verification || null, req.user.sub, spaces]
+  for (const [column, value] of [['priority', priority], ['next_step', nextStep], ['follow_up_on', followUp]]) {
+    if (value === undefined) continue
+    values.push(value)
+    sets.push(`${column} = $${values.length}`)
+  }
+  const { rowCount } = await query(`UPDATE vault_prospects SET ${sets.join(', ')} WHERE prospect_id = $1`, values)
   if (!rowCount) return fail(res, 404, 'Prospect not found.')
   await recordEvents(req.params.id, updateEvents(before, { stage, verification, spaces }), req.user.sub)
+  const addNote = async (body) => query('INSERT INTO vault_prospect_notes (prospect_id, encrypted_body, created_by) VALUES ($1, $2, $3)',
+    [req.params.id, await sealProfile({ body }), req.user.sub])
   if (verification && note) {
     const label = { VERIFIED: 'Verified', MISMATCH: 'Does not match', UNVERIFIED: 'Back to not verified' }[verification]
-    await query('INSERT INTO vault_prospect_notes (prospect_id, encrypted_body, created_by) VALUES ($1, $2, $3)',
-      [req.params.id, await sealProfile({ body: `${label}: ${note}` }), req.user.sub])
+    await addNote(`${label}: ${note}`)
   }
-  await logVaultAccess(req, null, 'UPDATE_PROSPECT', { prospect_id: req.params.id, stage, verification, spaces })
-  return res.json({ message: verification ? 'Verification saved.' : spaces && !stage ? 'Spaces updated.' : 'Stage updated.' })
+  if (stage === 'OPTED_OUT' && before.stage !== 'OPTED_OUT') await addNote('Opted out: asked not to be contacted again.')
+  if (leavingOptOut) await addNote(`Reopened after opting out: ${reason}`)
+  await logVaultAccess(req, null, 'UPDATE_PROSPECT', {
+    prospect_id: req.params.id, stage, verification, spaces, priority, follow_up_on: followUp,
+    next_step_changed: nextStep !== undefined,
+  })
+  const followUpOnly = !stage && !verification && !spaces
+  return res.json({ message: verification ? 'Verification saved.' : followUpOnly ? 'Follow-up saved.' : spaces && !stage ? 'Spaces updated.' : 'Stage updated.' })
 }
 
 /** What an edit changed, for the "Live" panel: new stage, newly added spaces, details verified. */
@@ -268,6 +320,7 @@ export async function promoteProspect(req, res) {
   if (!row) return fail(res, 404, 'Prospect not found.')
   if (row.investor_id) return fail(res, 409, 'This prospect already has an investor record.')
   // Information filter: nothing from an outside list enters the vault before it is checked.
+  if (row.stage === 'OPTED_OUT') return fail(res, 409, 'This fund asked not to be contacted.')
   if (row.verification_status !== 'VERIFIED') return fail(res, 409, "Verify this investor's details before creating an investor record.")
   const parsed = promoteSchema.safeParse(req.body || {})
   if (!parsed.success) return fail(res, 400, 'Enter a valid email address.')
@@ -311,7 +364,7 @@ export async function roomMatches(req, res) {
   if (!uuid.safeParse(req.params.roomId).success) return fail(res, 400, 'Invalid deal room id.')
   const room = await query('SELECT room_id, title, sector, target_amount_eur, location, keywords FROM vault_deal_rooms WHERE room_id = $1', [req.params.roomId])
   if (!room.rows[0]) return fail(res, 404, 'Deal room not found.')
-  const { rows } = await query(`SELECT ${LIST_COLUMNS}, p.thesis, p.description FROM vault_prospects p WHERE p.stage <> 'NOT_INTERESTED'`)
+  const { rows } = await query(`SELECT ${LIST_COLUMNS}, p.thesis, p.description FROM vault_prospects p WHERE p.stage <> ALL($1)`, [CLOSED_STAGES])
   const limit = Math.min(Math.max(Number.parseInt(req.query.limit, 10) || 25, 1), 200)
   const ranked = rows
     .map((row) => ({ row, ...rankProspect(row, room.rows[0]) }))

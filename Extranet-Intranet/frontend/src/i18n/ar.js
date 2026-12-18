@@ -33,8 +33,9 @@ import { meetingAr } from './meeting'
 import { accessAr } from './access'
 import { intranetAccessAr } from './intranetaccess'
 import { registerPopupAr } from './registerpopup'
+import { prospectFollowUpAr } from './prospectfollowup'
 import { presidentialAr } from './presidential'
 import { extranetHubAr } from './extranethub'
 import { onboardingFormAr } from './onboardingform'
 
-export default { ...ar1, ...ar2, ...ar3, ...ar4, ...ar5, ...ar6, ...landingAr, ...coursePackagesAr, ...orgPeopleAr, ...zylaxDepthAr, ...eventsHybridAr, ...aiAr, ...pwaAr, ...aiEngineAr, ...clockAr, ...videoAr, ...monitoringAr, ...attendanceAr, ...translateAr, ...workspaceAr, ...privacyAr, ...membershipAr, ...assistantAr, ...auditAr, ...prospectsAr, ...simpleHomeAr, ...callCenterAr, ...privateChatAr, ...userMgmtAr, ...loginMapAr, ...meetingAr, ...accessAr, ...intranetAccessAr, ...registerPopupAr, ...presidentialAr, ...extranetHubAr, ...onboardingFormAr }
+export default { ...ar1, ...ar2, ...ar3, ...ar4, ...ar5, ...ar6, ...landingAr, ...coursePackagesAr, ...orgPeopleAr, ...zylaxDepthAr, ...eventsHybridAr, ...aiAr, ...pwaAr, ...aiEngineAr, ...clockAr, ...videoAr, ...monitoringAr, ...attendanceAr, ...translateAr, ...workspaceAr, ...privacyAr, ...membershipAr, ...assistantAr, ...auditAr, ...prospectsAr, ...simpleHomeAr, ...callCenterAr, ...privateChatAr, ...userMgmtAr, ...loginMapAr, ...meetingAr, ...accessAr, ...intranetAccessAr, ...registerPopupAr, ...prospectFollowUpAr, ...presidentialAr, ...extranetHubAr, ...onboardingFormAr }
