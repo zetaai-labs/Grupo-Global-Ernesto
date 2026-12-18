@@ -1,0 +1,70 @@
+/* Light mode readability: helper and secondary text was too pale on white (the client could not read it).
+   Same tones, darkened to at least 4.5:1 on white. Dark mode keeps the values in dark.css. */
+:root:not([data-theme='dark']) {
+  --muted: #6b6e80;
+  --tc-fg-777689: #737285;
+  --tc-fg-77768a: #737286;
+  --tc-fg-77778a: #737386;
+  --tc-fg-77788a: #707182;
+  --tc-fg-77798a: #707182;
+  --tc-fg-858397: #757386;
+  --tc-fg-88839e: #747088;
+  --tc-fg-888888: #747474;
+  --tc-fg-8e87ad: #767090;
+  --tc-fg-8f8e9e: #737280;
+  --tc-fg-9091a1: #71717e;
+  --tc-fg-92909f: #72717d;
+  --tc-fg-9290a4: #727181;
+  --tc-fg-9291a1: #72717e;
+  --tc-fg-9292a4: #727281;
+  --tc-fg-9293a2: #72737f;
+  --tc-fg-94a3b8: #6b7484;
+  --tc-fg-9692a7: #767283;
+  --tc-fg-9695a3: #72717c;
+  --tc-fg-9997a7: #74727f;
+  --tc-fg-999aaa: #71717e;
+  --tc-fg-9a99a8: #71717c;
+  --tc-fg-9a9aa8: #71717c;
+  --tc-fg-9aa8bc: #6b7483;
+  --tc-fg-9b96b2: #767288;
+  --tc-fg-9b9ba9: #72727d;
+  --tc-fg-a09eae: #72717d;
+  --tc-fg-a0a0ad: #72727c;
+  --tc-fg-a0a0ae: #72727d;
+  --tc-fg-a1a1b0: #72727e;
+  --tc-fg-a2a1b0: #73727e;
+  --tc-fg-a2a2af: #73737e;
+  --tc-fg-a3a1b2: #747280;
+  --tc-fg-a3a2af: #74737e;
+  --tc-fg-a4a4b0: #71717a;
+  --tc-fg-aaa8b7: #72717c;
+  --tc-fg-aaa9b6: #72717b;
+  --tc-fg-b1b0bd: #73727c;
+  --tc-fg-b2b2be: #74747c;
+  --tc-fg-c2bfd0: #73717c;
+  --tc-fg-c4c1d2: #74727e;
+  --tc-fg-c5c2d2: #75737e;
+  --tc-fg-c7c7d0: #727278;
+}
+
+/* Dark mode: green and purple are lightened there so green/purple *text* stays readable,
+   but buttons put white text on them. Keep those buttons a deeper shade. */
+:root[data-theme='dark'] .extranet-shell .primary-action,
+:root[data-theme='dark'] .clock-pill-main,
+:root[data-theme='dark'] .clock-btn-in {
+  background: #1d7f5b;
+}
+
+:root[data-theme='dark'] .extranet-shell .primary-action:hover {
+  background: #176a4b;
+}
+
+:root[data-theme='dark'] .intranet-shell .sidebar-link.active,
+:root[data-theme='dark'] .intranet-shell .sidebar-link.active .sidebar-link-icon {
+  color: #c3b8ff;
+}
+
+:root[data-theme='dark'] .extranet-shell .sidebar-link.active,
+:root[data-theme='dark'] .extranet-shell .sidebar-link.active .sidebar-link-icon {
+  color: #8ee3c4;
+}

@@ -1,0 +1,114 @@
+.unauthorized-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--tc-bg-eef3fa, #eef3fa);
+}
+
+.unauthorized-card {
+  max-width: 420px;
+  padding: 40px;
+  text-align: center;
+  background: var(--tc-bg-ffffff, #ffffff);
+  border-radius: 24px;
+  box-shadow: 0 20px 60px rgba(15, 45, 95, 0.1);
+}
+
+.unauthorized-code {
+  display: block;
+  color: var(--tc-fg-1d5fbf, #1d5fbf);
+  font-size: 48px;
+  font-weight: 800;
+}
+
+.unauthorized-card h1 {
+  margin: 12px 0 8px;
+  font-size: 24px;
+}
+
+.unauthorized-card p {
+  margin: 0;
+  color: var(--tc-fg-64748b, #64748b);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.unauthorized-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.unauthorized-actions a {
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--tc-bg-0a2f6b, #0a2f6b);
+  color: var(--tc-fg-ffffff, #ffffff);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.unauthorized-actions a:last-child {
+  background: var(--tc-bg-eef3fa, #eef3fa);
+  color: var(--tc-fg-0a2f6b, #0a2f6b);
+}
+
+/* Intranet access request (a member who chose the Intranet). */
+.intranet-access-card {
+  max-width: 480px;
+}
+
+.intranet-access-card .unauthorized-code {
+  font-size: 40px;
+}
+
+.intranet-access-note {
+  margin-top: 12px !important;
+  color: var(--tc-fg-b45309, #b45309) !important;
+}
+
+.intranet-access-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 22px;
+  text-align: start;
+}
+
+.intranet-access-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.intranet-access-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--tc-border-d6deea, #d6deea);
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}
+
+.intranet-access-form button,
+.unauthorized-actions button {
+  padding: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--tc-bg-1d5fbf, #1d5fbf);
+  color: var(--tc-fg-ffffff, #ffffff);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.intranet-access-form button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
