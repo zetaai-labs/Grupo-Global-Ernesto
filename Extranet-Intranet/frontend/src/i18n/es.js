@@ -38,6 +38,7 @@ import { loginMapEs } from './loginmap'
 import { meetingEs } from './meeting'
 import { accessEs } from './access'
 import { intranetAccessEs } from './intranetaccess'
+import { registerPopupEs } from './registerpopup'
 import { presidentialEs } from './presidential'
 import { extranetHubEs } from './extranethub'
 import { onboardingFormEs } from './onboardingform'
@@ -290,4 +291,4 @@ const es = {
   'Your records will appear here.': 'Tus registros aparecerán aquí.',
 }
 
-export default { ...esExtra1, ...esExtra2, ...esExtra3, ...esExtra4, ...esExtra5, ...esExtra6, ...landingEs, ...coursePackagesEs, ...orgPeopleEs, ...zylaxDepthEs, ...eventsHybridEs, ...aiEs, ...pwaEs, ...aiEngineEs, ...clockEs, ...videoEs, ...monitoringEs, ...attendanceEs, ...translateEs, ...workspaceEs, ...privacyEs, ...membershipEs, ...assistantEs, ...auditEs, ...prospectsEs, ...simpleHomeEs, ...callCenterEs, ...privateChatEs, ...userMgmtEs, ...loginMapEs, ...meetingEs, ...accessEs, ...intranetAccessEs, ...presidentialEs, ...extranetHubEs, ...onboardingFormEs, ...esAccounts, ...esBilling, ...esIntegrations, ...esServer, ...esZylax, ...es }
+export default { ...esExtra1, ...esExtra2, ...esExtra3, ...esExtra4, ...esExtra5, ...esExtra6, ...landingEs, ...coursePackagesEs, ...orgPeopleEs, ...zylaxDepthEs, ...eventsHybridEs, ...aiEs, ...pwaEs, ...aiEngineEs, ...clockEs, ...videoEs, ...monitoringEs, ...attendanceEs, ...translateEs, ...workspaceEs, ...privacyEs, ...membershipEs, ...assistantEs, ...auditEs, ...prospectsEs, ...simpleHomeEs, ...callCenterEs, ...privateChatEs, ...userMgmtEs, ...loginMapEs, ...meetingEs, ...accessEs, ...intranetAccessEs, ...registerPopupEs, ...presidentialEs, ...extranetHubEs, ...onboardingFormEs, ...esAccounts, ...esBilling, ...esIntegrations, ...esServer, ...esZylax, ...es }

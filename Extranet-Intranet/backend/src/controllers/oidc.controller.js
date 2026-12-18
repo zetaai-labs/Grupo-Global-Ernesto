@@ -188,6 +188,19 @@ export async function oidcCallback(req, res) {
       await audit(user.id, 'SSO_ACCOUNT_LINKED', { provider: provider.id })
     }
   }
+  if (!user && provider.emailTrusted(claims) && typeof claims.email === 'string') {
+    // A company that registered but is not approved yet has no account: tell the applicant it is waiting
+    // for review instead of "not linked". The provider proved the email, so nothing leaks to a stranger.
+    const pending = await query(
+      `SELECT 1 FROM kyc_applications a JOIN organizations o ON o.org_id = a.org_id
+       WHERE LOWER(a.contact_email) = LOWER($1) AND o.verification_status = 'PENDING' LIMIT 1`,
+      [claims.email.trim()],
+    )
+    if (pending.rowCount) {
+      await audit(null, 'SSO_LOGIN_REJECTED', { reason: 'application_pending', provider: provider.id })
+      return backToLogin(res, 'pending_approval', workspace)
+    }
+  }
   if (!user || !ssoAllowed(user)) {
     await audit(user?.id || null, 'SSO_LOGIN_REJECTED', { reason: user ? 'mfa_required' : 'no_account', provider: provider.id })
     return backToLogin(res, 'not_allowed', workspace)

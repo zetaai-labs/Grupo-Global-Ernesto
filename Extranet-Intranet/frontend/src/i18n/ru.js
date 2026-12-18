@@ -32,8 +32,9 @@ import { loginMapRu } from './loginmap'
 import { meetingRu } from './meeting'
 import { accessRu } from './access'
 import { intranetAccessRu } from './intranetaccess'
+import { registerPopupRu } from './registerpopup'
 import { presidentialRu } from './presidential'
 import { extranetHubRu } from './extranethub'
 import { onboardingFormRu } from './onboardingform'
 
-export default { ...ru1, ...ru2, ...ru3, ...ru4, ...ru5, ...ru6, ...landingRu, ...coursePackagesRu, ...orgPeopleRu, ...zylaxDepthRu, ...eventsHybridRu, ...aiRu, ...pwaRu, ...aiEngineRu, ...clockRu, ...videoRu, ...monitoringRu, ...attendanceRu, ...translateRu, ...workspaceRu, ...privacyRu, ...membershipRu, ...assistantRu, ...auditRu, ...prospectsRu, ...simpleHomeRu, ...callCenterRu, ...privateChatRu, ...userMgmtRu, ...loginMapRu, ...meetingRu, ...accessRu, ...intranetAccessRu, ...presidentialRu, ...extranetHubRu, ...onboardingFormRu }
+export default { ...ru1, ...ru2, ...ru3, ...ru4, ...ru5, ...ru6, ...landingRu, ...coursePackagesRu, ...orgPeopleRu, ...zylaxDepthRu, ...eventsHybridRu, ...aiRu, ...pwaRu, ...aiEngineRu, ...clockRu, ...videoRu, ...monitoringRu, ...attendanceRu, ...translateRu, ...workspaceRu, ...privacyRu, ...membershipRu, ...assistantRu, ...auditRu, ...prospectsRu, ...simpleHomeRu, ...callCenterRu, ...privateChatRu, ...userMgmtRu, ...loginMapRu, ...meetingRu, ...accessRu, ...intranetAccessRu, ...registerPopupRu, ...presidentialRu, ...extranetHubRu, ...onboardingFormRu }

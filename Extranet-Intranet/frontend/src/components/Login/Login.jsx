@@ -11,6 +11,7 @@ import { translateServer } from '../../i18n/serverMessages'
 import AssistantWidget from '../Portals/Shared/assistant/AssistantWidget'
 import { PORTALS, readPortalChoice, regionLabel } from './portalChoice'
 import { PROVIDER_LOGOS } from './ProviderLogos'
+import StatusPopup from '../Public/StatusPopup'
 
 // Local development only: /login?as=<role> signs in for the role launcher. Nothing shows on the page,
 // and production builds do not contain it.
@@ -221,6 +222,8 @@ function Login() {
   const [remember, setRemember] = useState(true)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  // A company that registered but is not approved yet tried to sign in: say it is waiting, kindly.
+  const [pendingPopup, setPendingPopup] = useState(false)
   const [mfaToken, setMfaToken] = useState('')
   const [mfaCode, setMfaCode] = useState('')
   const [mfaMethods, setMfaMethods] = useState({ totp: true, webauthn: false })
@@ -265,6 +268,9 @@ function Login() {
       setError(t(consent === 'declined'
         ? 'You declined the privacy policy, so you have been signed out. Sign in again whenever you are ready to accept it.'
         : 'Your acceptance was withdrawn and you have been signed out. To use the platform again, sign in and accept the privacy policy.'))
+      window.history.replaceState(null, '', '/login')
+    } else if (failure === 'pending_approval') {
+      setPendingPopup(true)
       window.history.replaceState(null, '', '/login')
     } else if (failure) {
       setError(t(SSO_ERRORS[failure] || SSO_ERRORS.failed))
@@ -570,6 +576,19 @@ function Login() {
         </div>
       </section>
       <AssistantWidget />
+      {pendingPopup && (
+        <StatusPopup
+          icon="⏳"
+          tone="waiting"
+          title="Your registration is waiting for approval"
+          lines={[
+            'Your company is registered and our administrator is reviewing it.',
+            'Please be patient: you can sign in as soon as it is approved. We will email you when it is ready.',
+          ]}
+          button="Understood"
+          onClose={() => setPendingPopup(false)}
+        />
+      )}
     </main>
   )
 }

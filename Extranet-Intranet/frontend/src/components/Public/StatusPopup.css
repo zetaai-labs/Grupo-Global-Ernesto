@@ -1,0 +1,70 @@
+.status-popup-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(11, 31, 58, 0.55);
+  animation: status-popup-fade 0.18s ease-out;
+}
+
+.status-popup {
+  width: min(440px, 100%);
+  padding: 28px 26px 22px;
+  border-radius: 16px;
+  background: var(--tc-bg-ffffff, #ffffff);
+  box-shadow: 0 24px 60px rgba(11, 31, 58, 0.3);
+  text-align: center;
+  animation: status-popup-rise 0.22s ease-out;
+}
+
+.status-popup-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  font-size: 28px;
+  font-weight: 700;
+  color: #ffffff;
+  background: #15803d;
+}
+
+.status-popup--waiting .status-popup-icon {
+  background: #b45309;
+}
+
+.status-popup h2 {
+  margin: 0 0 10px;
+  font-size: 20px;
+  color: var(--tc-fg-0b1f3a, #0b1f3a);
+}
+
+.status-popup p {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--tc-fg-475569, #475569);
+}
+
+.status-popup .primary-action {
+  min-width: 160px;
+  margin-top: 8px;
+}
+
+@keyframes status-popup-fade {
+  from { opacity: 0; }
+}
+
+@keyframes status-popup-rise {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-popup-backdrop,
+  .status-popup {
+    animation: none;
+  }
+}

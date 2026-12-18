@@ -162,6 +162,29 @@ describe('OIDC single sign-on', () => {
     assert.equal((await query(`SELECT count(*)::int AS total FROM users WHERE email = 'nobody-oidc@example.test'`)).rows[0].total, 0)
   })
 
+  it('tells a registered company that is not approved yet that it is waiting for approval', async () => {
+    const email = `pending-${Date.now()}@example.test`
+    const registered = await request(app).post('/api/public/onboarding').send({
+      privacy_accepted: true, legal_name: `Pending SSO ${Date.now()} S.L.`, tax_id: 'B12345678', country: 'ESP',
+      region_corridor: 'SPAIN_EU', org_type: 'CLIENT', contact_name: 'Pending Person', contact_email: email,
+    })
+    assert.equal(registered.status, 201)
+    try {
+      provider = { email, verified: true, claims: { sub: 'pending-identity' } }
+      assert.equal(errorOf(await runFlow()), 'pending_approval')
+      // Only a provider-verified email may learn that an application exists.
+      provider.verified = false
+      assert.equal(errorOf(await runFlow()), 'not_allowed')
+      // Once decided, the application no longer answers "waiting".
+      await query(`UPDATE organizations SET verification_status = 'REJECTED' WHERE org_id = $1`, [registered.body.data.org_id])
+      provider.verified = true
+      assert.equal(errorOf(await runFlow()), 'not_allowed')
+      assert.equal((await query('SELECT count(*)::int AS total FROM users WHERE email = $1', [email])).rows[0].total, 0)
+    } finally {
+      await query('DELETE FROM organizations WHERE org_id = $1', [registered.body.data.org_id])
+    }
+  })
+
   it('binds the account to the provider identity on first sign-in', async () => {
     await query(`UPDATE users SET oidc_issuer = NULL, oidc_subject = NULL WHERE email = 'employee@gmail.com'`)
     const first = await runFlow()

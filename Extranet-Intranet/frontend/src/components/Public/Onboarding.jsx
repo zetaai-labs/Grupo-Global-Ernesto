@@ -9,6 +9,7 @@ import { translateServer } from '../../i18n/serverMessages'
 import AssistantWidget from '../Portals/Shared/assistant/AssistantWidget'
 import { COUNTRY_CORRIDOR, countryOptions, guessCountry } from './countries'
 import { PROVIDER_LOGOS } from '../Login/ProviderLogos'
+import StatusPopup from './StatusPopup'
 
 const SIGNUP_ERRORS = {
   not_verified: 'Your Google or Microsoft account has no verified email. Fill in the form instead.',
@@ -36,6 +37,28 @@ const DELEGATE_LABELS = {
   LEGAL_REPRESENTATION: 'Signed delegation letter from Grupo Global',
   DIRECTOR_ID: 'Identity document (DNI or passport)',
 }
+// The pop-ups shown after registering and after sending the application (English keys, translated).
+const POPUPS = {
+  registered: {
+    title: 'You have registered successfully',
+    lines: [
+      'We have emailed you a private link to this page, so you can continue later.',
+      'Next step: upload the documents below and press “Send application”. Our administrator will then review it.',
+    ],
+    button: 'Continue',
+  },
+  submitted: {
+    icon: '⏳',
+    tone: 'waiting',
+    title: 'Your application has been sent for approval',
+    lines: [
+      'Thank you. Our administrator will now review your company and documents.',
+      'Please be patient: you cannot sign in yet. As soon as your company is approved, we will email you the link to sign in.',
+    ],
+    button: 'Understood',
+  },
+}
+
 // Three steps for the applicant. The server keeps its five stages (1 register, 2–3 documents and automatic
 // checks, 4–5 screening and approval); this maps them onto what the applicant does. No membership plan or
 // fee is asked (17 Dec 2026: the fees are not confirmed by the client).
@@ -69,6 +92,7 @@ function Onboarding() {
   const [verified, setVerified] = useState(null)
   const [notice, setNotice] = useState('')
   const [otherCountry, setOtherCountry] = useState(false)
+  const [popup, setPopup] = useState(null)
 
   const loadStatus = useCallback(async () => {
     if (!token) return
@@ -128,6 +152,7 @@ function Onboarding() {
         language,
       })
       setNotice(t('Registration received. We have emailed you this page’s private link, so you can stop and continue later.'))
+      setPopup('registered')
       navigate(`/onboarding?ref=${response.data.data.token}`, { replace: true })
     } catch (err) {
       setError(t(err.response?.data?.message || 'Registration failed. Please check the form.'))
@@ -159,6 +184,7 @@ function Onboarding() {
     try {
       const response = await api.post(`/public/onboarding/${token}/submit`)
       setNotice(t(response.data?.message))
+      if (response.data?.data?.passed) setPopup('submitted')
       await loadStatus()
     } catch (err) {
       setError(t(err.response?.data?.message || 'Could not submit the application.'))
@@ -342,6 +368,7 @@ function Onboarding() {
         <p className="onboarding-footer"><Link to="/login">{t('Already have an account? Sign in')}</Link></p>
       </div>
       <AssistantWidget />
+      {popup && <StatusPopup {...POPUPS[popup]} onClose={() => setPopup(null)} />}
     </main>
   )
 }
