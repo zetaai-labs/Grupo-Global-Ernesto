@@ -57,6 +57,16 @@ const POPUPS = {
     ],
     button: 'Understood',
   },
+  resume: {
+    icon: '📝',
+    tone: 'waiting',
+    title: 'Your registration is not finished yet',
+    lines: [
+      'Complete the missing details and upload your documents below, then press “Send application”.',
+      'Our administrator can only review your company after you send it.',
+    ],
+    button: 'Continue',
+  },
 }
 
 // Three steps for the applicant. The server keeps its five stages (1 register, 2–3 documents and automatic
@@ -92,7 +102,8 @@ function Onboarding() {
   const [verified, setVerified] = useState(null)
   const [notice, setNotice] = useState('')
   const [otherCountry, setOtherCountry] = useState(false)
-  const [popup, setPopup] = useState(null)
+  // Back from Google/Microsoft sign-in with an application that was never sent: say what is still missing.
+  const [popup, setPopup] = useState(() => (token && searchParams.get('resume') === '1' ? 'resume' : null))
   const [taxId, setTaxId] = useState('')
 
   const loadStatus = useCallback(async () => {
@@ -109,6 +120,10 @@ function Onboarding() {
   useEffect(() => {
     loadStatus()
   }, [loadStatus])
+
+  useEffect(() => {
+    if (token && searchParams.get('resume')) window.history.replaceState(null, '', `/onboarding?ref=${token}`)
+  }, [token, searchParams])
 
   // "Continue with Google / Microsoft": the provider fills in and proves the contact's name and email.
   useEffect(() => {

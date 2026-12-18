@@ -66,6 +66,34 @@ const TEXTS = {
     'Merci de patienter : vous pourrez vous connecter dès qu’elle sera approuvée. Nous vous préviendrons par e-mail.',
     'कृपया धैर्य रखें: स्वीकृति मिलते ही आप साइन इन कर सकेंगे। तैयार होने पर हम आपको ईमेल करेंगे।',
   ],
+  'Your registration is not finished yet': [
+    'Su registro aún no está terminado',
+    'لم يكتمل تسجيلك بعد',
+    'Ваша регистрация ещё не завершена',
+    'Votre inscription n’est pas encore terminée',
+    'आपका पंजीकरण अभी पूरा नहीं हुआ है',
+  ],
+  'Complete the missing details and upload your documents below, then press “Send application”.': [
+    'Complete los datos que faltan y suba sus documentos abajo; después pulse «Enviar solicitud».',
+    'أكمل البيانات الناقصة وارفع مستنداتك أدناه، ثم اضغط «إرسال الطلب».',
+    'Заполните недостающие данные и загрузите документы ниже, затем нажмите «Отправить заявку».',
+    'Complétez les informations manquantes et téléversez vos documents ci-dessous, puis appuyez sur « Envoyer la demande ».',
+    'नीचे बची हुई जानकारी भरें और अपने दस्तावेज़ अपलोड करें, फिर “आवेदन भेजें” दबाएँ।',
+  ],
+  'Our administrator can only review your company after you send it.': [
+    'Nuestro administrador solo podrá revisar su empresa cuando la envíe.',
+    'لا يمكن للمسؤول مراجعة شركتك إلا بعد إرسالها.',
+    'Наш администратор сможет проверить вашу компанию только после отправки заявки.',
+    'Notre administrateur ne pourra examiner votre entreprise qu’après son envoi.',
+    'आपके भेजने के बाद ही हमारे व्यवस्थापक आपकी कंपनी की समीक्षा कर सकेंगे।',
+  ],
+  'Too many sign-in attempts. Please wait a few minutes and try again.': [
+    'Demasiados intentos de acceso. Espere unos minutos y vuelva a intentarlo.',
+    'محاولات دخول كثيرة جدًا. يُرجى الانتظار بضع دقائق ثم المحاولة مجددًا.',
+    'Слишком много попыток входа. Подождите несколько минут и попробуйте снова.',
+    'Trop de tentatives de connexion. Patientez quelques minutes puis réessayez.',
+    'साइन इन के बहुत अधिक प्रयास। कृपया कुछ मिनट प्रतीक्षा करके फिर से प्रयास करें।',
+  ],
 }
 
 const pick = (index) => Object.fromEntries(Object.entries(TEXTS).map(([key, values]) => [key, values[index]]))

@@ -162,7 +162,7 @@ describe('OIDC single sign-on', () => {
     assert.equal((await query(`SELECT count(*)::int AS total FROM users WHERE email = 'nobody-oidc@example.test'`)).rows[0].total, 0)
   })
 
-  it('tells a registered company that is not approved yet that it is waiting for approval', async () => {
+  it('sends an unfinished registration back to its page, and a sent one to "waiting for approval"', async () => {
     const email = `pending-${Date.now()}@example.test`
     const registered = await request(app).post('/api/public/onboarding').send({
       privacy_accepted: true, legal_name: `Pending SSO ${Date.now()} S.L.`, tax_id: 'B12345678', country: 'ESP',
@@ -171,6 +171,16 @@ describe('OIDC single sign-on', () => {
     assert.equal(registered.status, 201)
     try {
       provider = { email, verified: true, claims: { sub: 'pending-identity' } }
+      // Not sent yet: back to the registration page with a fresh private link, not the "waiting" pop-up.
+      const resumed = new URL((await runFlow()).headers.location)
+      assert.equal(resumed.pathname, '/onboarding')
+      assert.equal(resumed.searchParams.get('resume'), '1')
+      const ref = resumed.searchParams.get('ref')
+      assert.ok(ref && ref !== registered.body.data.token)
+      assert.equal((await request(app).get(`/api/public/onboarding/${ref}`)).status, 200)
+      assert.equal((await request(app).get(`/api/public/onboarding/${registered.body.data.token}`)).status, 404)
+      // Sent for review: now it is "waiting for approval".
+      await query('UPDATE kyc_applications SET submitted_at = now() WHERE org_id = $1', [registered.body.data.org_id])
       assert.equal(errorOf(await runFlow()), 'pending_approval')
       // Only a provider-verified email may learn that an application exists.
       provider.verified = false

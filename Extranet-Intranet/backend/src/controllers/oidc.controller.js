@@ -5,6 +5,7 @@ import { MFA_REQUIRED_ROLES } from '../config/roles.js'
 import { audit, sessionResponse, USER_FIELDS } from './auth.controller.js'
 import { authorizationUrl, enabledProviders, exchangeCode, oidcConfigured, oidcProviderName, verifyIdToken } from '../integrations/oidc/oidcClient.js'
 import { providerSettings } from '../integrations/oidc/providers.js'
+import { newAccessToken } from '../services/kyc.service.js'
 
 /**
  * Single sign-on routes. The session token never appears in a URL: the callback leaves a short-lived
@@ -191,12 +192,22 @@ export async function oidcCallback(req, res) {
   if (!user && provider.emailTrusted(claims) && typeof claims.email === 'string') {
     // A company that registered but is not approved yet has no account: tell the applicant it is waiting
     // for review instead of "not linked". The provider proved the email, so nothing leaks to a stranger.
+    // Not sent yet (details or documents missing): back to the registration page to finish it, with a fresh
+    // private link (only a hash of the old one is kept). Sent: the "waiting for approval" pop-up.
     const pending = await query(
-      `SELECT 1 FROM kyc_applications a JOIN organizations o ON o.org_id = a.org_id
-       WHERE LOWER(a.contact_email) = LOWER($1) AND o.verification_status = 'PENDING' LIMIT 1`,
+      `SELECT a.application_id, a.submitted_at FROM kyc_applications a JOIN organizations o ON o.org_id = a.org_id
+       WHERE LOWER(a.contact_email) = LOWER($1) AND o.verification_status = 'PENDING'
+       ORDER BY a.submitted_at IS NOT NULL DESC, a.created_at DESC LIMIT 1`,
       [claims.email.trim()],
     )
-    if (pending.rowCount) {
+    const application = pending.rows[0]
+    if (application && !application.submitted_at) {
+      const { token, hash } = newAccessToken()
+      await query('UPDATE kyc_applications SET access_token_hash = $2 WHERE application_id = $1', [application.application_id, hash])
+      await audit(null, 'KYC_REGISTRATION_RESUMED', { provider: provider.id })
+      return res.redirect(302, `${loginPage()}/onboarding?ref=${token}&resume=1`)
+    }
+    if (application) {
       await audit(null, 'SSO_LOGIN_REJECTED', { reason: 'application_pending', provider: provider.id })
       return backToLogin(res, 'pending_approval', workspace)
     }

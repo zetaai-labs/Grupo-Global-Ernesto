@@ -35,7 +35,20 @@ const loginLimiter = rateLimit({
   limit: Number(process.env.LOGIN_RATE_LIMIT || (process.env.NODE_ENV === 'production' ? 10 : 100)),
   standardHeaders: 'draft-7',
   legacyHeaders: false,
+  // Only failed attempts count: someone who signs in, registers or switches accounts is never locked out.
+  skipSuccessfulRequests: true,
   message: { message: 'Too many login attempts. Please try again later.' },
+})
+
+// "Continue with Google / Microsoft": the provider checks the person (with state, nonce and PKCE here), and one
+// sign-in or registration takes three requests, so it gets its own, wider limit instead of the password one.
+const ssoLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: Number(process.env.SSO_RATE_LIMIT || 60),
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  skipSuccessfulRequests: true,
+  message: { message: 'Too many sign-in attempts. Please wait a few minutes and try again.' },
 })
 
 router.post('/login', loginLimiter, login)
@@ -46,13 +59,13 @@ router.post('/password-reset/request', loginLimiter, requestPasswordReset)
 router.post('/password-reset/confirm', loginLimiter, confirmPasswordReset)
 
 router.get('/oidc/status', oidcStatus)
-router.get('/oidc/start', loginLimiter, oidcStart)
-router.get('/oidc/callback', loginLimiter, oidcCallback)
-router.post('/oidc/complete', loginLimiter, oidcComplete)
-router.post('/oidc/signup', loginLimiter, oidcSignupProfile)
+router.get('/oidc/start', ssoLimiter, oidcStart)
+router.get('/oidc/callback', ssoLimiter, oidcCallback)
+router.post('/oidc/complete', ssoLimiter, oidcComplete)
+router.post('/oidc/signup', ssoLimiter, oidcSignupProfile)
 // Google, Microsoft and LinkedIn (see integrations/oidc/providers.js).
-router.get('/oidc/:provider/start', loginLimiter, oidcStart)
-router.get('/oidc/:provider/callback', loginLimiter, oidcCallback)
+router.get('/oidc/:provider/start', ssoLimiter, oidcStart)
+router.get('/oidc/:provider/callback', ssoLimiter, oidcCallback)
 
 router.get('/me', authenticate, me)
 router.put('/me/avatar', authenticate, receiveAvatar, saveAvatar)
