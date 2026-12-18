@@ -9,7 +9,7 @@ import { translateServer } from '../../../i18n/serverMessages'
 import PrivateChatView from './privateChat/PrivateChatView'
 import NewPrivateChat from './privateChat/NewPrivateChat'
 
-const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || (import.meta.env.PROD ? window.location.origin : 'http://localhost:5000')
+const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || window.location.origin
 
 function timeLabel(value) {
   return new Date(value).toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' })
@@ -91,11 +91,10 @@ function ChatWorkspace({ portal = 'intranet' }) {
     try {
       const response = await api.post(`/chat/conversations/${activeId}/messages`, { body: message.trim() })
       const payload = response.data?.data
-      socketRef.current?.emit('chat:message', {
-        ...payload,
-        conversation_id: activeId,
-        sender_name: payload.sender_name || user?.name || 'You',
-      })
+      const sent = { ...payload, conversation_id: activeId, sender_name: payload.sender_name || user?.name || 'You' }
+      // Shown at once, even when the live connection is down; the socket echo is ignored by id.
+      setMessages((current) => (current.some((item) => item.id === sent.id) ? current : [...current, sent]))
+      socketRef.current?.emit('chat:message', sent)
       setMessage('')
     } catch (error) {
       setNotice(error.response?.data?.message || 'Could not send the message.')

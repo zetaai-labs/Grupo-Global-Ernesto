@@ -35,6 +35,8 @@ function NdaBanner() {
     setError('')
     try {
       await api.post('/organizations/me/nda/accept')
+      // Pages that depend on the NDA (the investor's deal rooms) refresh without a reload.
+      window.dispatchEvent(new Event('gg:nda-accepted'))
       await load()
     } catch (err) {
       setError(err.response?.data?.message || t('Could not record your acceptance.'))

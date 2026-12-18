@@ -66,6 +66,8 @@ export async function listEvents(req, res) {
 
 /** People who can be invited: all active users except the organiser. */
 export async function listInvitees(req, res) {
+  // External companies cannot create events, and this list names every member: they never get it.
+  if (EXTERNAL_ROLES.includes(req.user.role)) return res.status(403).json({ message: 'You do not have permission to perform this action.' })
   const { rows } = await query(
     `SELECT u.id, u.name, r.name AS role
      FROM users u JOIN roles r ON r.id = u.role_id

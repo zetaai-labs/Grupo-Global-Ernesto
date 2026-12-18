@@ -5,7 +5,7 @@ import { getUser } from '../../../../../api/auth'
 import { useT, dateLocale } from '../../../../../i18n'
 import './Ethics.css'
 import { translateServer } from '../../../../../i18n/serverMessages'
-import { roleLabel } from '../../../../../utils/roles'
+import { roleLabel, userStatusLabel } from '../../../../../utils/roles'
 
 const TIER_LABELS = {
   TIER_1_BASIC: 'Tier 1 — Basic',
@@ -192,7 +192,7 @@ function Ethics() {
                       <td>{person.name}</td><td>{person.role ? t(roleLabel(person.role)) : person.role_code}</td><td>{person.organization || '—'}</td>
                       <td>{t(TIER_LABELS[person.required_tier])}</td>
                       <td><span className={`eth-pill ${person.compliant ? 'ok' : 'warn'}`}>{person.compliant ? t('Signed') : t('Pending')}</span></td>
-                      <td>{person.status}{person.active_sanctions ? ` · ${person.active_sanctions} ⚠` : ''}</td>
+                      <td>{t(userStatusLabel(person.status))}{person.active_sanctions ? ` · ${person.active_sanctions} ⚠` : ''}</td>
                     </tr>
                   ))}
                 </tbody>

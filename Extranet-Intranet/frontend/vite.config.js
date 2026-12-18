@@ -20,6 +20,12 @@ export default defineConfig({
         target: process.env.BACKEND_URL || 'http://localhost:5000',
         changeOrigin: true,
       },
+      // Live updates (chat, presence) go to the same backend as /api.
+      '/socket.io': {
+        target: process.env.BACKEND_URL || 'http://localhost:5000',
+        changeOrigin: true,
+        ws: true,
+      },
     },
   },
 })

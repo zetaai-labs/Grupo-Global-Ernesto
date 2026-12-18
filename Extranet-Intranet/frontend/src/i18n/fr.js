@@ -19,9 +19,10 @@ import { meetingFr } from './meeting'
 import { accessFr } from './access'
 import { intranetAccessFr } from './intranetaccess'
 import { registerPopupFr } from './registerpopup'
+import { qaFixesFr } from './qafixes'
 import { prospectFollowUpFr } from './prospectfollowup'
 import { presidentialFr } from './presidential'
 import { extranetHubFr } from './extranethub'
 import { onboardingFormFr } from './onboardingform'
 
-export default { ...fr1, ...fr2, ...fr3, ...fr4, ...fr5, ...fr6, ...privacyFr, ...membershipFr, ...assistantFr, ...auditFr, ...prospectsFr, ...simpleHomeFr, ...callCenterFr, ...privateChatFr, ...userMgmtFr, ...loginMapFr, ...meetingFr, ...accessFr, ...intranetAccessFr, ...registerPopupFr, ...prospectFollowUpFr, ...presidentialFr, ...extranetHubFr, ...onboardingFormFr }
+export default { ...qaFixesFr, ...fr1, ...fr2, ...fr3, ...fr4, ...fr5, ...fr6, ...privacyFr, ...membershipFr, ...assistantFr, ...auditFr, ...prospectsFr, ...simpleHomeFr, ...callCenterFr, ...privateChatFr, ...userMgmtFr, ...loginMapFr, ...meetingFr, ...accessFr, ...intranetAccessFr, ...registerPopupFr, ...prospectFollowUpFr, ...presidentialFr, ...extranetHubFr, ...onboardingFormFr }

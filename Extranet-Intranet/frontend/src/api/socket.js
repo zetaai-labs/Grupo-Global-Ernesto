@@ -1,7 +1,7 @@
 import { io } from 'socket.io-client'
 import { getToken, leaveReplacedSession } from './auth'
 
-export const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || (import.meta.env.PROD ? window.location.origin : 'http://localhost:5000')
+export const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || window.location.origin
 
 let socket = null
 let socketToken = null

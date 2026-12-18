@@ -184,6 +184,9 @@
 
 .onboarding-check.ok { background: var(--tc-bg-dcfce7, #dcfce7); color: var(--tc-fg-14532d, #14532d); }
 .onboarding-check.bad { background: var(--tc-bg-fff1f2, #fff1f2); color: var(--tc-fg-881337, #881337); }
+.onboarding-tax-fix { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin: 0 0 14px; }
+.onboarding-tax-fix label { display: grid; gap: 6px; flex: 1 1 220px; font-weight: 600; }
+.onboarding-tax-fix input { padding: 10px 12px; border: 1px solid var(--line, #d0d5dd); border-radius: 8px; font: inherit; }
 
 .onboarding-next {
   margin: 0;

@@ -46,7 +46,7 @@ function CloudFolders() {
 
   const createFolder = async (event) => {
     event.preventDefault()
-    if (!newFolder.trim()) return
+    if (!newFolder.trim()) { setNotice('Enter a folder name.'); return }
     setNotice('')
     try {
       await api.post('/folders', { name: newFolder.trim() })
@@ -164,7 +164,7 @@ function CloudFolders() {
                   <span className="list-item-icon">▤</span>
                   <span className="list-item-copy">
                     <strong>{folder.name}</strong>
-                    <span>{folder.file_count}{" "}{t("files")}{folder.is_shared ? t(" · shared") : ''}</span>
+                    <span>{Number(folder.file_count) === 1 ? t("1 file") : `${folder.file_count} ${t("files")}`}{folder.is_shared ? t(" · shared") : ''}</span>
                   </span>
                   <span className="list-item-arrow">↗</span>
                 </button>

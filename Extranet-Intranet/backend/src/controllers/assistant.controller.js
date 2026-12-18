@@ -4,7 +4,6 @@ import { writeAudit } from '../services/audit.js'
 import { notifyRoles } from '../services/notification.service.js'
 import { sendMail, smtpConfigured } from '../services/email.service.js'
 import { aiConfigured, aiModel, askClaude } from '../integrations/ai/claude.js'
-import { membershipPlans } from '../services/membership.service.js'
 import { supportEmail } from '../utils/supportEmail.js'
 
 /**
@@ -34,21 +33,17 @@ const answerSchema = z.object({
   next: z.enum(['NONE', 'REGISTER', 'CONTACT', 'SIGN_IN']).describe('The most useful next step to offer: register a company, contact the team, sign in, or none'),
 })
 
-const euro = (value) => new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'EUR' }).format(value)
-const YEARS = { YEAR: '1 year', YEARS_2: '2 years', YEARS_3: '3 years', MONTH: '1 month' }
-
-/** Everything the assistant may say, as one text: staff entries plus live prices and contact. */
+/** Everything the assistant may say, as one text: staff entries, the fee notice and contact. */
 async function knowledge() {
   const entries = await query('SELECT title, content FROM assistant_knowledge WHERE active ORDER BY sort_order, title')
-  const plans = await membershipPlans()
-  const priceText = plans.length
-    ? plans.map((plan) => `${YEARS[plan.billing_interval] || plan.name}: ${euro(plan.amount_eur)} before VAT (${euro(plan.total_eur)} with ${plan.tax_rate}% VAT)`).join('; ')
-    : 'Membership prices are not published yet; the team will confirm them.'
+  // Membership fees are not confirmed by the client (17 Dec 2026), so the assistant never quotes a price,
+  // even if old plans are still in the database.
+  const priceText = 'Membership fees are not published yet; the Grupo Global team will confirm them personally.'
   return [
     ...entries.rows.map((entry) => ({ title: entry.title, content: entry.content })),
     // `keywords` only help the no-AI matching find these two (in the platform's languages).
     {
-      title: 'Membership prices', content: `Current membership prices: ${priceText}.`,
+      title: 'Membership prices', content: priceText,
       keywords: 'price prices cost costs fee fees much pay precio precios coste cuota cuanto cuesta prix combien tarif цена стоимость сколько سعر تكلفة رسوم',
     },
     {

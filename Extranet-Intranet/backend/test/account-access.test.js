@@ -1,4 +1,4 @@
-import { describe, it } from 'node:test'
+import { after, describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import request from 'supertest'
 import { app, loginAs } from './helpers.js'
@@ -20,6 +20,11 @@ async function newEmployee() {
 }
 
 describe('Account access: set-password links always reach the person', () => {
+  // The accounts made here are closed afterwards, so they do not fill people lists (assignees, invitees).
+  after(async () => {
+    await query("UPDATE users SET status = 'suspended' WHERE name = 'Access Test' AND email LIKE 'access-%@example.com'")
+  })
+
   it('gives the administrator the link to pass on when email is not available, and only the newest link works', async () => {
     const admin = await loginAs('admin@gmail.com')
     const employee = { user: await newEmployee() }

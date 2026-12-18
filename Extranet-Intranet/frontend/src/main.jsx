@@ -229,6 +229,8 @@ const router = createBrowserRouter(
         {/* Intranet Communication */}
         <Route path="chat" element={<IntranetChat />} />
         <Route path="video-conferencing" element={<IntranetVideo />} />
+        {/* A wrong address inside the portal stays in the portal instead of the public page. */}
+        <Route path="*" element={<Navigate to="/intranet/overview" replace />} />
       </Route>
 
       {/* Extranet Portal — partners, clients and suppliers only */}
@@ -274,6 +276,8 @@ const router = createBrowserRouter(
         {/* Extranet Communication */}
         <Route path="chat" element={<ExtranetChat />} />
         <Route path="video-conferencing" element={<ExtranetVideo />} />
+        {/* A wrong address inside the portal stays in the portal instead of the public page. */}
+        <Route path="*" element={<Navigate to="/extranet/overview" replace />} />
       </Route>
 
       {/* Unknown routes */}

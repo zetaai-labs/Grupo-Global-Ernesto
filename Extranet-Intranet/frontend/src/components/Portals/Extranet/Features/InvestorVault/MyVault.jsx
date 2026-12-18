@@ -28,6 +28,11 @@ function MyVault() {
   }, [])
 
   useEffect(() => {
+    window.addEventListener('gg:nda-accepted', load)
+    return () => window.removeEventListener('gg:nda-accepted', load)
+  }, [load])
+
+  useEffect(() => {
     load()
   }, [load])
 

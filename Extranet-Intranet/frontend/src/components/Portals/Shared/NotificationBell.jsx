@@ -29,7 +29,16 @@ function timeAgo(value, t) {
 }
 
 /** Bell icon with unread badge and dropdown; new notifications arrive live over Socket.IO. */
-function NotificationBell({ accent = '' }) {
+/**
+ * Some notifications are written with an intranet link (ZYLAX records, events). In the extranet the same
+ * screen lives under /extranet, so the link is moved there instead of opening a page the member cannot use.
+ */
+function portalLink(link, portal) {
+  if (portal !== 'extranet' || !String(link).startsWith('/intranet/')) return link
+  return link.startsWith('/intranet/zylax/') ? link.replace('/intranet/', '/extranet/') : '/extranet/overview'
+}
+
+function NotificationBell({ accent = '', portal = 'intranet' }) {
   const t = useT()
   const navigate = useNavigate()
   const [items, setItems] = useState([])
@@ -79,7 +88,7 @@ function NotificationBell({ accent = '' }) {
       api.post(`/notifications/${item.id}/read`).catch(() => {})
     }
     setOpen(false)
-    if (item.link) navigate(item.link)
+    if (item.link) navigate(portalLink(item.link, portal))
   }
 
   const markAll = async () => {

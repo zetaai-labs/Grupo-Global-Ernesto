@@ -7,6 +7,34 @@ import { money } from './prospectFormat'
 import { translateServer } from '../../../../../i18n/serverMessages'
 import { SECTOR_LABELS } from '../../../Shared/sectors'
 
+// Vault access log entries in words (the server stores a code for each action).
+const ACCESS_LABELS = {
+  ADD_PROSPECT_NOTE: 'Added a note to a prospect',
+  CREATE_INVESTOR: 'Created the investor record',
+  CREATE_ROOM: 'Created a deal room',
+  DELETE_PROSPECT: 'Deleted a prospect',
+  DOWNLOAD_DOCUMENT: 'Downloaded a document',
+  GRANT_ROOM: 'Gave access to a deal room',
+  IMPORT_PROSPECTS: 'Imported an investor list',
+  IMPORT_PROSPECT_PLAN: 'Imported a follow-up plan',
+  LIST_INVESTORS: 'Opened the investor list',
+  LIST_PROSPECTS: 'Opened the prospect list',
+  LIST_PROSPECT_EVENTS: 'Opened the live panel',
+  LIST_ROOMS: 'Opened the deal rooms',
+  OPEN_ROOM: 'Opened a deal room',
+  PREVIEW_PROSPECT_IMPORT: 'Previewed an investor list',
+  PREVIEW_PROSPECT_PLAN: 'Previewed a follow-up plan',
+  RANK_PROSPECTS: 'Ranked prospects for a room',
+  REVOKE_ROOM: 'Removed access to a deal room',
+  UPDATE_INVESTOR: 'Updated the investor record',
+  UPDATE_PROSPECT: 'Updated a prospect',
+  UPDATE_ROOM: 'Updated a deal room',
+  UPLOAD_DOCUMENT: 'Uploaded a document',
+  VIEW_INVESTOR: 'Viewed the investor record',
+  VIEW_OWN_PROFILE: 'Viewed their own profile',
+  VIEW_PROSPECT: 'Viewed a prospect',
+}
+
 const TICKETS = ['EUR 100K-500K', 'EUR 500K-1M', 'EUR 1M-5M', 'EUR 5M+']
 const EMPTY_INVESTOR = { org_id: '', investment_ticket_range: 'EUR 1M-5M', sector_focus: [], nda_signed: false, full_name: '', email: '', phone: '', nationality: '', bank_name: '', iban: '', notes: '' }
 const EMPTY_ROOM = { title: '', summary: '', sector: 'REAL_ESTATE', ticket_range: '', target_amount_eur: '', location: '', keywords: '' }
@@ -250,7 +278,7 @@ function InvestorVault() {
               <h3>{t('Access log')}</h3>
               <ol className="vault-log">
                 {selected.access_audit_log.map((entry, index) => (
-                  <li key={`${entry.at}-${index}`}><span className="mono">{new Date(entry.at).toLocaleString(dateLocale())}</span><strong>{entry.action}</strong><small>{entry.role || '—'} · {entry.ip}</small></li>
+                  <li key={`${entry.at}-${index}`}><span className="mono">{new Date(entry.at).toLocaleString(dateLocale())}</span><strong>{t(ACCESS_LABELS[entry.action] || entry.action)}</strong><small>{entry.role || '—'} · {entry.ip}</small></li>
                 ))}
               </ol>
             </aside>

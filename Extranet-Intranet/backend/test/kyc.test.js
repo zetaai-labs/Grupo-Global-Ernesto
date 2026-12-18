@@ -109,18 +109,40 @@ describe('KYC / KYB onboarding (5 steps)', () => {
     }
   })
 
-  it('rejects an invalid tax ID format during automatic validation', async () => {
+  it('refuses a wrong tax ID format when registering, and lets the applicant correct it later', async () => {
     const stamp = Date.now()
-    const registered = await request(app).post('/api/public/onboarding').send({ privacy_accepted: true, membership_track: 'EXISTING_PARTNER', survey: SURVEY,
+    const company = { privacy_accepted: true, membership_track: 'EXISTING_PARTNER', survey: SURVEY,
       legal_name: `Bad Tax ${stamp} Pvt Ltd`, tax_id: '123', country: 'IND', region_corridor: 'INDIA',
       org_type: 'VENDOR', contact_name: 'Test Person', contact_email: `bad-${stamp}@example.test`,
-    })
+    }
+    const refused = await request(app).post('/api/public/onboarding').send(company)
+    assert.equal(refused.status, 400)
+    assert.match(refused.body.message, /^Tax ID format not valid\. Expected: Indian PAN or Indian GSTIN\.$/)
+
+    // Form errors name the field in plain words, not the validation library's text.
+    const shortName = await request(app).post('/api/public/onboarding').send({ ...company, legal_name: 'A' })
+    assert.equal(shortName.body.message, 'Enter the company legal name (at least 2 characters).')
+
+    const registered = await request(app).post('/api/public/onboarding').send({ ...company, tax_id: 'ABCDE1234F' })
+    assert.equal(registered.status, 201)
+    const { token, org_id: orgId } = registered.body.data
     try {
-      const submitted = await request(app).post(`/api/public/onboarding/${registered.body.data.token}/submit`)
-      assert.equal(submitted.body.data.passed, false)
-      assert.ok(submitted.body.data.issues.some((issue) => issue.includes('Tax ID format')))
+      const wrong = await request(app).put(`/api/public/onboarding/${token}/tax-id`).send({ tax_id: '999' })
+      assert.equal(wrong.status, 400)
+      assert.match(wrong.body.message, /Tax ID format not valid/)
+      const fixed = await request(app).put(`/api/public/onboarding/${token}/tax-id`).send({ tax_id: 'ABCDE1234G' })
+      assert.equal(fixed.status, 200)
+      const saved = await query('SELECT tax_id FROM organizations WHERE org_id = $1', [orgId])
+      assert.equal(saved.rows[0].tax_id, 'ABCDE1234G')
+
+      // Legal documents: empty files and spreadsheets are refused; a PDF is accepted.
+      const upload = (name, content) => request(app).post(`/api/public/onboarding/${token}/documents`)
+        .field('doc_type', 'INCORPORATION_CERTIFICATE').attach('file', content, name)
+      assert.equal((await upload('empty.pdf', Buffer.alloc(0))).status, 400)
+      assert.equal((await upload('list.csv', Buffer.from('a,b\n1,2\n'))).status, 400)
+      assert.equal((await upload('deed.pdf', pdf)).status, 201)
     } finally {
-      await query('DELETE FROM organizations WHERE org_id = $1', [registered.body.data.org_id])
+      await query('DELETE FROM organizations WHERE org_id = $1', [orgId])
     }
   })
 })

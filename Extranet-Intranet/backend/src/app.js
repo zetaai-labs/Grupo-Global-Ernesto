@@ -178,6 +178,9 @@ export function createApp() {
   app.use('/api/webhooks', videoWebhookRoutes)
   app.use('/api/public/certificates', publicCertificateRoutes)
 
+  // An unknown API address answers in JSON like the rest of the API, not with an HTML error page.
+  app.use('/api', (_req, res) => res.status(404).json({ message: 'Not found.' }))
+
   // Single-app hosting (Plesk): the built screens, only when FRONTEND_DIST is set.
   if (frontend) serveFrontend(app, frontend)
 

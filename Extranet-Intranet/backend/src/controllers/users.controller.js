@@ -87,6 +87,7 @@ export async function listUsers(_req, res) {
 }
 
 export async function getUser(req, res) {
+  if (!/^\d+$/.test(req.params.id)) return res.status(404).json({ message: 'User not found.' })
   const { rows } = await query(`${USER_LIST_QUERY} WHERE u.id = $1`, [req.params.id])
   if (!rows[0]) return res.status(404).json({ message: 'User not found.' })
   return res.json({ data: rows[0] })
@@ -186,6 +187,7 @@ export async function updateUserStatus(req, res) {
 
 /** GDPR export of any user's data (administrators). */
 export async function exportUser(req, res) {
+  if (!/^\d+$/.test(req.params.id)) return res.status(404).json({ message: 'User not found.' })
   try {
     const data = await exportUserData(req.params.id)
     await writeAudit(req.user.sub, 'USER_DATA_EXPORTED', 'users', req.params.id)

@@ -15,3 +15,7 @@ export const ROLE_LABELS = {
 
 /** The English label for a role code, for t(); unknown codes are returned unchanged. */
 export const roleLabel = (role) => ROLE_LABELS[String(role || '').toLowerCase()] || role || ''
+
+// Account statuses as people read them (the API sends lower-case codes); pass the result through t().
+export const USER_STATUS_LABELS = { active: 'Active', suspended: 'Suspended', deleted: 'Deleted', inactive: 'Inactive', pending: 'Pending' }
+export const userStatusLabel = (status) => USER_STATUS_LABELS[String(status || '').toLowerCase()] || status || ''

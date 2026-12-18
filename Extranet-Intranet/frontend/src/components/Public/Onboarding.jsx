@@ -93,6 +93,7 @@ function Onboarding() {
   const [notice, setNotice] = useState('')
   const [otherCountry, setOtherCountry] = useState(false)
   const [popup, setPopup] = useState(null)
+  const [taxId, setTaxId] = useState('')
 
   const loadStatus = useCallback(async () => {
     if (!token) return
@@ -183,11 +184,33 @@ function Onboarding() {
     setError('')
     try {
       const response = await api.post(`/public/onboarding/${token}/submit`)
-      setNotice(t(response.data?.message))
-      if (response.data?.data?.passed) setPopup('submitted')
+      // A send that fails the automatic checks is not a success: it shows as a problem to fix.
+      if (response.data?.data?.passed) {
+        setNotice(response.data?.message)
+        setPopup('submitted')
+      } else {
+        setNotice('')
+        setError(response.data?.message)
+      }
       await loadStatus()
     } catch (err) {
       setError(t(err.response?.data?.message || 'Could not submit the application.'))
+    } finally {
+      setBusy('')
+    }
+  }
+
+  const saveTaxId = async (event) => {
+    event.preventDefault()
+    setBusy('tax')
+    setError('')
+    try {
+      const response = await api.put(`/public/onboarding/${token}/tax-id`, { tax_id: taxId })
+      setNotice(response.data?.message)
+      setTaxId('')
+      await loadStatus()
+    } catch (err) {
+      setError(err.response?.data?.message || 'Could not save the tax ID.')
     } finally {
       setBusy('')
     }
@@ -215,6 +238,8 @@ function Onboarding() {
     { id: 'onboarding-documents', done: !missingDocs.length, label: t('Upload the required documents ({count})', { count: requiredCodes.size }) },
   ]
   const ready = !missingDocs.length
+  const checkFailed = Boolean(status?.submitted_at && status?.validation && status.validation.result !== 'PASS')
+  const taxIdWrong = Boolean(status?.validation?.issues?.some((issue) => issue.startsWith('Tax ID format')))
 
   return (
     <main className="public-upload-page onboarding-page">
@@ -314,7 +339,9 @@ function Onboarding() {
 
             {canEdit && (
               <div className="onboarding-todo">
-                <strong>{ready ? t('All done. Send your application below.') : t('To send your application:')}</strong>
+                <strong>
+                  {!ready ? t('To send your application:') : checkFailed ? t('Fix the items below, then send your application again.') : t('All done. Send your application below.')}
+                </strong>
                 <ul>
                   {todo.map((item) => (
                     <li key={item.id} className={item.done ? 'done' : ''}>
@@ -348,8 +375,17 @@ function Onboarding() {
             {status.validation && (
               <div className={`onboarding-check ${status.validation.result === 'PASS' ? 'ok' : 'bad'}`}>
                 <strong>{status.validation.result === 'PASS' ? t('Automatic checks passed') : t('Please fix the following')}</strong>
-                {status.validation.issues.map((issue) => <span key={issue}>• {issue}</span>)}
+                {status.validation.issues.map((issue) => <span key={issue}>• {translateServer(issue)}</span>)}
               </div>
+            )}
+            {canEdit && taxIdWrong && (
+              <form className="onboarding-tax-fix" onSubmit={saveTaxId}>
+                <label>
+                  <span>{t('Correct the tax ID')}</span>
+                  <input value={taxId} onChange={(event) => setTaxId(event.target.value)} required minLength={3} maxLength={64} />
+                </label>
+                <button type="submit" className="primary-action" disabled={busy === 'tax' || taxId.trim().length < 3}>{busy === 'tax' ? t('Saving…') : t('Save')}</button>
+              </form>
             )}
             {canEdit ? (
               <button type="button" className="primary-action" onClick={submit} disabled={busy === 'submit' || !ready}>

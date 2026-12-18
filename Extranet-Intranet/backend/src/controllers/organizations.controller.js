@@ -22,6 +22,7 @@ import {
   sha256,
   newAccessToken,
   runAutoValidation,
+  validateTaxId,
   latestScreening,
   issueNda,
   createPrimaryAccount,
@@ -32,6 +33,8 @@ const APPLICANT_TYPES = ['CLIENT', 'STRATEGIC_PARTNER', 'VENDOR', 'INVESTOR', 'D
 const ALL_TYPES = ['PARENT', 'BUSINESS_UNIT', ...APPLICANT_TYPES]
 const DOC_TYPES = [...REQUIRED_DOCUMENTS, 'OPERATING_LICENSE', 'OTHER']
 const uuid = z.string().uuid()
+// Legal documents are PDF, Word or images only (the form says so); spreadsheets, text and zip files are refused.
+const KYC_FILE = /\.(pdf|docx?|png|jpe?g)$/i
 
 const registrationSchema = z.object({
   legal_name: z.string().trim().min(2).max(255),
@@ -54,6 +57,35 @@ const registrationSchema = z.object({
   survey: z.record(z.string(), z.unknown()).optional(),
   billing_address: z.string().trim().max(500).optional().nullable(),
 })
+
+// What a person sees when a registration field is wrong (instead of the validation library's own text).
+const FIELD_MESSAGES = {
+  legal_name: 'Enter the company legal name (at least 2 characters).',
+  tax_id: 'Enter the company tax ID.',
+  pic_code: 'The EU PIC is too long.',
+  country: 'Choose the country from the list.',
+  region_corridor: 'Choose the region.',
+  org_type: 'Choose the type of organisation.',
+  contact_name: 'Enter the contact person name (at least 2 characters).',
+  contact_email: 'Enter a valid email address.',
+  contact_phone: 'The phone number is too long.',
+  sectors: 'Choose up to 5 sectors.',
+}
+
+/** The first problem in a registration form, in words a person understands. */
+export function registrationError(error) {
+  const issue = error.issues[0]
+  if (!issue) return 'Please complete all required fields.'
+  const field = issue.path?.[0]
+  if (field === 'privacy_accepted') return issue.message
+  return FIELD_MESSAGES[field] || 'Please complete all required fields.'
+}
+
+/** A tax ID in the right format for the country, or a message that says which format is expected. */
+function taxIdProblem(country, taxId) {
+  const tax = validateTaxId(country, taxId)
+  return tax.ok ? null : `Tax ID format not valid. ${tax.rule}.`
+}
 
 /** Investors and funds always join free; nobody else can choose the investor track. */
 export function membershipTrackFor(orgType, requested) {
@@ -83,8 +115,11 @@ async function applicationByToken(token) {
 /** Step 1 — pre-registration. Returns a private application token to continue the process. */
 export async function publicRegister(req, res) {
   const parsed = registrationSchema.safeParse(req.body || {})
-  if (!parsed.success) return fail(res, 400, parsed.error.issues[0]?.message || 'Please complete all required fields.')
+  if (!parsed.success) return fail(res, 400, registrationError(parsed.error))
   const data = parsed.data
+  // Checked now, not only when the application is sent: a wrong format found later left the applicant stuck.
+  const taxProblem = taxIdProblem(data.country, data.tax_id)
+  if (taxProblem) return fail(res, 400, taxProblem)
   // Registered with Google/Microsoft: the contact email is the one the provider verified.
   const verified = readSignupProfile(req)
   if (verified) data.contact_email = verified.email
@@ -215,6 +250,22 @@ export async function publicSaveMembership(req, res) {
   return res.json({ data: { complete: true }, message: 'Membership saved.' })
 }
 
+const taxIdSchema = z.object({ tax_id: z.string().trim().min(3).max(64) })
+
+/** The applicant corrects the company tax ID on the private page (before the application is decided). */
+export async function publicSaveTaxId(req, res) {
+  const app = await applicationByToken(req.params.token)
+  if (!app) return fail(res, 404, 'Application not found.')
+  if (app.verification_status !== 'PENDING') return fail(res, 409, 'This application can no longer be changed.')
+  const parsed = taxIdSchema.safeParse(req.body || {})
+  if (!parsed.success) return fail(res, 400, FIELD_MESSAGES.tax_id)
+  const problem = taxIdProblem(app.country, parsed.data.tax_id)
+  if (problem) return fail(res, 400, problem)
+  await query('UPDATE organizations SET tax_id = $2 WHERE org_id = $1', [app.org_id, parsed.data.tax_id])
+  await writeAudit(null, 'KYC_TAX_ID_CORRECTED', 'organizations', app.org_id, {})
+  return res.json({ data: { tax_id: parsed.data.tax_id }, message: 'Tax ID saved. Send your application again.' })
+}
+
 /** Public: the membership plans and survey questions shown on the registration form. */
 export async function publicMembershipInfo(_req, res) {
   const plans = await membershipPlans()
@@ -276,7 +327,9 @@ export async function publicUploadDocument(req, res) {
   if (app.verification_status !== 'PENDING' || app.onboarding_stage > 3) {
     return fail(res, 409, 'Documents can no longer be changed for this application.')
   }
-  if (!req.file) return fail(res, 400, 'Choose a PDF, Word or image file (max 25 MB).')
+  if (!req.file || !KYC_FILE.test(req.file.originalname) || !req.file.size) {
+    return fail(res, 400, 'Choose a PDF, Word or image file (max 25 MB).')
+  }
   const docType = String(req.body?.doc_type || '')
   if (!DOC_TYPES.includes(docType)) return fail(res, 400, 'Choose the document type.')
 
@@ -459,7 +512,9 @@ export async function createOrganization(req, res) {
 /** Staff document upload for an organisation (same document types as the applicant). */
 export async function uploadOrganizationDocument(req, res) {
   if (!uuid.safeParse(req.params.id).success) return fail(res, 400, 'Invalid organisation id.')
-  if (!req.file) return fail(res, 400, 'Choose a PDF, Word or image file (max 25 MB).')
+  if (!req.file || !KYC_FILE.test(req.file.originalname) || !req.file.size) {
+    return fail(res, 400, 'Choose a PDF, Word or image file (max 25 MB).')
+  }
   const docType = String(req.body?.doc_type || '')
   if (!DOC_TYPES.includes(docType)) return fail(res, 400, 'Choose the document type.')
   const { rows } = await query(

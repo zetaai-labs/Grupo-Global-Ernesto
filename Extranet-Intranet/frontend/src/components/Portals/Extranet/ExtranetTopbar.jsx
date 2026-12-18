@@ -61,7 +61,7 @@ function ExtranetTopbar() {
         <InstallAppButton />
         <ThemeSwitch />
         <LanguageSwitch />
-        <NotificationBell accent="green" />
+        <NotificationBell accent="green" portal="extranet" />
 
         <div className="topbar-divider" />
 

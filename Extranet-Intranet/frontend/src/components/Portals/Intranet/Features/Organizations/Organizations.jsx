@@ -347,7 +347,8 @@ function Organizations() {
                   <div className={`org-check org-check-${autoCheck.result.toLowerCase()}`}>
                     <strong>{autoCheck.result === 'PASS' ? t('Passed') : t('Issues found')}</strong>
                     <span>{t('Tax ID')}: {autoCheck.details?.tax_id?.rule}</span>
-                    {(autoCheck.details?.issues || []).map((issue) => <span key={issue}>• {issue}</span>)}
+                    {(autoCheck.details?.issues || []).map((issue) => <span key={issue}>• {translateServer(issue)}</span>)}
+                    {autoCheck.details?.duplicate_of && <span>• {t('Same tax ID as: {name}', { name: autoCheck.details.duplicate_of })}</span>}
                     {(autoCheck.details?.warnings || []).map((warning) => <span key={warning}>⚠ {t(warning)}</span>)}
                     <small>{t('Registry lookup')}: {t(autoCheck.details?.registry_lookup)}</small>
                   </div>

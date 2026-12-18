@@ -65,7 +65,7 @@ const TEXTS = {
   // Privacy policy summary
   'Who is responsible': ['Responsable', 'الجهة المسؤولة', 'Кто отвечает', 'Responsable'],
   'Grupo Global is responsible for the personal data processed on this platform. Write to {contact} for any privacy question.': [
-    'Grupo Global es responsable de los datos personales tratados en esta plataforma. Escribe a {contact} para cualquier consulta de privacidad.',
+    'Grupo Global es responsable de los datos personales tratados en esta plataforma. Para cualquier consulta de privacidad, contacta con {contact}.',
     'Grupo Global مسؤولة عن البيانات الشخصية التي تُعالَج على هذه المنصة. راسل {contact} لأي سؤال يتعلق بالخصوصية.',
     'Grupo Global отвечает за персональные данные, обрабатываемые на этой платформе. По вопросам конфиденциальности пишите на {contact}.',
     'Grupo Global est responsable des données personnelles traitées sur cette plateforme. Écrivez à {contact} pour toute question de confidentialité.',
@@ -99,7 +99,7 @@ const TEXTS = {
   ],
   'Your rights': ['Tus derechos', 'حقوقك', 'Ваши права', 'Vos droits'],
   'You can access, correct, delete, restrict or download your data, object to its use and withdraw your consent, from Privacy (GDPR) in your profile menu or by writing to {contact}. You may also complain to the Spanish Data Protection Agency (AEPD).': [
-    'Puedes acceder a tus datos, rectificarlos, suprimirlos, limitarlos o descargarlos, oponerte a su uso y retirar tu consentimiento desde Privacidad (RGPD) en el menú de tu perfil o escribiendo a {contact}. También puedes reclamar ante la Agencia Española de Protección de Datos (AEPD).',
+    'Puedes acceder a tus datos, rectificarlos, suprimirlos, limitarlos o descargarlos, oponerte a su uso y retirar tu consentimiento desde Privacidad (RGPD) en el menú de tu perfil o contactando con {contact}. También puedes reclamar ante la Agencia Española de Protección de Datos (AEPD).',
     'يمكنك الوصول إلى بياناتك أو تصحيحها أو حذفها أو تقييدها أو تنزيلها، والاعتراض على استخدامها وسحب موافقتك، من «الخصوصية (GDPR)» في قائمة ملفك الشخصي أو بمراسلة {contact}. ويمكنك أيضًا تقديم شكوى إلى الوكالة الإسبانية لحماية البيانات (AEPD).',
     'Вы можете получить доступ к своим данным, исправить, удалить, ограничить или скачать их, возразить против их использования и отозвать согласие в разделе «Конфиденциальность (GDPR)» меню профиля или написав на {contact}. Вы также можете подать жалобу в Испанское агентство по защите данных (AEPD).',
     'Vous pouvez accéder à vos données, les rectifier, les supprimer, en limiter l’usage ou les télécharger, vous opposer à leur utilisation et retirer votre consentement depuis Confidentialité (RGPD) dans le menu de votre profil ou en écrivant à {contact}. Vous pouvez aussi saisir l’Agence espagnole de protection des données (AEPD).',

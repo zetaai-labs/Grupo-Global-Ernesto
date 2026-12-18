@@ -7,6 +7,7 @@ import { meetingHi } from './meeting'
 import { accessHi } from './access'
 import { intranetAccessHi } from './intranetaccess'
 import { registerPopupHi } from './registerpopup'
+import { qaFixesHi } from './qafixes'
 import { prospectFollowUpHi } from './prospectfollowup'
 
-export default { ...hi1, ...hi2, ...hi3, ...hi4, ...meetingHi, ...accessHi, ...intranetAccessHi, ...registerPopupHi, ...prospectFollowUpHi }
+export default { ...qaFixesHi, ...hi1, ...hi2, ...hi3, ...hi4, ...meetingHi, ...accessHi, ...intranetAccessHi, ...registerPopupHi, ...prospectFollowUpHi }

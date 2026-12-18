@@ -41,7 +41,7 @@ function auditFilter(q) {
 
 /** Newest first, 100 per page; `before` (an id) loads the next page. */
 export async function listAuditLogs(req, res) {
-  const limit = Math.min(Number(req.query.limit) || 100, 500)
+  const limit = Math.min(Math.max(Math.trunc(Number(req.query.limit)) || 100, 1), 500)
   const { where, params } = auditFilter(req.query)
   const before = /^\d+$/.test(String(req.query.before || '')) ? Number(req.query.before) : null
   const pageWhere = before ? `${where ? `${where} AND` : 'WHERE'} a.id < $${params.length + 1}` : where

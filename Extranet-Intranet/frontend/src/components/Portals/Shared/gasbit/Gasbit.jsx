@@ -35,7 +35,7 @@ function MemberView({ me, t, setNotice, reload }) {
     event.preventDefault()
     setBusy(true)
     try {
-      setNotice((await api.post('/gasbit/request', { reason })).data.message)
+      setNotice((await api.post('/gasbit/request', { reason })).data.message, true)
       setReason('')
       await reload()
     } catch (error) {
@@ -117,7 +117,7 @@ function AdminView({ t, setNotice }) {
 
   const act = async (request) => {
     try {
-      setNotice((await request()).data.message)
+      setNotice((await request()).data.message, true)
       await load()
     } catch (error) {
       setNotice(error.response?.data?.message || 'The action could not be completed.')
@@ -212,7 +212,9 @@ function AdminView({ t, setNotice }) {
 export default function Gasbit() {
   const t = useT()
   const [me, setMe] = useState(null)
-  const [notice, setNotice] = useState('')
+  // { text, ok }: a success shows in green, a problem in red.
+  const [notice, setNoticeState] = useState(null)
+  const setNotice = useCallback((text, ok = false) => setNoticeState(text ? { text, ok } : null), [])
 
   const reload = useCallback(async () => {
     try {
@@ -220,7 +222,7 @@ export default function Gasbit() {
     } catch (error) {
       setNotice(error.response?.data?.message || 'Could not load Gatsbie.')
     }
-  }, [])
+  }, [setNotice])
   useEffect(() => { reload() }, [reload])
 
   return (
@@ -233,7 +235,7 @@ export default function Gasbit() {
         </div>
       </div>
 
-      {notice && <div className="cloud-notice" role="status"><span>{translateServer(notice)}</span><button type="button" onClick={() => setNotice('')} aria-label={t('Close')}>✕</button></div>}
+      {notice && <div className={`cloud-notice${notice.ok ? ' gasbit-notice-ok' : ''}`} role="status"><span>{translateServer(notice.text)}</span><button type="button" onClick={() => setNotice('')} aria-label={t('Close')}>✕</button></div>}
       {me && !me.available && <div className="cloud-notice" role="note"><span>{t('The Gatsbie link is not set up yet.')}</span></div>}
 
       {!me ? <p className="gasbit-muted">{t('Loading…')}</p> : me.is_admin

@@ -99,10 +99,12 @@ export async function listTemplates(_req, res) {
 export async function listWorkflows(req, res) {
   const params = []
   let base = 'WHERE 1=1'
-  if (req.query.mine === 'true') {
-    params.push(req.user.sub)
+  // Requests carry personal matters (leave, purchases). Approvers (admin, HR, managers) oversee their
+  // region; everyone else sees only what they asked for, were given, or must approve.
+  if (req.query.mine === 'true' || !APPROVER_ROLES.includes(req.user.role)) {
+    params.push(req.user.sub, req.user.role)
     base += ` AND (w.created_by = $1 OR w.assigned_to = $1
-              OR EXISTS (SELECT 1 FROM workflow_steps s WHERE s.workflow_id = w.id AND s.approver_id = $1))`
+              OR EXISTS (SELECT 1 FROM workflow_steps s WHERE s.workflow_id = w.id AND (s.approver_id = $1 OR s.approver_role = $2)))`
   }
   const scoped = withRegion(req, base, params, 'w')
   const { rows } = await query(`${SELECT} ${scoped.sql} ORDER BY w.id DESC LIMIT 500`, scoped.params)
@@ -111,6 +113,15 @@ export async function listWorkflows(req, res) {
 
 async function activeUserExists(id) {
   const { rowCount } = await query("SELECT 1 FROM users WHERE id = $1 AND status = 'active'", [id])
+  return rowCount > 0
+}
+
+/** An approver chosen by name must hold an approving role, so a request cannot skip the manager. */
+async function canApprove(id) {
+  const { rowCount } = await query(
+    "SELECT 1 FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = $1 AND u.status = 'active' AND r.name = ANY($2::text[])",
+    [id, APPROVER_ROLES],
+  )
   return rowCount > 0
 }
 
@@ -128,6 +139,11 @@ export async function createWorkflow(req, res) {
   for (const id of [assigned_to, ...steps.map((step) => step.approver_id)]) {
     if (id && !(await activeUserExists(id))) {
       return res.status(400).json({ message: 'Assignee or approver is not an active user.' })
+    }
+  }
+  for (const id of steps.map((step) => step.approver_id).filter(Boolean)) {
+    if (!(await canApprove(id))) {
+      return res.status(400).json({ message: 'The approver must be a manager, HR or the Super Administrator.' })
     }
   }
   if (steps.some((step) => step.approver_id === req.user.sub)) {

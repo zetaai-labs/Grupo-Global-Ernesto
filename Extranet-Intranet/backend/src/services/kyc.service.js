@@ -121,7 +121,8 @@ export async function runAutoValidation(orgId) {
   if (!tax.ok) issues.push(`Tax ID format not valid. ${tax.rule}.`)
   if (!pic.ok) issues.push('EU PIC must be exactly 9 digits.')
   if (missingDocuments.length) issues.push(`Missing documents: ${missingDocuments.join(', ')}.`)
-  if (duplicate.rowCount) issues.push(`Tax ID already registered to ${duplicate.rows[0].legal_name}.`)
+  // The applicant sees this list, so it never names the other member; Compliance finds it in duplicate_of.
+  if (duplicate.rowCount) issues.push('Tax ID already registered to another member company.')
 
   const warnings = []
   if (vies.status === 'INVALID') warnings.push('VIES: this VAT number is not active for intra-EU trade. Compliance must review it.')
@@ -142,6 +143,7 @@ export async function runAutoValidation(orgId) {
     pic: pic.skipped ? { provided: false } : { value: org.pic_code, valid: pic.ok },
     documents: { required, missing: missingDocuments, individual_delegate: individual },
     duplicate_tax_id: duplicate.rowCount > 0,
+    duplicate_of: duplicate.rows[0]?.legal_name || null,
     vies,
     registry_lookup: vies.status === 'OFF' ? 'Format only (VIES is switched off)' : `VIES: ${vies.status}`,
     issues,

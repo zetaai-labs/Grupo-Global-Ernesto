@@ -6,7 +6,7 @@ import './UserManagement.css'
 import AccessLinkCard from './AccessLinkCard'
 import { dateLocale, useT } from '../../../../../i18n'
 import { translateServer } from '../../../../../i18n/serverMessages'
-import { roleLabel } from '../../../../../utils/roles'
+import { roleLabel, userStatusLabel } from '../../../../../utils/roles'
 
 const HR_MANAGED_ROLES = ['manager', 'employee']
 
@@ -204,7 +204,7 @@ function UserManagement() {
         </div>
         <div className="stat-card">
           <div className="stat-top"><span>{t('Privacy policy accepted')}</span><span className="stat-icon">🛡</span></div>
-          <strong>{users.filter((user) => user.status === 'active' && user.privacy_version).length} / {users.filter((user) => user.status === 'active' && user.role !== 'admin').length}</strong>
+          <strong>{users.filter((user) => user.status === 'active' && user.role !== 'admin' && user.privacy_version).length} / {users.filter((user) => user.status === 'active' && user.role !== 'admin').length}</strong>
           <small>{t('Active accounts that accepted the current policy')}</small>
         </div>
       </div>
@@ -363,7 +363,7 @@ function UserManagement() {
                 <span className="users-last-active">{user.last_active_at ? t('Last active {date}', { date: new Date(user.last_active_at).toLocaleDateString(dateLocale()) }) : t('Never signed in')}</span>
               </span>
               <span className={`item-status ${user.status === 'active' ? 'status-active' : ''}`}>
-                {user.suspended_reason === 'INACTIVITY' && user.status === 'suspended' ? t('Suspended for inactivity') : user.status}
+                {user.suspended_reason === 'INACTIVITY' && user.status === 'suspended' ? t('Suspended for inactivity') : t(userStatusLabel(user.status))}
               </span>
               <span className={`item-status ${user.privacy_version ? 'status-active' : ''}`} title={user.privacy_accepted_at ? new Date(user.privacy_accepted_at).toLocaleString(dateLocale()) : ''}>
                 {user.role === 'admin' ? t('Policy owner') : user.privacy_version ? t('Privacy accepted') : t('Privacy pending')}

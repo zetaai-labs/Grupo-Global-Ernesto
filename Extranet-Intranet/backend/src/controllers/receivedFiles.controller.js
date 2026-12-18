@@ -17,9 +17,9 @@ const publicSchema = z.object({
 
 export async function publicUpload(req, res) {
   const parsed = publicSchema.safeParse(req.body || {})
-  if (!parsed.success || !req.file) {
-    return res.status(400).json({ message: 'Name, valid email and a file are required.' })
-  }
+  if (!parsed.success) return res.status(400).json({ message: 'Name, valid email and a file are required.' })
+  // The upload filter drops a file type it does not accept, so a missing file here usually means that.
+  if (!req.file) return res.status(400).json({ message: 'This file type is not accepted. Send a PDF, Word, Excel, image, text or zip file (max 25 MB).' })
 
   const { rows } = await query(
     `INSERT INTO received_files

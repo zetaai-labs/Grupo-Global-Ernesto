@@ -49,4 +49,27 @@ describe('AutoFlow approval chains', () => {
       await query('DELETE FROM notifications WHERE title LIKE $1', [`%${title}%`])
     }
   })
+
+  it('shows a request only to the people involved, and approvers must hold an approving role', async () => {
+    const employee = await loginAs('employee@gmail.com')
+    const finance = await loginAs('finance@gmail.com')
+    const manager = await loginAs('manager@gmail.com')
+    const title = `Private leave ${Date.now()}`
+    const created = await request(app).post('/api/workflows').set(auth(employee)).send({ title, template: 'leave' })
+    assert.equal(created.status, 201)
+    const id = created.body.data.id
+    try {
+      const seenBy = async (session) => (await request(app).get('/api/workflows').set(auth(session))).body.data.some((w) => w.id === id)
+      assert.equal(await seenBy(employee), true, 'the person who asked')
+      assert.equal(await seenBy(manager), true, 'the approving role')
+      assert.equal(await seenBy(finance), false, 'a colleague with no part in it')
+
+      const skipsManager = await request(app).post('/api/workflows').set(auth(employee)).send({ title: `${title} b`, approver_id: finance.user.id })
+      assert.equal(skipsManager.status, 400)
+      assert.match(skipsManager.body.message, /manager, HR or the Super Administrator/)
+    } finally {
+      await query('DELETE FROM workflows WHERE id = $1', [id])
+      await query('DELETE FROM notifications WHERE title LIKE $1', [`%${title}%`])
+    }
+  })
 })

@@ -7,6 +7,7 @@ import {
   publicUploadDocument,
   publicSubmit,
   publicSaveMembership,
+  publicSaveTaxId,
   publicAddPerson,
   publicRemovePerson,
   erasePerson,
@@ -47,6 +48,7 @@ publicOnboardingRoutes.post('/:token/documents', upload.single('file'), persistU
 publicOnboardingRoutes.post('/:token/people', publicAddPerson)
 publicOnboardingRoutes.delete('/:token/people/:personId', publicRemovePerson)
 publicOnboardingRoutes.put('/:token/membership', publicSaveMembership)
+publicOnboardingRoutes.put('/:token/tax-id', publicSaveTaxId)
 publicOnboardingRoutes.post('/:token/submit', publicSubmit)
 
 // Authenticated routes (mounted behind authenticate).

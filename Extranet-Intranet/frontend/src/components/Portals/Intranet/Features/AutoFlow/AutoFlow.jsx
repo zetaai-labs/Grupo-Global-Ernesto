@@ -12,10 +12,21 @@ const FILTERS = [
   ['mine', 'My requests'],
   ['all', 'All'],
 ]
+// Only these roles approve (the server checks it too), so a request never skips the manager.
+const APPROVER_ROLES = ['admin', 'manager', 'hr']
+const STATUS_LABELS = { pending: 'Pending', approved: 'Approved', rejected: 'Rejected', cancelled: 'Cancelled' }
 
+function stepName(step, t) {
+  return step.approver || t('Any {role}', { role: t(roleLabel(step.approver_role)) })
+}
 
-function stepName(step) {
-  return step.approver || `Any ${roleLabel(step.approver_role)}`
+/** "Approved by Ana — “note”", in the reader's language; no name when the decider is unknown. */
+function decisionText(step, t) {
+  const approved = step.status === 'approved'
+  const text = step.decided_by
+    ? t(approved ? 'Approved by {name}' : 'Rejected by {name}', { name: step.decided_by })
+    : t(approved ? 'Approved' : 'Rejected')
+  return step.note ? `${text} — “${step.note}”` : text
 }
 
 function AutoFlow() {
@@ -141,14 +152,14 @@ function AutoFlow() {
           <input value={form.title} onChange={change('title')} placeholder={t("What needs approval?")} required />
           <select value={form.template} onChange={change('template')} aria-label={t("Process")}>
             {templates.map((template) => (
-              <option key={template.key} value={template.key}>{template.name}</option>
+              <option key={template.key} value={template.key}>{t(template.name)}</option>
             ))}
             <option value="custom">{t("Custom — choose an approver")}</option>
           </select>
           {form.template === 'custom' && (
             <select value={form.approver_id} onChange={change('approver_id')} aria-label={t("Approver")} required>
               <option value="">{t("Choose approver…")}</option>
-              {people.map((person) => (
+              {people.filter((person) => APPROVER_ROLES.includes(person.role)).map((person) => (
                 <option key={person.id} value={person.id}>{person.name} ({t(roleLabel(person.role))})</option>
               ))}
             </select>
@@ -156,7 +167,7 @@ function AutoFlow() {
           <select value={form.assigned_to} onChange={change('assigned_to')} aria-label={t("Assignee")}>
             <option value="">{t("No assignee")}</option>
             {people.map((person) => (
-              <option key={person.id} value={person.id}>{t("Assign to")}{" "}{person.name}</option>
+              <option key={person.id} value={person.id}>{t("Assign to")}{" "}{person.name} ({t(roleLabel(person.role))})</option>
             ))}
           </select>
           <label className="autoflow-date">
@@ -166,7 +177,7 @@ function AutoFlow() {
           <textarea value={form.description} onChange={change('description')} placeholder={t("Details (optional)")} rows="2" />
           {selectedTemplate && (
             <p className="autoflow-chain-hint">
-              {t("Approval chain:")}{" "}{selectedTemplate.steps.map(roleLabel).join(' → ')}
+              {t("Approval chain:")}{" "}{selectedTemplate.steps.map((role) => t(roleLabel(role))).join(' → ')}
             </p>
           )}
           <button type="submit" className="primary-action">{t("＋ Submit request")}</button>
@@ -183,7 +194,7 @@ function AutoFlow() {
             {FILTERS.map(([key, label]) => (
               <button key={key} type="button" role="tab" aria-selected={filter === key}
                 className={filter === key ? 'active' : ''} onClick={() => setFilter(key)}>
-                {label}
+                {t(label)}
               </button>
             ))}
           </div>
@@ -202,7 +213,7 @@ function AutoFlow() {
                       {workflow.assignee && ` · ${t('assigned to {name}', { name: workflow.assignee })}`}
                     </span>
                   </span>
-                  <span className={`item-status autoflow-status-${workflow.status}`}>{workflow.status}</span>
+                  <span className={`item-status autoflow-status-${workflow.status}`}>{t(STATUS_LABELS[workflow.status] || workflow.status)}</span>
                 </div>
 
                 {workflow.description && <p className="autoflow-description">{workflow.description}</p>}
@@ -212,11 +223,11 @@ function AutoFlow() {
                     <li key={step.order} className={`step-${step.status} ${workflow.status === 'pending' && step.order === workflow.current_step ? 'step-current' : ''}`}>
                       <span className="step-dot">{step.status === 'approved' ? '✓' : step.status === 'rejected' ? '✕' : step.order}</span>
                       <span className="step-copy">
-                        <strong>{stepName(step)}</strong>
+                        <strong>{stepName(step, t)}</strong>
                         <small>
                           {step.status === 'pending'
                             ? (workflow.status === 'pending' && step.order === workflow.current_step ? t("Waiting") : t("Next"))
-                            : `${step.status} by ${step.decided_by}${step.note ? ` — “${step.note}”` : ''}`}
+                            : decisionText(step, t)}
                         </small>
                       </span>
                     </li>

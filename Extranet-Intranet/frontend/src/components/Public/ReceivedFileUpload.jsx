@@ -47,19 +47,19 @@ function ReceivedFileUpload() {
         <p>{t('No account is required. Our staff will review the file you submit.')}</p>
 
         {error && <div className="cloud-notice">{translateServer(error)}</div>}
-        {status && <div className="public-upload-success">{status}</div>}
+        {status && <div className="public-upload-success">{t(status)}</div>}
 
         <form onSubmit={submit}>
-          <label>Your name
-            <input value={form.sender_name} onChange={change('sender_name')} required placeholder="Full name" />
+          <label>{t('Your name')}
+            <input value={form.sender_name} onChange={change('sender_name')} required placeholder={t('Full name')} />
           </label>
-          <label>Email address
+          <label>{t('Email address')}
             <input type="email" value={form.sender_email} onChange={change('sender_email')} required placeholder="you@company.com" />
           </label>
-          <label>Message (optional)
-            <textarea value={form.message} onChange={change('message')} rows="3" placeholder="Add context for the reviewer" />
+          <label>{t('Message (optional)')}
+            <textarea value={form.message} onChange={change('message')} rows="3" placeholder={t('Add context for the reviewer')} />
           </label>
-          <label>File
+          <label>{t('File')}
             <input type="file" onChange={(event) => setFile(event.target.files?.[0] || null)} required />
           </label>
           <button type="submit" className="primary-action">⇧ {t('Submit file')}</button>
