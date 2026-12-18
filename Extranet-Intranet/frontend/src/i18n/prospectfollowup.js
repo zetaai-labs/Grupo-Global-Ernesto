@@ -115,6 +115,19 @@ const TEXTS = {
   'Follow-up, day 3': ['Seguimiento, día 3', 'المتابعة، اليوم 3', 'Напоминание, день 3', 'Relance, jour 3', 'फ़ॉलो-अप, दिन 3'],
   'Follow-up, day 7': ['Seguimiento, día 7', 'المتابعة، اليوم 7', 'Напоминание, день 7', 'Relance, jour 7', 'फ़ॉलो-अप, दिन 7'],
   'Follow-up, day 14': ['Seguimiento, día 14', 'المتابعة، اليوم 14', 'Напоминание, день 14', 'Relance, jour 14', 'फ़ॉलो-अप, दिन 14'],
+  'Company on the Extranet': ['Empresa en la extranet', 'الشركة على الإكسترانت', 'Компания в экстранете', 'Société sur l’extranet', 'एक्स्ट्रानेट पर कंपनी'],
+  'Not linked yet': ['Aún sin vincular', 'غير مرتبطة بعد', 'Пока не связана', 'Pas encore liée', 'अभी जुड़ी नहीं'],
+  'Not linked: this investor cannot see its deal rooms on the Extranet yet. When its company has registered and been approved, choose it here.': [
+    'Sin vincular: este inversor aún no ve sus salas en la extranet. Cuando su empresa se registre y sea aprobada, elíjala aquí.',
+    'غير مرتبط: لا يرى هذا المستثمر غرفه على الإكسترانت بعد. عندما تسجل شركته وتتم الموافقة عليها، اخترها هنا.',
+    'Не связан: инвестор пока не видит свои комнаты в экстранете. Когда его компания зарегистрируется и будет одобрена, выберите её здесь.',
+    'Non lié : cet investisseur ne voit pas encore ses salles sur l’extranet. Quand sa société sera inscrite et approuvée, choisissez-la ici.',
+    'जुड़ा नहीं: यह निवेशक अभी एक्स्ट्रानेट पर अपने कक्ष नहीं देख सकता। जब इसकी कंपनी पंजीकृत और स्वीकृत हो जाए, उसे यहाँ चुनें।',
+  ],
+  'Investor linked to the company.': ['Inversor vinculado a la empresa.', 'تم ربط المستثمر بالشركة.', 'Инвестор связан с компанией.', 'Investisseur lié à la société.', 'निवेशक कंपनी से जुड़ गया।'],
+  'Investor unlinked from the company.': ['Inversor desvinculado de la empresa.', 'تم فك ربط المستثمر بالشركة.', 'Инвестор отвязан от компании.', 'Investisseur délié de la société.', 'निवेशक कंपनी से अलग किया गया।'],
+  'This company is already linked to another investor record.': ['Esta empresa ya está vinculada a otra ficha de inversor.', 'هذه الشركة مرتبطة بالفعل بسجل مستثمر آخر.', 'Эта компания уже связана с другой карточкой инвестора.', 'Cette société est déjà liée à une autre fiche investisseur.', 'यह कंपनी पहले से किसी और निवेशक रिकॉर्ड से जुड़ी है।'],
+  'Your deal rooms are ready': ['Sus salas de operaciones están listas', 'غرف الصفقات الخاصة بك جاهزة', 'Ваши комнаты сделок готовы', 'Vos salles de transactions sont prêtes', 'आपके डील कक्ष तैयार हैं'],
   'This fund asked not to be contacted.': ['Este fondo pidió que no se le contacte.', 'طلب هذا الصندوق عدم التواصل معه.', 'Этот фонд просил не связываться с ним.', 'Ce fonds a demandé à ne pas être contacté.', 'इस फ़ंड ने संपर्क न करने को कहा है।'],
 }
 

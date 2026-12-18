@@ -143,10 +143,29 @@ export async function updateInvestor(req, res) {
   if (data.investment_ticket_range) set('investment_ticket_range', data.investment_ticket_range)
   if (data.sector_focus) set('sector_focus', data.sector_focus.join(','))
   if (data.nda_signed !== undefined) set('nda_signed', data.nda_signed)
+  // Link the record to the investor's company once it has registered and been approved (for example a
+  // fund that came from a Gatsbie list): its Extranet users then see the deal rooms given to the record.
+  if (data.org_id !== undefined) {
+    if (data.org_id) {
+      const org = await query("SELECT 1 FROM organizations WHERE org_id = $1 AND org_type = 'INVESTOR'", [data.org_id])
+      if (!org.rowCount) return fail(res, 400, 'Link the record to an organisation of type Investor.')
+      const taken = await query("SELECT 1 FROM investors_vault WHERE org_id = $1 AND investor_id <> $2 AND status = 'ACTIVE'", [data.org_id, req.params.id])
+      if (taken.rowCount) return fail(res, 409, 'This company is already linked to another investor record.')
+    }
+    set('org_id', data.org_id || null)
+  }
   const { rowCount } = await query(`UPDATE investors_vault SET ${sets.join(', ')}, updated_at = now() WHERE investor_id = $1`, values)
   if (!rowCount) return fail(res, 404, 'Investor not found.')
   await logVaultAccess(req, req.params.id, 'UPDATE_INVESTOR', { fields: Object.keys(data) })
-  return res.json({ message: 'Investor record updated.' })
+  if (data.org_id) {
+    // Deal rooms given before the link: tell the company's users they can now see them.
+    const rooms = (await query('SELECT COUNT(*)::int AS total FROM vault_room_access WHERE investor_id = $1', [req.params.id])).rows[0].total
+    if (rooms) {
+      const users = await query("SELECT id FROM users WHERE org_id = $1 AND status = 'active'", [data.org_id])
+      await notify(users.rows.map((row) => row.id), { type: 'vault', title: 'Your deal rooms are ready', link: '/extranet/investor-vault' })
+    }
+  }
+  return res.json({ message: data.org_id !== undefined ? (data.org_id ? 'Investor linked to the company.' : 'Investor unlinked from the company.') : 'Investor record updated.' })
 }
 
 // ---------------------------------------------------------------------------

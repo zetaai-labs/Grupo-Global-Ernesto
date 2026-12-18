@@ -115,3 +115,63 @@ describe('Investor Vault', { skip: !process.env.VAULT_ENCRYPTION_KEY && 'VAULT_E
     }
   })
 })
+
+describe('Investor Vault: a fund from an investor list joins later', { skip: !process.env.VAULT_ENCRYPTION_KEY && 'VAULT_ENCRYPTION_KEY not set' }, () => {
+  it('links an existing investor record to the company once it is approved; its users then see their deal rooms', async () => {
+    const admin = await loginAs('admin@gmail.com')
+    const stamp = Date.now()
+    const email = `late-investor-${stamp}@example.test`
+    const ids = { orgs: [], investors: [] }
+    const org = async (name, type) => {
+      const id = (await query(
+        `INSERT INTO organizations (legal_name, tax_id, country, region_corridor, org_type, verification_status, onboarding_stage)
+         VALUES ($1, 'DEMO-TEST', 'ESP', 'SPAIN_EU', $2, 'VERIFIED', 5) RETURNING org_id`, [name, type],
+      )).rows[0].org_id
+      ids.orgs.push(id)
+      return id
+    }
+    const investor = async () => {
+      const created = await request(app).post('/api/vault/investors').set(auth(admin)).send({
+        investment_ticket_range: 'EUR 1M-5M', sector_focus: ['FINTECH'], profile: { full_name: `Late Fund ${stamp}`, email },
+      })
+      assert.equal(created.status, 201)
+      ids.investors.push(created.body.data.investor_id)
+      return created.body.data.investor_id
+    }
+    let roomId
+    try {
+      // Created from a prospect: no company yet, but a deal room is already given.
+      const investorId = await investor()
+      roomId = (await request(app).post('/api/vault/rooms').set(auth(admin)).send({ title: `Late room ${stamp}`, sector: 'FINTECH', ticket_range: 'EUR 1M-5M' })).body.data.room_id
+      assert.equal((await request(app).post(`/api/vault/rooms/${roomId}/access`).set(auth(admin)).send({ investor_id: investorId })).status, 201)
+
+      // The fund registers and is approved: an investor company with one user.
+      const orgId = await org(`Late Fund ${stamp} S.L.`, 'INVESTOR')
+      const userId = (await query(
+        `INSERT INTO users (name, email, password_hash, role_id, org_id, status)
+         VALUES ('Late Investor', $1, $2, (SELECT id FROM roles WHERE name = 'investor'), $3, 'active') RETURNING id`,
+        [email, await bcrypt.hash(config.seedUserPassword, 4), orgId],
+      )).rows[0].id
+      const member = await loginAs(email)
+      assert.equal(((await request(app).get('/api/vault/rooms').set(auth(member))).body.data || []).some((room) => room.room_id === roomId), false)
+
+      const link = (body) => request(app).patch(`/api/vault/investors/${investorId}`).set(auth(admin)).send(body)
+      assert.equal((await link({ org_id: await org(`Not An Investor ${stamp}`, 'CLIENT') })).status, 400)
+      const linked = await link({ org_id: orgId })
+      assert.equal(linked.status, 200, JSON.stringify(linked.body))
+      assert.equal(linked.body.message, 'Investor linked to the company.')
+      assert.ok(((await request(app).get('/api/vault/rooms').set(auth(member))).body.data || []).some((room) => room.room_id === roomId), 'the room shows on the Extranet')
+      assert.equal((await query("SELECT count(*)::int AS total FROM notifications WHERE user_id = $1 AND title = 'Your deal rooms are ready'", [userId])).rows[0].total, 1)
+
+      // One company, one investor record.
+      const other = await investor()
+      assert.equal((await request(app).patch(`/api/vault/investors/${other}`).set(auth(admin)).send({ org_id: orgId })).status, 409)
+      assert.equal((await link({ org_id: null })).body.message, 'Investor unlinked from the company.')
+    } finally {
+      if (roomId) await query('DELETE FROM vault_deal_rooms WHERE room_id = $1', [roomId])
+      await query('DELETE FROM users WHERE email = $1', [email])
+      await query('DELETE FROM investors_vault WHERE investor_id = ANY($1)', [ids.investors])
+      await query('DELETE FROM organizations WHERE org_id = ANY($1)', [ids.orgs])
+    }
+  })
+})

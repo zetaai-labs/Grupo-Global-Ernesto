@@ -271,3 +271,17 @@
   font-size: 11px;
   color: var(--muted);
 }
+
+.vault-link-org {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0 4px;
+  font-size: 12px;
+}
+
+.vault-link-org select {
+  padding: 7px 9px;
+  border: 1px solid var(--tc-bd-cbd5e1, #cbd5e1);
+  border-radius: 8px;
+  font: inherit;
+}

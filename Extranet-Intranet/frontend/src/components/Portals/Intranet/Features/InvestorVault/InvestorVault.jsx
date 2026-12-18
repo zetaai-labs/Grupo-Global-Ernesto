@@ -234,6 +234,15 @@ function InvestorVault() {
                 ))}
               </dl>
               {selected.profile?.notes && <p className="vault-notes">{selected.profile.notes}</p>}
+              <label className="vault-link-org">{t('Company on the Extranet')}
+                <select value={selected.org_id || ''} onChange={(e) => call(() => api.patch(`/vault/investors/${selected.investor_id}`, { org_id: e.target.value || null }), t('Saved.')).then(() => openInvestor(selected.investor_id))}>
+                  <option value="">{t('Not linked yet')}</option>
+                  {investorOrgs.map((org) => <option key={org.org_id} value={org.org_id}>{org.legal_name}</option>)}
+                </select>
+              </label>
+              {!selected.org_id && (
+                <p className="vault-muted">{t('Not linked: this investor cannot see its deal rooms on the Extranet yet. When its company has registered and been approved, choose it here.')}</p>
+              )}
               <label className="vault-check">
                 <input type="checkbox" checked={selected.nda_signed} onChange={(e) => call(() => api.patch(`/vault/investors/${selected.investor_id}`, { nda_signed: e.target.checked }), t('NDA status updated.')).then(() => openInvestor(selected.investor_id))} />
                 {t('NDA signed')}
