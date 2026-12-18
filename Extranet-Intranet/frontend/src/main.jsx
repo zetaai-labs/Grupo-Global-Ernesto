@@ -53,6 +53,7 @@ const Gasbit = page(() => import('./components/Portals/Shared/gasbit/Gasbit.jsx'
 const ResetPassword = page(() => import('./components/Login/ResetPassword.jsx'))
 import ProtectedRoute from './components/Auth/ProtectedRoute.jsx'
 import Unauthorized from './components/Auth/Unauthorized.jsx'
+import IntranetAccess from './components/Auth/IntranetAccess.jsx'
 import CookieNotice from './components/Portals/Shared/privacy/CookieNotice.jsx'
 const ReceivedFileUpload = page(() => import('./components/Public/ReceivedFileUpload.jsx'))
 const Onboarding = page(() => import('./components/Public/Onboarding.jsx'))
@@ -133,6 +134,7 @@ const router = createBrowserRouter(
       <Route path="/login" element={<Login />} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/unauthorized" element={<Unauthorized />} />
+      <Route path="/intranet-access" element={<IntranetAccess />} />
       <Route path="/upload" element={<ReceivedFileUpload />} />
       <Route path="/onboarding" element={<Onboarding />} />
       <Route path="/meet/:room" element={<MeetingLink />} />

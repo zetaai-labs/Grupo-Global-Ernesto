@@ -146,6 +146,8 @@ function ShieldIcon() {
 function destinationFor(role, requested) {
   // Only go to the chosen portal if this account may open it; otherwise its own portal (never a 403).
   if ((requested === 'intranet' || requested === 'extranet') && canAccessPortal(requested, role)) return `/${requested}`
+  // A member who chose the Intranet can ask the administrator for access, instead of being moved silently.
+  if (requested === 'intranet' && PORTAL_ROLES.extranet.includes(String(role))) return '/intranet-access'
   if (PORTAL_ROLES.extranet.includes(String(role))) return '/extranet'
   return '/intranet'
 }
@@ -163,6 +165,7 @@ function safeNext(value) {
 function returnPathFor(role, next, requested) {
   const portal = next.match(/^\/(intranet|extranet)(\/|\?|$)/)?.[1]
   if (next && (!portal || canAccessPortal(portal, role))) return next
+  if (portal === 'intranet' && PORTAL_ROLES.extranet.includes(String(role))) return '/intranet-access'
   return destinationFor(role, requested)
 }
 

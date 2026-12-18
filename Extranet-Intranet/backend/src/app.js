@@ -52,6 +52,7 @@ import { databaseCheck, errorHandler, requestMonitor, systemHealth } from './mon
 import { legalInfo } from './controllers/consent.controller.js'
 import assistantRoutes, { publicAssistantRoutes } from './routes/assistant.routes.js'
 import callCenterRoutes from './routes/callCenter.routes.js'
+import intranetAccessRoutes from './routes/intranetAccess.routes.js'
 
 const allowedOrigins = config.frontendOrigin.split(',').map((origin) => origin.trim())
 
@@ -139,6 +140,7 @@ export function createApp() {
   app.use('/api/chat', authenticate, chatRoutes)
   app.use('/api/content', authenticate, contentRoutes)
   app.use('/api/notifications', authenticate, notificationRoutes)
+  app.use('/api/intranet-access', authenticate, intranetAccessRoutes)
   app.use('/api/push', authenticate, pushRoutes)
   app.get('/api/people/:id/avatar', authenticate, showAvatar)
   app.get('/api/support', authenticate, supportInfo)

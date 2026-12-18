@@ -32,6 +32,7 @@ const PATTERNS = [
   [/^New comment on (.+)$/, (m) => `Nuevo comentario en ${m[1]}`],
   [/^EMERGENCY: (.+)$/, (m) => `EMERGENCIA: ${m[1]}`],
   [/^(.+) needs help$/, (m) => `${m[1]} necesita ayuda`],
+  [/^(.+) asks for Intranet access$/, (m) => `${m[1]} solicita acceso a la Intranet`],
   [/^(.+)\. Please check in now\.$/, (m) => `${m[1]}. Registra tu estado ahora.`],
   [/^(ZX-[A-Z0-9]+-\d+): (.+)$/, (m) => `${m[1]}: ${status(m[2])}`],
   [/^(.+): your place is confirmed$/, (m) => `${translate(m[1])}: tu plaza está confirmada`],

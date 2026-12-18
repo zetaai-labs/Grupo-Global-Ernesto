@@ -43,6 +43,21 @@ function UserManagement() {
   const [created, setCreated] = useState(null)
   const [copied, setCopied] = useState(false)
   const [accessLink, setAccessLink] = useState(null)
+  // Members who asked for Intranet access, and the staff roles this approver may give.
+  const [requests, setRequests] = useState([])
+  const [grantable, setGrantable] = useState([])
+  const [grantRole, setGrantRole] = useState({})
+
+  const loadRequests = useCallback(async () => {
+    if (!canManage) return
+    try {
+      const response = await api.get('/intranet-access')
+      setRequests(response.data?.data || [])
+      setGrantable(response.data?.roles || [])
+    } catch {
+      // The list is an extra; the rest of the page still works.
+    }
+  }, [canManage])
 
   const load = useCallback(async () => {
     try {
@@ -67,6 +82,7 @@ function UserManagement() {
 
   useEffect(() => {
     load()
+    loadRequests()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -102,6 +118,21 @@ function UserManagement() {
       setNotice(error.response?.data?.message || 'Could not update this user.')
     }
   }
+
+  const decide = async (item, approve) => {
+    if (!approve && !window.confirm(t('Decline the Intranet request from {name}?', { name: item.name }))) return
+    try {
+      const response = await api.post(`/intranet-access/${item.id}/${approve ? 'approve' : 'reject'}`,
+        approve ? { role: grantRole[item.id] || grantable[0] } : {})
+      setNotice(response.data?.message || '')
+      await Promise.all([load(), loadRequests()])
+    } catch (error) {
+      setNotice(error.response?.data?.message || 'Could not update this request.')
+    }
+  }
+
+  const pendingRequests = requests.filter((item) => item.status === 'PENDING')
+  const decidedRequests = requests.filter((item) => item.status !== 'PENDING')
 
   // GDPR: right of access (export) and right to erasure.
   // A fresh set-password link: emailed when possible, otherwise shown here to pass on privately.
@@ -180,6 +211,49 @@ function UserManagement() {
 
       {notice && <div className="cloud-notice">{translateServer(notice)}</div>}
       {accessLink && <AccessLinkCard {...accessLink} onClose={() => setAccessLink(null)} />}
+
+      {canManage && requests.length > 0 && (
+        <div className="feature-panel access-requests">
+          <div className="panel-heading">
+            <div>
+              <h3>{t('Intranet access requests')} {pendingRequests.length > 0 && <span className="access-requests-count">{pendingRequests.length}</span>}</h3>
+              <p>{t('Members who chose the Intranet. Approve with a staff role, or decline: they stay on the Extranet.')}</p>
+            </div>
+          </div>
+          <div className="feature-list">
+            {pendingRequests.map((item) => (
+              <div className="users-row" key={item.id}>
+                <span className="list-item-icon">🔑</span>
+                <span className="list-item-copy">
+                  <strong>{item.name}</strong>
+                  <span>{item.email} · {t(roleLabel(item.previous_role))}{item.organization ? ` · ${item.organization}` : ''}</span>
+                  {item.reason && <span className="access-requests-reason">“{item.reason}”</span>}
+                  <span className="users-last-active">{t('Asked {date}', { date: new Date(item.created_at).toLocaleString(dateLocale()) })}</span>
+                </span>
+                <select aria-label={t('Role')} value={grantRole[item.id] || grantable[0] || ''}
+                  onChange={(event) => setGrantRole((current) => ({ ...current, [item.id]: event.target.value }))}>
+                  {grantable.map((name) => <option key={name} value={name}>{t(roleLabel(name))}</option>)}
+                </select>
+                <button type="button" className="access-approve" onClick={() => decide(item, true)}>{t('Approve')}</button>
+                <button type="button" className="users-erase" onClick={() => decide(item, false)}>{t('Decline')}</button>
+              </div>
+            ))}
+            {decidedRequests.map((item) => (
+              <div className="users-row" key={item.id}>
+                <span className="list-item-icon">{item.status === 'APPROVED' ? '✓' : '✕'}</span>
+                <span className="list-item-copy">
+                  <strong>{item.name}</strong>
+                  <span>{item.email}{item.granted_role ? ` · ${t(roleLabel(item.granted_role))}` : ''}</span>
+                  <span className="users-last-active">{item.decided_by_name ? `${item.decided_by_name} · ` : ''}{new Date(item.decided_at).toLocaleString(dateLocale())}</span>
+                </span>
+                <span className={`item-status ${item.status === 'APPROVED' ? 'status-active' : ''}`}>
+                  {item.status === 'APPROVED' ? t('Approved') : t('Declined')}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {canManage && (
       <div className="feature-panel">

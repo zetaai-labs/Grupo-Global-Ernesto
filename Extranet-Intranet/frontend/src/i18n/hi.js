@@ -5,5 +5,6 @@ import hi3 from './hi.3'
 import hi4 from './hi.4'
 import { meetingHi } from './meeting'
 import { accessHi } from './access'
+import { intranetAccessHi } from './intranetaccess'
 
-export default { ...hi1, ...hi2, ...hi3, ...hi4, ...meetingHi, ...accessHi }
+export default { ...hi1, ...hi2, ...hi3, ...hi4, ...meetingHi, ...accessHi, ...intranetAccessHi }

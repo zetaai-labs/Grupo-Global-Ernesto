@@ -55,3 +55,60 @@
   background: var(--tc-bg-eef3fa, #eef3fa);
   color: var(--tc-fg-0a2f6b, #0a2f6b);
 }
+
+/* Intranet access request (a member who chose the Intranet). */
+.intranet-access-card {
+  max-width: 480px;
+}
+
+.intranet-access-card .unauthorized-code {
+  font-size: 40px;
+}
+
+.intranet-access-note {
+  margin-top: 12px !important;
+  color: var(--tc-fg-b45309, #b45309) !important;
+}
+
+.intranet-access-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 22px;
+  text-align: start;
+}
+
+.intranet-access-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.intranet-access-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--tc-border-d6deea, #d6deea);
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}
+
+.intranet-access-form button,
+.unauthorized-actions button {
+  padding: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--tc-bg-1d5fbf, #1d5fbf);
+  color: var(--tc-fg-ffffff, #ffffff);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.intranet-access-form button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}

@@ -65,3 +65,35 @@
 .users-link { border: 0; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }
 
 .users-last-active { font-size: 12px; opacity: 0.75; }
+
+/* Intranet access requests from members. */
+.access-requests-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  margin-inline-start: 6px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: var(--tc-bg-dc2626, #dc2626);
+  color: var(--tc-fg-ffffff, #ffffff);
+  font-size: 12px;
+  vertical-align: middle;
+}
+
+.access-requests-reason {
+  font-style: italic;
+}
+
+.access-requests .users-row select {
+  padding: 6px 8px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+}
+
+.access-requests .users-row .access-approve {
+  border-color: var(--tc-bd-15803d, #15803d);
+  background: var(--tc-bg-15803d, #15803d);
+  color: var(--tc-fg-ffffff, #ffffff);
+}
