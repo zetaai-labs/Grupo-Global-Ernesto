@@ -7,6 +7,7 @@ import { downloadFromApi } from '../../../../../utils/download'
 import { euro } from './format'
 import StatusPill from './StatusPill'
 import './Commercial.css'
+import { noticeClass, ok } from '../../../../../utils/notice'
 
 const TABS = [
   ['quotes', 'Quotes'],
@@ -123,7 +124,7 @@ function Commercial() {
     setBusy(true)
     try {
       const result = await work()
-      setNotice(t(message))
+      setNotice(ok(t(message)))
       await load()
       if (reopen) await openDetail(reopen.kind, reopen.id)
       return result
@@ -195,7 +196,7 @@ function Commercial() {
       </div>
 
       {notice && (
-        <div className="cloud-notice zx-notice" role="status">
+        <div className={noticeClass(notice, 'zx-notice')} role="status">
           <span>{notice}</span>
           <button type="button" onClick={() => setNotice('')} aria-label={t('Dismiss')}>✕</button>
         </div>

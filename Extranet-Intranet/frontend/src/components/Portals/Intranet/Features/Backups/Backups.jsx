@@ -3,6 +3,7 @@ import api from '../../../../../api/client'
 import './Backups.css'
 import { useT, dateLocale } from '../../../../../i18n'
 import { translateServer } from '../../../../../i18n/serverMessages'
+import { noticeClass, ok } from '../../../../../utils/notice'
 
 function formatSize(bytes) {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1048576).toFixed(1)} MB`
@@ -29,7 +30,7 @@ function Backups() {
   const create = async (type) => {
     try {
       await api.post('/backups', { type })
-      setNotice(t(type === 'database' ? 'Database backup created.' : 'File backup created.'))
+      setNotice(ok(t(type === 'database' ? 'Database backup created.' : 'File backup created.')))
       await load()
     } catch (error) {
       setNotice(error.response?.data?.message || 'Could not create the backup.')
@@ -39,7 +40,7 @@ function Backups() {
   const restore = async (backup) => {
     try {
       await api.post(`/backups/${backup.id}/restore`)
-      setNotice('Backup restored.')
+      setNotice(ok('Backup restored.'))
     } catch (error) {
       setNotice(error.response?.data?.message || 'Could not restore this backup.')
     }
@@ -73,7 +74,7 @@ function Backups() {
         </div>
       </div>
 
-      {notice && <div className="cloud-notice">{translateServer(notice)}</div>}
+      {notice && <div className={noticeClass(notice)}>{translateServer(notice)}</div>}
 
       <div className="feature-panel">
         <div className="panel-heading">

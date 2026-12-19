@@ -261,6 +261,10 @@ const TEXTS = {
   'Viewed their own profile': ['Consultó su propio perfil', 'اطّلع على ملفه الشخصي', 'Просмотрел свой профиль', 'A consulté son propre profil', 'अपनी प्रोफ़ाइल देखी'],
   'Viewed a prospect': ['Consultó un inversor potencial', 'اطّلع على مستثمر محتمل', 'Просмотрел потенциального инвестора', 'A consulté un prospect', 'संभावित निवेशक देखा'],
   'Updated a prospect': ['Actualizó un inversor potencial', 'حدّث مستثمرًا محتملًا', 'Обновил потенциального инвестора', 'A mis à jour un prospect', 'संभावित निवेशक अपडेट किया'],
+
+  // The phone menu.
+  'Open menu': ['Abrir menú', 'فتح القائمة', 'Открыть меню', 'Ouvrir le menu', 'मेनू खोलें'],
+  'Close menu': ['Cerrar menú', 'إغلاق القائمة', 'Закрыть меню', 'Fermer le menu', 'मेनू बंद करें'],
 }
 
 const pick = (index) => Object.fromEntries(Object.entries(TEXTS).map(([key, values]) => [key, values[index]]))

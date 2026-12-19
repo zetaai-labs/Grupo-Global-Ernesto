@@ -3,7 +3,7 @@ import { getUser } from '../../../../../api/auth'
 import { useT } from '../../../../../i18n'
 import { visibleScreens } from '../../../Shared/navigation'
 
-const euro = (value) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(Number(value || 0))
+const euro = (value) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', useGrouping: 'always', maximumFractionDigits: 0 }).format(Number(value || 0))
 
 /** One row of up to four number tiles (alerts first if there are more), each with the icon of the screen it opens. */
 function StatTiles({ cards, limit = 4 }) {

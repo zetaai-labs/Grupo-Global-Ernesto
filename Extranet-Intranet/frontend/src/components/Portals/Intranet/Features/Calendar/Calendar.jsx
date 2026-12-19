@@ -6,6 +6,7 @@ import './Calendar.css'
 import { useT, dateLocale } from '../../../../../i18n'
 import { translateServer } from '../../../../../i18n/serverMessages'
 import { roleLabel } from '../../../../../utils/roles'
+import { noticeClass, ok } from '../../../../../utils/notice'
 
 const EMPTY_FORM = { title: '', starts_at: '', ends_at: '', description: '', online: true, attendee_ids: [] }
 const EXTERNAL = ['partner', 'client', 'supplier']
@@ -86,7 +87,7 @@ function Calendar() {
         online: form.online,
         attendee_ids: form.attendee_ids,
       })
-      setNotice(form.attendee_ids.length ? t('Event created — {count} invitation(s) sent.', { count: form.attendee_ids.length }) : 'Event created.')
+      setNotice(ok(form.attendee_ids.length ? t('Event created — {count} invitation(s) sent.', { count: form.attendee_ids.length }) : 'Event created.'))
       setForm(EMPTY_FORM)
       await load()
     } catch (error) {
@@ -97,7 +98,7 @@ function Calendar() {
   const respond = async (event, response) => {
     try {
       const result = await api.post(`/content/calendar/events/${event.id}/respond`, { response })
-      setNotice(result.data?.message)
+      setNotice(ok(result.data?.message))
       await load()
     } catch (error) {
       setNotice(error.response?.data?.message || 'Could not send your response.')
@@ -109,7 +110,7 @@ function Calendar() {
     try {
       await api.delete(`/content/calendar/events/${event.id}`)
       setSelectedId(null)
-      setNotice('Event cancelled and attendees notified.')
+      setNotice(ok('Event cancelled and attendees notified.'))
       await load()
     } catch (error) {
       setNotice(error.response?.data?.message || 'Could not cancel the event.')
@@ -121,9 +122,9 @@ function Calendar() {
     const link = `${window.location.origin}/meet/${encodeURIComponent(room)}`
     try {
       await navigator.clipboard.writeText(link)
-      setNotice('Meeting link copied. Anyone with the link can ask to join; an organiser lets them in.')
+      setNotice(ok('Meeting link copied. Anyone with the link can ask to join; an organiser lets them in.'))
     } catch {
-      setNotice(link)
+      setNotice(ok(link))
     }
   }
 
@@ -145,7 +146,7 @@ function Calendar() {
         </div>
       </div>
 
-      {notice && <div className="cloud-notice" role="status">{translateServer(notice)}</div>}
+      {notice && <div className={noticeClass(notice)} role="status">{translateServer(notice)}</div>}
 
       <div className="calendar-layout">
         <div className="feature-panel">

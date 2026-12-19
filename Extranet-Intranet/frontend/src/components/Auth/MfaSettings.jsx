@@ -7,6 +7,7 @@ import './ResetPassword.css'
 import ChangePassword from './ChangePassword'
 import QRCode from 'qrcode'
 import { useT, dateLocale } from '../../i18n'
+import { noticeClass, ok } from '../../utils/notice'
 
 function MfaSettings() {
   const t = useT()
@@ -60,7 +61,7 @@ function MfaSettings() {
   const submit = async (path) => {
     try {
       const response = await api.post(path, { code })
-      setNotice(response.data?.message || 'MFA updated.')
+      setNotice(ok(response.data?.message || 'MFA updated.'))
       setSecret('')
       setCode('')
       await load()
@@ -77,7 +78,7 @@ function MfaSettings() {
       const options = await api.post('/auth/mfa/webauthn/register/options', { password })
       const attestation = await startRegistration({ optionsJSON: options.data.data })
       const response = await api.post('/auth/mfa/webauthn/register/verify', { name: keyName, response: attestation })
-      setNotice(response.data?.message || 'Security key added.')
+      setNotice(ok(response.data?.message || 'Security key added.'))
       setKeyName('')
       setPassword('')
       setSecret('')
@@ -98,7 +99,7 @@ function MfaSettings() {
     if (!window.confirm(`${t('Remove this security key?')} ${key.name}`)) return
     try {
       const response = await api.delete(`/auth/mfa/webauthn/credentials/${key.webauthn_id}`, { data: { password } })
-      setNotice(response.data?.message || 'Security key removed.')
+      setNotice(ok(response.data?.message || 'Security key removed.'))
       setPassword('')
       await load()
     } catch (error) {
@@ -117,7 +118,7 @@ function MfaSettings() {
       </div>
 
       {setupRequired && <div className="cloud-notice" role="alert">{t('Your role requires multi-factor authentication. Set up a method to continue.')}</div>}
-      {notice && <div className="cloud-notice" role="status">{t(notice)}</div>}
+      {notice && <div className={noticeClass(notice)} role="status">{t(notice)}</div>}
 
       <div className="feature-panel">
         <div className="panel-heading"><div><h3>{t('Authenticator app')}</h3><p>{status.totp_enabled ? t('Active on this account.') : t('Use Google Authenticator, Microsoft Authenticator or any similar app on your phone.')}</p></div></div>

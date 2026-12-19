@@ -15,6 +15,7 @@ import AiSmartSearch from './AiSmartSearch'
 import { AiSummaryButton } from '../AiAssistant'
 import { downloadFromApi } from '../../../../utils/download'
 import './Zylax.css'
+import { noticeClass, ok } from '../../../../utils/notice'
 
 const hub = (module, entity) => `/zylax/hub/${module}/${entity}`
 
@@ -153,7 +154,7 @@ function ZylaxModule() {
     setBusy(true)
     try {
       const result = await work()
-      if (message) setNotice(t(message))
+      if (message) setNotice(ok(t(message)))
       await load()
       if (reopenId) await open(reopenId)
       return result || true
@@ -257,7 +258,7 @@ function ZylaxModule() {
       </div>
 
       {notice && (
-        <div className="cloud-notice zx-notice" role="status">
+        <div className={noticeClass(notice, 'zx-notice')} role="status">
           <span>{notice}</span>
           <button type="button" onClick={() => setNotice('')} aria-label={t('Dismiss')}>✕</button>
         </div>

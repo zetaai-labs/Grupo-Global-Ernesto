@@ -4,6 +4,7 @@ import api from '../../../../../api/client'
 import { useT, dateLocale } from '../../../../../i18n'
 import './Courses.css'
 import { translateServer } from '../../../../../i18n/serverMessages'
+import { noticeClass, ok } from '../../../../../utils/notice'
 
 const TYPE_LABELS = { EVENT: 'Event', COMPLIANCE_COURSE: 'Compliance course', TECHNICAL_WORKSHOP: 'Technical workshop' }
 const TIER_LABELS = { ALL_EMPLOYEES: 'All employees', DELEGATES_ONLY: 'Delegates only', EXECUTIVES: 'Executives' }
@@ -54,7 +55,7 @@ function Courses() {
   const enroll = async () => {
     try {
       const response = await api.post(`/courses/${course.item_id}/enroll`)
-      setNotice(response.data?.message)
+      setNotice(ok(response.data?.message))
       await load()
       await open(course.item_id)
     } catch (error) {
@@ -85,7 +86,7 @@ function Courses() {
         timeout: 15 * 60 * 1000,
         onUploadProgress: (event) => event.total && setUploadPct(Math.round((event.loaded / event.total) * 100)),
       })
-      setNotice(response.data?.message)
+      setNotice(ok(response.data?.message))
       await open(course.item_id)
       await load()
     } catch (error) {
@@ -99,7 +100,7 @@ function Courses() {
     if (!window.confirm(t('Remove this package? Learner progress inside it is deleted; certificates already issued stay valid.'))) return
     try {
       const response = await api.delete(`/courses/${course.item_id}/package`)
-      setNotice(response.data?.message)
+      setNotice(ok(response.data?.message))
       await open(course.item_id)
       await load()
     } catch (error) {
@@ -133,7 +134,7 @@ function Courses() {
       })
       setForm(EMPTY)
       setShowCreate(false)
-      setNotice(t('Published. Eligible staff have been notified.'))
+      setNotice(ok(t('Published. Eligible staff have been notified.')))
       await load()
     } catch (error) {
       setNotice(error.response?.data?.message || 'Could not create the course.')
@@ -160,7 +161,7 @@ function Courses() {
         <div className="stat-card"><div className="stat-top"><span>{t('Completed')}</span><span className="stat-icon">✓</span></div><strong>{completed}</strong><small>{t('Certificates earned')}</small></div>
       </div>
 
-      {notice && <div className="cloud-notice crs-notice" role="status"><span>{translateServer(notice)}</span><button type="button" onClick={() => setNotice('')} aria-label="Dismiss">✕</button></div>}
+      {notice && <div className={noticeClass(notice, 'crs-notice')} role="status"><span>{translateServer(notice)}</span><button type="button" onClick={() => setNotice('')} aria-label="Dismiss">✕</button></div>}
 
       {showCreate && (
         <form className="feature-panel crs-create" onSubmit={create}>

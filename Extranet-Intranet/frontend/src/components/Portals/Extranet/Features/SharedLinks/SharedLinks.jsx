@@ -3,6 +3,7 @@ import api from '../../../../../api/client'
 import './SharedLinks.css'
 import { useT, dateLocale } from '../../../../../i18n'
 import { translateServer } from '../../../../../i18n/serverMessages'
+import { noticeClass, ok } from '../../../../../utils/notice'
 
 function SharedLinks() {
   const t = useT()
@@ -17,7 +18,7 @@ function SharedLinks() {
 
   const copy = (link) => {
     navigator.clipboard?.writeText(`${window.location.origin}/api/links/${link.token}`)
-    setNotice('Secure link copied to clipboard.')
+    setNotice(ok('Secure link copied to clipboard.'))
   }
 
   return (
@@ -30,7 +31,7 @@ function SharedLinks() {
         </div>
       </div>
 
-      {notice && <div className="cloud-notice">{translateServer(notice)}</div>}
+      {notice && <div className={noticeClass(notice)}>{translateServer(notice)}</div>}
 
       <div className="feature-panel">
         <div className="panel-heading">

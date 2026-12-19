@@ -9,6 +9,7 @@ import { useT, dateLocale } from '../../../../../i18n'
 import './Community.css'
 import { translateServer } from '../../../../../i18n/serverMessages'
 import MatchSuggestions from '../../../Shared/MatchSuggestions'
+import { noticeClass, ok } from '../../../../../utils/notice'
 
 const CORRIDORS = ['GLOBAL', 'SPAIN_EU', 'INDIA', 'UAE_DUBAI', 'LATAM', 'USA_CAN', 'MOROCCO', 'AFRICA']
 const initials = (name) => String(name || '?').split(' ').filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join('')
@@ -113,7 +114,7 @@ function Community() {
   const saveBio = async (value) => {
     try {
       const response = await api.patch('/community/me/video-bio', { video_bio_url: value.trim() || null })
-      setNotice(response.data?.message)
+      setNotice(ok(response.data?.message))
       await loadDirectory()
     } catch (error) {
       setNotice(error.response?.data?.message || 'Could not save the link.')
@@ -132,7 +133,7 @@ function Community() {
         </div>
       </div>
 
-      {notice && <div className="cloud-notice com-notice" role="status"><span>{translateServer(notice)}</span><button type="button" onClick={() => setNotice('')} aria-label="Dismiss">✕</button></div>}
+      {notice && <div className={noticeClass(notice, 'com-notice')} role="status"><span>{translateServer(notice)}</span><button type="button" onClick={() => setNotice('')} aria-label="Dismiss">✕</button></div>}
 
       <div className="com-tabs" role="tablist">
         {[['feed', t('Activity feed')], ['directory', `${t('Directory')} (${people.length})`], ['committees', `${t('Committees')} (${committees.length})`]].map(([key, label]) => (

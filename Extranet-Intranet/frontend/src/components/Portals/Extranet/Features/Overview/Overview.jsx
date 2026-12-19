@@ -5,7 +5,7 @@ import { getUser } from '../../../../../api/auth'
 import { useT, dateLocale } from '../../../../../i18n'
 import '../../../Intranet/Features/Overview/PresidentialHome.css'
 
-const euro = (value) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 }).format(Number(value || 0))
+const euro = (value) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', useGrouping: 'always', maximumFractionDigits: 2 }).format(Number(value || 0))
 const shortDate = (value) => (value ? new Date(value).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', year: 'numeric' }) : '')
 const settle = (request, pick, fallback) => request.then((response) => pick(response.data?.data)).catch(() => fallback)
 

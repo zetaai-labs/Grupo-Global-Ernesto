@@ -710,6 +710,12 @@
    RESPONSIVE
 ========================================= */
 
+/* Phones only (below). */
+.menu-button,
+.menu-backdrop {
+  display: none;
+}
+
 @media (max-width: 1100px) {
   .feature-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -721,28 +727,86 @@
 }
 
 @media (max-width: 760px) {
-  .portal-shell {
-    flex-direction: column;
-  }
-
+  /* The side menu is a drawer, opened with the ☰ button (useMobileMenu.js). */
   .portal-sidebar {
-    width: 100%;
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 60;
+    width: min(300px, 84vw);
     min-width: 0;
-    min-height: auto;
-    padding: 15px;
+    min-height: 0;
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease, visibility 0.2s;
   }
 
-  .sidebar-navigation {
-    max-height: 230px;
+  [dir='rtl'] .portal-sidebar {
+    transform: translateX(100%);
   }
 
-  .sidebar-bottom {
-    display: none;
+  .menu-open .portal-sidebar {
+    visibility: visible;
+    transform: none;
+    box-shadow: 0 0 40px rgba(15, 23, 42, 0.3);
+    /* Visible at once, so the first link can take the keyboard focus. */
+    transition: transform 0.2s ease;
+  }
+
+  /* The links do not fade in with it, or they could not take the focus yet. */
+  .portal-sidebar .sidebar-link {
+    transition-property: background-color, color;
+  }
+
+  .portal-shell .portal-sidebar {
+    padding-bottom: 17px;
+  }
+
+  .menu-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    border: 0;
+    background: rgba(15, 23, 42, 0.45);
+  }
+
+  .topbar-icon-btn.menu-button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 38px;
+    height: 38px;
+    font-size: 17px;
   }
 
   .portal-topbar {
     min-height: 62px;
-    padding: 0 17px;
+    padding: 0 14px;
+    gap: 10px;
+  }
+
+  /* Room for the page name; theme and language are also in the profile menu. */
+  .topbar-breadcrumb {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .topbar-breadcrumb > span,
+  .topbar-actions > .theme-switch,
+  .topbar-divider {
+    display: none;
+  }
+
+  .topbar-breadcrumb strong {
+    overflow: hidden;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .topbar-actions {
+    flex: none;
   }
 
   .topbar-search {

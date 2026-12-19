@@ -9,6 +9,7 @@ import OrgMembership from './OrgMembership'
 import AccessLinkCard from '../UserManagement/AccessLinkCard'
 import InviteMessageCard from '../../../Shared/invite/InviteMessageCard'
 import { roleLabel } from '../../../../../utils/roles'
+import { noticeClass, ok } from '../../../../../utils/notice'
 
 const STEPS = [
   [1, 'Pre-registration'],
@@ -99,8 +100,8 @@ function Organizations() {
     load()
   }, [load])
 
-  const refresh = async (message) => {
-    if (message) setNotice(message)
+  const refresh = async (message, problem = false) => {
+    if (message) setNotice(problem ? message : ok(message))
     await load()
     if (selected) await open(selected.org_id)
   }
@@ -108,7 +109,9 @@ function Organizations() {
   const act = async (request, fallback) => {
     try {
       const response = await request()
-      await refresh(response.data?.message || fallback)
+      // A check can run correctly and still find a problem (failed validation, screening hits): keep that red.
+      const result = response.data?.data
+      await refresh(response.data?.message || fallback, result?.passed === false || result?.clear === false)
       return response
     } catch (error) {
       setNotice(error.response?.data?.message || 'The action could not be completed.')
@@ -199,7 +202,7 @@ function Organizations() {
       </div>
 
       {notice && (
-        <div className="cloud-notice org-notice" role="status">
+        <div className={noticeClass(notice, 'org-notice')} role="status">
           <span>{translateServer(notice)}</span>
           <button type="button" onClick={() => setNotice('')} aria-label="Dismiss">✕</button>
         </div>

@@ -6,6 +6,7 @@ import { downloadFromApi } from '../../../../../utils/download'
 import { euro } from '../../../Intranet/Features/Commercial/format'
 import StatusPill from '../../../Intranet/Features/Commercial/StatusPill'
 import '../../../Intranet/Features/Commercial/Commercial.css'
+import { noticeClass, ok } from '../../../../../utils/notice'
 
 function MyOrders() {
   const t = useT()
@@ -43,7 +44,7 @@ function MyOrders() {
     setBusy(true)
     try {
       await api.post(`/zylax/portal/quotes/${detail.quote_id}/${action}`)
-      setNotice(t(action === 'accept' ? 'Order placed.' : 'Quote declined.'))
+      setNotice(ok(t(action === 'accept' ? 'Order placed.' : 'Quote declined.')))
       setDetail(null)
       await load()
     } catch (error) {
@@ -64,7 +65,7 @@ function MyOrders() {
       </div>
 
       {notice && (
-        <div className="cloud-notice zx-notice" role="status">
+        <div className={noticeClass(notice, 'zx-notice')} role="status">
           <span>{notice}</span>
           <button type="button" onClick={() => setNotice('')} aria-label={t('Dismiss')}>✕</button>
         </div>

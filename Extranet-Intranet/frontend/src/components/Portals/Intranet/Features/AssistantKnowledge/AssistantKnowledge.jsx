@@ -3,6 +3,7 @@ import api from '../../../../../api/client'
 import { dateLocale, useT } from '../../../../../i18n'
 import { translateServer } from '../../../../../i18n/serverMessages'
 import './AssistantKnowledge.css'
+import { noticeClass, ok } from '../../../../../utils/notice'
 
 const TABS = [['knowledge', 'What it knows'], ['unanswered', 'Unanswered questions'], ['contacts', 'Requests to the team']]
 const EMPTY = { title: '', content: '', active: true, sort_order: 100 }
@@ -32,7 +33,7 @@ function AssistantKnowledge() {
     setBusy(true)
     try {
       await work()
-      setNotice(t(message))
+      setNotice(ok(t(message)))
       setForm(null)
       await load()
     } catch (error) {
@@ -74,7 +75,7 @@ function AssistantKnowledge() {
         </div>
       )}
 
-      {notice && <div className="cloud-notice zx-notice" role="status"><span>{notice}</span><button type="button" onClick={() => setNotice('')} aria-label={t('Dismiss')}>✕</button></div>}
+      {notice && <div className={noticeClass(notice, 'zx-notice')} role="status"><span>{notice}</span><button type="button" onClick={() => setNotice('')} aria-label={t('Dismiss')}>✕</button></div>}
 
       <div className="zx-tabs" role="tablist">
         {TABS.map(([key, label]) => (

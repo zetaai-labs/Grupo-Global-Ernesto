@@ -6,6 +6,7 @@ import { euro } from '../Commercial/format'
 import '../Commercial/Commercial.css'
 import '../../../Shared/MatchSuggestions.css'
 import MembershipRevenue from './MembershipRevenue'
+import { noticeClass, ok } from '../../../../../utils/notice'
 
 const TABS = [['subscriptions', 'Subscriptions'], ['memberships', 'Memberships'], ['plans', 'Plans'], ['payments', 'Online payments'], ['risk', 'Renewal risk']]
 const PER = { MONTH: 'month', YEAR: 'year', YEARS_2: '2 years', YEARS_3: '3 years' }
@@ -40,7 +41,7 @@ function Billing() {
     setBusy(true)
     try {
       const response = await api.post('/billing/risk/run')
-      setNotice(translateServer(response.data?.message || 'Renewal risk updated.'))
+      setNotice(ok(translateServer(response.data?.message || 'Renewal risk updated.')))
       await load()
     } catch (error) {
       setNotice(translateServer(error.response?.data?.message || 'Could not load this page.'))
@@ -61,7 +62,7 @@ function Billing() {
     setBusy(true)
     try {
       const response = await work()
-      setNotice(typeof message === 'function' ? message(response.data?.data) : t(message))
+      setNotice(ok(typeof message === 'function' ? message(response.data?.data) : t(message)))
       setForm(null)
       await load()
     } catch (error) {
@@ -106,7 +107,7 @@ function Billing() {
         </div>
       )}
 
-      {notice && <div className="cloud-notice zx-notice" role="status"><span>{notice}</span><button type="button" onClick={() => setNotice('')} aria-label={t('Dismiss')}>✕</button></div>}
+      {notice && <div className={noticeClass(notice, 'zx-notice')} role="status"><span>{notice}</span><button type="button" onClick={() => setNotice('')} aria-label={t('Dismiss')}>✕</button></div>}
 
       <div className="zx-tabs" role="tablist">
         {TABS.map(([key, label]) => <button key={key} type="button" role="tab" aria-selected={tab === key} className={tab === key ? 'active' : ''} onClick={() => { if (key !== tab) { setTab(key); setRows([]); setForm(null) } }}>{t(label)}</button>)}

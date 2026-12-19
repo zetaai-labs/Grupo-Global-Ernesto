@@ -6,7 +6,7 @@ export const humanize = (value) => {
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
-export const euro = (value) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(Number(value || 0))
+export const euro = (value) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', useGrouping: 'always' }).format(Number(value || 0))
 
 export const errorText = (error, fallback) => translateServer(error.response?.data?.message) || fallback
 

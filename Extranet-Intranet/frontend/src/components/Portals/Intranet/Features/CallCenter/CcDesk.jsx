@@ -3,6 +3,7 @@ import api from '../../../../../api/client'
 import { dateLocale, useT } from '../../../../../i18n'
 import { translateServer } from '../../../../../i18n/serverMessages'
 import { OUTCOME_LABELS, OUTCOME_TONE, PURPOSE_LABELS, STATUS_LABELS, minutes } from './ccLabels'
+import { ok } from '../../../../../utils/notice'
 
 const EMPTY_CALL = { outcome: '', notes: '', callback_at: '' }
 const EMPTY_INBOUND = { campaign_id: '', name: '', company: '', phone: '', outcome: 'RESOLVED', notes: '', minutes: '', callback_at: '' }
@@ -65,7 +66,7 @@ function CcDesk({ desk, reload, notify }) {
     return run(() => api.post(`/call-center/contacts/${contact.contact_id}/calls`, {
       outcome: call.outcome, notes: call.notes || null, duration_sec: Math.min(elapsed, 14400), callback_at: call.outcome === 'CALLBACK' ? toIso(call.callback_at) : null,
     }), async () => {
-      notify(t('Call saved.'))
+      notify(ok(t('Call saved.')))
       setContact(null)
       setStartedAt(null)
       setElapsed(0)
@@ -79,7 +80,7 @@ function CcDesk({ desk, reload, notify }) {
       campaign_id: inbound.campaign_id, name: inbound.name, company: inbound.company || null, phone: inbound.phone || null,
       outcome: inbound.outcome, notes: inbound.notes || null, duration_sec: Math.round((Number(inbound.minutes) || 0) * 60),
       callback_at: inbound.outcome === 'CALLBACK' ? toIso(inbound.callback_at) : null,
-    }), () => { notify(t('Call saved.')); setInbound(null) })
+    }), () => { notify(ok(t('Call saved.'))); setInbound(null) })
   }
 
   const status = desk.agent.status

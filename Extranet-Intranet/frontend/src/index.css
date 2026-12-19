@@ -756,6 +756,13 @@ a {
   font-size: 12px;
 }
 
+/* A confirmation (see utils/notice.js), so a success never looks like an error. */
+.cloud-notice.is-ok {
+  border-color: var(--tc-bd-bbf7d0, #bbf7d0);
+  background: var(--tc-bg-dcfce7, #dcfce7);
+  color: var(--tc-fg-14532d, #14532d);
+}
+
 /* Shared helpers used by many pages (each was only loaded with one page before). */
 .cloud-empty {
   padding: 20px 0;

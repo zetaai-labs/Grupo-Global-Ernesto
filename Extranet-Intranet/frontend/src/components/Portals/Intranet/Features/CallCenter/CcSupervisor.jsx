@@ -3,6 +3,7 @@ import api from '../../../../../api/client'
 import { dateLocale, useT } from '../../../../../i18n'
 import { translateServer } from '../../../../../i18n/serverMessages'
 import { OUTCOME_LABELS, OUTCOME_TONE, PURPOSE_LABELS, REGION_LABELS, STATUS_LABELS, minutes } from './ccLabels'
+import { ok } from '../../../../../utils/notice'
 
 const EMPTY_CAMPAIGN = { name: '', purpose: 'MEMBERSHIP_SALES', direction: 'OUTBOUND', region: 'GLOBAL', script: '' }
 const COLUMNS = ['name', 'company', 'phone', 'email', 'country', 'notes']
@@ -104,7 +105,7 @@ export function CcCampaigns({ notify }) {
     setBusy(true)
     try {
       const response = await work()
-      notify(typeof message === 'function' ? message(response.data.data) : t(message))
+      notify(ok(typeof message === 'function' ? message(response.data.data) : t(message)))
       setForm(null)
       await load()
     } catch (error) {
@@ -209,7 +210,7 @@ export function CcAgents({ notify }) {
     setBusy(true)
     try {
       await work()
-      notify(t(message))
+      notify(ok(t(message)))
       await load()
     } catch (error) {
       notify(translateServer(error.response?.data?.message) || t('The action could not be completed.'))

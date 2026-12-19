@@ -6,6 +6,7 @@ import { translateServer } from '../../../../../i18n/serverMessages'
 import { downloadFromApi } from '../../../../../utils/download'
 import { euro } from '../../../Intranet/Features/Commercial/format'
 import '../../../Intranet/Features/Commercial/Commercial.css'
+import { noticeClass, ok } from '../../../../../utils/notice'
 
 const tone = { ACTIVE: 'zx-accepted', PAID: 'zx-accepted', PAST_DUE: 'zx-expired', ISSUED: 'zx-sent', CANCELED: 'zx-rejected', REFUNDED: 'zx-rejected' }
 const SAFE_CHECKOUT = /^https:\/\/([a-z0-9-]+\.)*(stripe\.com|paypal\.com)\//i
@@ -33,12 +34,12 @@ function MyBilling() {
     const result = params.get('payment')
     const order = params.get('token')
     if (result) window.history.replaceState(null, '', '/extranet/billing')
-    if (result === 'stripe') setNotice(t('Thank you. Your card payment is being confirmed and will appear here shortly.'))
+    if (result === 'stripe') setNotice(ok(t('Thank you. Your card payment is being confirmed and will appear here shortly.')))
     if (result === 'cancelled') setNotice(t('Payment cancelled. Nothing was charged.'))
     if (result === 'paypal' && order) {
       setBusy(true)
       api.post('/billing/paypal/capture', { order_id: order })
-        .then(() => { setNotice(t('Payment received. Thank you.')); return load() })
+        .then(() => { setNotice(ok(t('Payment received. Thank you.'))); return load() })
         .catch((error) => setNotice(translateServer(error.response?.data?.message) || t('The action could not be completed.')))
         .finally(() => setBusy(false))
     }
@@ -69,7 +70,7 @@ function MyBilling() {
           <p>{t('Your subscriptions and invoices. Pay online by card or PayPal where available.')}</p>
         </div>
       </div>
-      {notice && <div className="cloud-notice zx-notice" role="status"><span>{notice}</span><button type="button" onClick={() => setNotice('')} aria-label={t('Dismiss')}>✕</button></div>}
+      {notice && <div className={noticeClass(notice, 'zx-notice')} role="status"><span>{notice}</span><button type="button" onClick={() => setNotice('')} aria-label={t('Dismiss')}>✕</button></div>}
 
       <h3 className="zx-heading">{t('Subscriptions')}</h3>
       <div className="zx-table-wrap zx-card">

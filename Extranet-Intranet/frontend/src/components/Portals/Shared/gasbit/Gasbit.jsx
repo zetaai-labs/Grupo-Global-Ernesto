@@ -235,7 +235,7 @@ export default function Gasbit() {
         </div>
       </div>
 
-      {notice && <div className={`cloud-notice${notice.ok ? ' gasbit-notice-ok' : ''}`} role="status"><span>{translateServer(notice.text)}</span><button type="button" onClick={() => setNotice('')} aria-label={t('Close')}>✕</button></div>}
+      {notice && <div className={`cloud-notice${notice.ok ? ' is-ok' : ''}`} role="status"><span>{translateServer(notice.text)}</span><button type="button" onClick={() => setNotice('')} aria-label={t('Close')}>✕</button></div>}
       {me && !me.available && <div className="cloud-notice" role="note"><span>{t('The Gatsbie link is not set up yet.')}</span></div>}
 
       {!me ? <p className="gasbit-muted">{t('Loading…')}</p> : me.is_admin

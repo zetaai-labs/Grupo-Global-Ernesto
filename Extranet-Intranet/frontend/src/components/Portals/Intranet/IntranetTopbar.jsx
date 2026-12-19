@@ -47,7 +47,7 @@ const pageNames = {
   privacy: 'Privacy (GDPR)'
 }
 
-function IntranetTopbar() {
+function IntranetTopbar({ menuOpen, onMenu }) {
   const t = useT()
   const location = useLocation()
 
@@ -58,6 +58,7 @@ function IntranetTopbar() {
   const title = screen?.name || pageNames[currentPage] || 'Overview'
   return (
     <header className="portal-topbar">
+      <button type="button" className="topbar-icon-btn menu-button" aria-label={t('Open menu')} aria-expanded={menuOpen} aria-controls="portal-menu" onClick={onMenu}>☰</button>
       <div className="topbar-breadcrumb">
         <span>{t('Intranet')}</span>
         <span className="breadcrumb-divider">/</span>

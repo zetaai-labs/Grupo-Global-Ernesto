@@ -14,6 +14,7 @@ import MeetingTile from './meeting/MeetingTile'
 import MeetingPanel, { DeviceSettings } from './meeting/MeetingPanel'
 import { captionSupport, installCaptions, useCaptions, useElapsed } from './meeting/hooks'
 import './VideoWorkspace.css'
+import { noticeClass, ok } from '../../../utils/notice'
 
 // STUN works on open networks; corporate/NAT networks need a TURN relay (VITE_TURN_*).
 const ICE_SERVERS = [
@@ -452,7 +453,7 @@ function VideoWorkspace({ portal = 'intranet', guestRoom = '' }) {
       lkRoom.on(event, refresh)
     }
     lkRoom.on(RoomEvent.Reconnecting, () => setNotice('Connection lost. Reconnecting…'))
-    lkRoom.on(RoomEvent.Reconnected, () => setNotice('Reconnected.'))
+    lkRoom.on(RoomEvent.Reconnected, () => setNotice(ok('Reconnected.')))
     lkRoom.on(RoomEvent.Disconnected, () => {
       if (sfuRef.current !== sfu) return
       socketRef.current?.emit('video:leave')
@@ -733,9 +734,9 @@ function VideoWorkspace({ portal = 'intranet', guestRoom = '' }) {
     const url = meetingLink
     try {
       await navigator.clipboard.writeText(url)
-      setNotice('Meeting link copied. Anyone with the link can ask to join; an organiser lets them in.')
+      setNotice(ok('Meeting link copied. Anyone with the link can ask to join; an organiser lets them in.'))
     } catch {
-      setNotice(url)
+      setNotice(ok(url))
     }
   }
 
@@ -790,7 +791,7 @@ function VideoWorkspace({ portal = 'intranet', guestRoom = '' }) {
       <span className="communication-status">{stage === 'call' ? `● ${t('In meeting')} · ${roster.length || 1}` : t('○ Not connected')}</span>
     </header>
   )
-  const noticeLine = notice && <div className="cloud-notice" role="status">{translateServer(notice)}</div>
+  const noticeLine = notice && <div className={noticeClass(notice)} role="status">{translateServer(notice)}</div>
 
   // ----- Guests with a wrong or old link -----
   if (guestMode && meetingInfo?.invalid) {

@@ -3,6 +3,7 @@ import api from '../../../../../api/client'
 import './Emails.css'
 import { useT, dateLocale } from '../../../../../i18n'
 import { translateServer } from '../../../../../i18n/serverMessages'
+import { noticeClass, ok } from '../../../../../utils/notice'
 
 const EMPTY_FORM = { to: '', subject: '', body: '', in_reply_to: null }
 
@@ -99,7 +100,7 @@ function Emails() {
     setSending(true)
     try {
       const response = await api.post('/emails', form)
-      setNotice(response.data?.message || 'Email sent.')
+      setNotice(ok(response.data?.message || 'Email sent.'))
       setComposing(false)
       setForm(EMPTY_FORM)
       if (folder === 'sent') await load('sent')
@@ -141,7 +142,7 @@ function Emails() {
       </div>
 
       {notice && (
-        <div className="cloud-notice" role="status">
+        <div className={noticeClass(notice)} role="status">
           {translateServer(notice)}
           <button type="button" className="mail-notice-close" onClick={() => setNotice('')} aria-label={t("Dismiss")}>✕</button>
         </div>

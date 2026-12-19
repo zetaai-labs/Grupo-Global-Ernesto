@@ -5,6 +5,7 @@ import './AutoFlow.css'
 import { useT, dateLocale } from '../../../../../i18n'
 import { translateServer } from '../../../../../i18n/serverMessages'
 import { roleLabel } from '../../../../../utils/roles'
+import { noticeClass, ok } from '../../../../../utils/notice'
 
 const EMPTY_FORM = { title: '', description: '', template: 'purchase', approver_id: '', assigned_to: '', due_at: '' }
 const FILTERS = [
@@ -78,7 +79,7 @@ function AutoFlow() {
     try {
       await api.post('/workflows', payload)
       setForm(EMPTY_FORM)
-      setNotice('Request submitted — the first approver has been notified.')
+      setNotice(ok('Request submitted — the first approver has been notified.'))
       setFilter('mine')
       await load()
     } catch (error) {
@@ -90,7 +91,7 @@ function AutoFlow() {
   const decide = async (workflow, status) => {
     try {
       const response = await api.patch(`/workflows/${workflow.id}`, { status, note: notes[workflow.id] || undefined })
-      setNotice(response.data?.message || 'Workflow updated.')
+      setNotice(ok(response.data?.message || 'Workflow updated.'))
       setNotes((current) => ({ ...current, [workflow.id]: '' }))
       await load()
     } catch (error) {
@@ -139,7 +140,7 @@ function AutoFlow() {
         </div>
       </div>
 
-      {notice && <div className="cloud-notice" role="status">{translateServer(notice)}</div>}
+      {notice && <div className={noticeClass(notice)} role="status">{translateServer(notice)}</div>}
 
       <div className="feature-panel">
         <div className="panel-heading">

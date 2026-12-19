@@ -5,6 +5,7 @@ import { useT, dateLocale } from '../../../../../i18n'
 import './Projects.css'
 import { translateServer } from '../../../../../i18n/serverMessages'
 import { roleLabel } from '../../../../../utils/roles'
+import { noticeClass, ok } from '../../../../../utils/notice'
 
 const CORRIDOR_LABELS = {
   SPAIN_EU_INDIA: 'Spain – EU – India',
@@ -15,7 +16,7 @@ const CORRIDOR_LABELS = {
 const PHASE_LABELS = { INITIATION: 'Initiation', PLANNING: 'Planning', EXECUTION: 'Execution', MONITORING: 'Monitoring', COMPLETED: 'Completed' }
 const STATUS_LABELS = { PLANNED: 'Planned', IN_PROGRESS: 'In progress', DONE: 'Done', BLOCKED: 'Blocked' }
 const EMPTY = { title: '', description: '', corridor: 'SPAIN_EU_INDIA', budget_eur: '', phase: 'INITIATION', lead_entity: '', start_date: '', end_date: '' }
-const euro = (value) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(Number(value || 0))
+const euro = (value) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', useGrouping: 'always', maximumFractionDigits: 0 }).format(Number(value || 0))
 
 function Projects() {
   const t = useT()
@@ -70,7 +71,7 @@ function Projects() {
   }, [canCreate])
 
   const refresh = async (message) => {
-    if (message) setNotice(message)
+    if (message) setNotice(ok(message))
     await load()
     if (selected) await open(selected.project_id)
   }
@@ -128,7 +129,7 @@ function Projects() {
       </div>
 
       {notice && (
-        <div className="cloud-notice prj-notice" role="status"><span>{translateServer(notice)}</span><button type="button" onClick={() => setNotice('')} aria-label="Dismiss">✕</button></div>
+        <div className={noticeClass(notice, 'prj-notice')} role="status"><span>{translateServer(notice)}</span><button type="button" onClick={() => setNotice('')} aria-label="Dismiss">✕</button></div>
       )}
 
       {showCreate && (

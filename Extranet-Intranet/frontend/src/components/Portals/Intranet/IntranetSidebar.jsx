@@ -39,7 +39,7 @@ function IntranetSidebar() {
   const holdsPage = (group) => group.items.some((item) => location.pathname.startsWith(item.path))
 
   return (
-    <aside className="portal-sidebar">
+    <aside className="portal-sidebar" id="portal-menu">
       <div className="sidebar-brand">
         <div className="sidebar-logo">GG</div>
         <div>

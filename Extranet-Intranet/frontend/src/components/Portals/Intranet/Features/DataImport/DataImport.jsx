@@ -4,6 +4,7 @@ import { getUser } from '../../../../../api/auth'
 import { useT, dateLocale } from '../../../../../i18n'
 import './DataImport.css'
 import { translateServer } from '../../../../../i18n/serverMessages'
+import { noticeClass, ok } from '../../../../../utils/notice'
 
 const REVIEW_FILTERS = ['', 'VALID', 'WARNING', 'INVALID', 'DUPLICATE']
 const message = (error, fallback) => error.response?.data?.message || fallback
@@ -101,7 +102,7 @@ function DataImport() {
     if (action === 'confirm' && !window.confirm(t('Add the valid rows to the business directory? Staged rows will then be removed.'))) return
     try {
       const response = await api.post(`/imports/${batchId}/${action}`)
-      setNotice(response.data?.message || '')
+      setNotice(ok(response.data?.message || ''))
       setActive(null)
       setRows([])
       await Promise.all([loadBatches(), loadDirectory(1)])
@@ -120,7 +121,7 @@ function DataImport() {
     }
     try {
       const response = await api.post(`/imports/directory/${entry.directory_id}/promote`, body)
-      setNotice(response.data?.message || '')
+      setNotice(ok(response.data?.message || ''))
       await loadDirectory(directory.page)
     } catch (error) {
       setNotice(message(error, 'Could not add this entry to the CRM.'))
@@ -145,7 +146,7 @@ function DataImport() {
         </div>
       </div>
 
-      {notice && <div className="cloud-notice" role="status">{translateServer(notice)}</div>}
+      {notice && <div className={noticeClass(notice)} role="status">{translateServer(notice)}</div>}
 
       {canImport && (
         <div className="feature-panel">

@@ -3,6 +3,7 @@ import api from '../../../../../api/client'
 import './MetaLinks.css'
 import { useT, dateLocale } from '../../../../../i18n'
 import { translateServer } from '../../../../../i18n/serverMessages'
+import { noticeClass, ok } from '../../../../../utils/notice'
 
 function MetaLinks() {
   const t = useT()
@@ -65,7 +66,7 @@ function MetaLinks() {
   const copy = (link) => {
     const url = `${window.location.origin}/api/links/${link.token}`
     navigator.clipboard?.writeText(url)
-    setNotice('Secure link copied to clipboard.')
+    setNotice(ok('Secure link copied to clipboard.'))
   }
 
   return (
@@ -96,7 +97,7 @@ function MetaLinks() {
         </div>
       </div>
 
-      {notice && <div className="cloud-notice">{translateServer(notice)}</div>}
+      {notice && <div className={noticeClass(notice)}>{translateServer(notice)}</div>}
 
       <div className="feature-panel">
         <div className="panel-heading">

@@ -3,7 +3,10 @@ import api from '../../../../../api/client'
 import { downloadFromApi } from '../../../../../utils/download'
 import { translateServer } from '../../../../../i18n/serverMessages'
 import './AuditLog.css'
-import { useT, dateLocale } from '../../../../../i18n'
+import { useT, useLanguage, dateLocale } from '../../../../../i18n'
+import { auditActionName } from '../../../../../i18n/auditactions'
+import { ACCESS_LABELS } from '../InvestorVault/accessLabels'
+import { noticeClass, ok } from '../../../../../utils/notice'
 
 // Areas of activity (the server groups actions by their first word, so new features fall into place).
 const AREAS = [
@@ -34,6 +37,11 @@ const params = (filters, extra = {}) => {
 /** Every operation on the platform, for the administrators: search, filter, open the details, export. */
 function AuditLog() {
   const t = useT()
+  const language = useLanguage()
+  const actionName = (action) => {
+    const vault = action.startsWith('VAULT_') && ACCESS_LABELS[action.slice(6)]
+    return vault ? t(vault) : auditActionName(action, language) || readable(action)
+  }
   const [entries, setEntries] = useState([])
   const [hasMore, setHasMore] = useState(false)
   const [summary, setSummary] = useState(null)
@@ -94,7 +102,7 @@ function AuditLog() {
     setChecking(true)
     try {
       const response = await api.post('/audit-logs/anchors')
-      setNotice(translateServer(response.data?.message) || '')
+      setNotice(ok(translateServer(response.data?.message) || ''))
       const refreshed = await api.get('/audit-logs/integrity')
       setIntegrity(refreshed.data.data)
     } catch (error) {
@@ -145,7 +153,7 @@ function AuditLog() {
         </div>
       )}
 
-      {notice && <div className="cloud-notice" role="status"><span>{notice}</span></div>}
+      {notice && <div className={noticeClass(notice)} role="status"><span>{notice}</span></div>}
 
       <div className="feature-panel">
         <div className="panel-heading">
@@ -161,7 +169,7 @@ function AuditLog() {
           </div>
         </div>
         {integrity && (
-          <div className="cloud-notice" role={integrity.valid ? 'status' : 'alert'}>
+          <div className={`cloud-notice${integrity.valid ? ' is-ok' : ''}`} role={integrity.valid ? 'status' : 'alert'}>
             <strong>{integrity.valid ? t('Verified: no tampering detected.') : t('Integrity check failed.')}</strong>{' '}
             {integrity.valid
               ? `${integrity.entries.toLocaleString(dateLocale())} ${t('entries checked')}.`
@@ -194,7 +202,7 @@ function AuditLog() {
             {entries.map((entry) => (
               <div key={entry.id}>
                 <button type="button" className={`audit-row audit-line ${PROBLEM.test(entry.action) ? 'audit-problem' : ''}`} aria-expanded={open === entry.id} onClick={() => setOpen(open === entry.id ? null : entry.id)}>
-                  <span><strong>{readable(entry.action)}</strong><code>{entry.action}</code></span>
+                  <span><strong>{actionName(entry.action)}</strong><code>{entry.action}</code></span>
                   <span>
                     {entry.user_id
                       ? <a href="#user" onClick={(e) => { e.preventDefault(); e.stopPropagation(); quick({ q: entry.user_email || '' }) }} title={t('Show everything this person did')}>{entry.user_name || entry.user_email}</a>

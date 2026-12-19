@@ -6,6 +6,7 @@ import './Crm.css'
 import { translateServer } from '../../../../../i18n/serverMessages'
 import { AiSummaryButton } from '../../../Shared/AiAssistant'
 import { roleLabel } from '../../../../../utils/roles'
+import { noticeClass, ok } from '../../../../../utils/notice'
 
 const STAGE_LABELS = {
   LEAD: 'Lead',
@@ -18,7 +19,7 @@ const TYPE_LABELS = { CLIENT: 'Client', STRATEGIC_PARTNER: 'Strategic partner', 
 const CONF_LABELS = { PUBLIC: 'Public', INTERNAL: 'Internal', RESTRICTED: 'Restricted', HIGHLY_CONFIDENTIAL: 'Highly confidential' }
 const EMPTY = { entity_id: '', title: '', contact_type: 'CLIENT', confidentiality_level: 'RESTRICTED', estimated_value_eur: '', assigned_manager: '', note: '' }
 
-const euro = (value) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(Number(value || 0))
+const euro = (value) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', useGrouping: 'always', maximumFractionDigits: 0 }).format(Number(value || 0))
 
 function Crm() {
   const t = useT()
@@ -71,7 +72,7 @@ function Crm() {
   }, [canCreate])
 
   const refresh = async (message) => {
-    if (message) setNotice(message)
+    if (message) setNotice(ok(message))
     await load()
     if (selected) await open(selected.rel_id)
   }
@@ -145,7 +146,7 @@ function Crm() {
       </div>
 
       {notice && (
-        <div className="cloud-notice crm-notice" role="status">
+        <div className={noticeClass(notice, 'crm-notice')} role="status">
           <span>{translateServer(notice)}</span>
           <button type="button" onClick={() => setNotice('')} aria-label="Dismiss">✕</button>
         </div>

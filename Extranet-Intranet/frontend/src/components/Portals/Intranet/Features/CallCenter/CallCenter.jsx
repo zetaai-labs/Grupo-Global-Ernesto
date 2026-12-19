@@ -6,6 +6,7 @@ import CcDesk from './CcDesk'
 import { CcAgents, CcCampaigns, CcLive } from './CcSupervisor'
 import '../Commercial/Commercial.css'
 import './CallCenter.css'
+import { noticeClass } from '../../../../../utils/notice'
 
 /**
  * Joint Grupo Global / Zeta call center. Agents see their desk; supervisors (Super Admin, Tech Admin,
@@ -45,7 +46,7 @@ function CallCenter() {
         </div>
       </div>
 
-      {notice && <div className="cloud-notice zx-notice" role="status"><span>{notice}</span><button type="button" onClick={() => setNotice('')} aria-label={t('Dismiss')}>✕</button></div>}
+      {notice && <div className={noticeClass(notice, 'zx-notice')} role="status"><span>{notice}</span><button type="button" onClick={() => setNotice('')} aria-label={t('Dismiss')}>✕</button></div>}
 
       {!tabs.length ? (
         <div className="feature-empty-state">

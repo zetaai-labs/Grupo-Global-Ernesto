@@ -4,6 +4,7 @@ import { useT, dateLocale } from '../../../../../i18n'
 import { translateServer } from '../../../../../i18n/serverMessages'
 import '../Commercial/Commercial.css'
 import { roleLabel } from '../../../../../utils/roles'
+import { noticeClass, ok } from '../../../../../utils/notice'
 
 const PROVIDERS = [['GOOGLE', 'Google Workspace'], ['MICROSOFT', 'Microsoft 365']]
 const tone = { SUCCESS: 'zx-accepted', PLANNED: 'zx-sent', FAILED: 'zx-rejected' }
@@ -42,7 +43,7 @@ function Provisioning() {
     try {
       const response = await api.post(`/provisioning/users/${person.id}`, { provider, action, dry_run: dryRun })
       const { job, temporary_password: password } = response.data.data
-      setNotice(dryRun ? t('Dry run recorded: {email}. Nothing was sent.', { email: job.target_email }) : t('Done: {email}.', { email: job.target_email }))
+      setNotice(ok(dryRun ? t('Dry run recorded: {email}. Nothing was sent.', { email: job.target_email }) : t('Done: {email}.', { email: job.target_email })))
       if (password) setSecret({ email: job.target_email, password })
       await load()
     } catch (error) {
@@ -73,7 +74,7 @@ function Provisioning() {
         ))}
       </div>
 
-      {notice && <div className="cloud-notice zx-notice" role="status"><span>{notice}</span><button type="button" onClick={() => setNotice('')} aria-label={t('Dismiss')}>✕</button></div>}
+      {notice && <div className={noticeClass(notice, 'zx-notice')} role="status"><span>{notice}</span><button type="button" onClick={() => setNotice('')} aria-label={t('Dismiss')}>✕</button></div>}
       {secret && (
         <div className="cloud-notice zx-notice" role="alert">
           <span>{t('Temporary password for {email}', { email: secret.email })}: <code className="zx-mono">{secret.password}</code> · {t('Shown only once. Hand it over in person; it must be changed at first sign-in.')}</span>

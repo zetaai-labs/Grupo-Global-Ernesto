@@ -7,6 +7,7 @@ import './Prospects.css'
 import LivePanel from './LivePanel'
 import InviteMessageCard from '../../../Shared/invite/InviteMessageCard'
 import { SECTOR_LABELS, SECTOR_OPTIONS, SPACE_LABELS, SPACE_OPTIONS } from '../../../Shared/sectors'
+import { ok } from '../../../../../utils/notice'
 
 const STAGE_LABELS = {
   NOT_CONTACTED: 'Not contacted',
@@ -315,7 +316,7 @@ function PlanMessages({ plan, t, setNotice }) {
   const copy = async (text) => {
     try {
       await navigator.clipboard.writeText(text)
-      setNotice('Copied.')
+      setNotice(ok('Copied.'))
     } catch {
       setNotice('Copy failed. Select the text and copy it by hand.')
     }
@@ -356,7 +357,7 @@ function ProspectDetail({ id, t, onClose, onChanged, setNotice }) {
   const act = async (request, after) => {
     try {
       const response = await request()
-      if (response.data?.message) setNotice(response.data.message)
+      if (response.data?.message) setNotice(ok(response.data.message))
       if (after) after()
       await onChanged()
       return true
@@ -371,7 +372,7 @@ function ProspectDetail({ id, t, onClose, onChanged, setNotice }) {
   const copyDraft = async () => {
     try {
       await navigator.clipboard.writeText(item.draft_outreach)
-      setNotice('Copied.')
+      setNotice(ok('Copied.'))
     } catch {
       setNotice('Copy failed. Select the text and copy it by hand.')
     }
@@ -591,9 +592,9 @@ export default function ProspectsTab({ t, setNotice, focusId, onFocusDone, onCha
       {(importing || (loaded && !items.length)) && (
         <ImportPanel t={t} defaultSpace={space} onCancel={() => setImporting(false)} onDone={async (result) => {
           setImporting(false)
-          setNotice(result.kind === 'PLAN'
+          setNotice(ok(result.kind === 'PLAN'
             ? t('Follow-up plan imported: {count} funds updated.', { count: result.updated })
-            : `${t('Imported')}: ${result.inserted} ${t('new')}, ${result.updated} ${t('updated')}.`)
+            : `${t('Imported')}: ${result.inserted} ${t('new')}, ${result.updated} ${t('updated')}.`))
           await load()
         }} />
       )}

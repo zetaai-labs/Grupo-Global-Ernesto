@@ -6,6 +6,7 @@ import { downloadFromApi } from '../../../../utils/download'
 import { errorText, euro, humanize, statusTone } from './zylaxFormat'
 import { translateServer } from '../../../../i18n/serverMessages'
 import ClockCard from '../clock/ClockCard'
+import { noticeClass, ok } from '../../../../utils/notice'
 
 export function ClockPanel({ onChange }) {
   return <ClockCard showLeave onChange={onChange} />
@@ -39,7 +40,7 @@ export function MusterPanel({ onChange }) {
   const checkIn = async (emergency, state) => {
     try {
       await api.post('/zylax/hub/safety/musters', { emergency, state })
-      setMessage(t('Your status has been recorded.'))
+      setMessage(ok(t('Your status has been recorded.')))
       await load()
       onChange?.()
     } catch (error) {
@@ -114,7 +115,7 @@ export function CatalogPanel({ portal }) {
   const requestQuote = async (item) => {
     try {
       await api.post('/zylax/hub/contacts_quotes/rfqs', { title: `${t('Quote request')}: ${item.name}`.slice(0, 255), product: item.product_id, qty: Number(qty) })
-      setMessage(t('Request sent. Our team will prepare your quote.'))
+      setMessage(ok(t('Request sent. Our team will prepare your quote.')))
       setOpen(null)
     } catch (error) {
       setMessage(errorText(error, t('The action could not be completed.')))
@@ -123,7 +124,7 @@ export function CatalogPanel({ portal }) {
 
   return (
     <div>
-      {message && <div className="cloud-notice" role="status">{translateServer(message)}</div>}
+      {message && <div className={noticeClass(message)} role="status">{translateServer(message)}</div>}
       <div className="zx-toolbar"><input type="search" aria-label={t('Search products')} placeholder={t('Search products...')} value={search} onChange={(event) => setSearch(event.target.value)} /></div>
       <div className="zh-grid">
         {items.map((item) => (
@@ -197,7 +198,7 @@ export function PosPanel() {
         const response = await api.get(`/zylax/hub/pos/invoices/${waiting.invoice_id}/terminal`)
         const { invoice_status: status, payment_status: payment } = response.data?.data || {}
         if (status === 'PAID') {
-          setMessage(`${t('Card payment received')}: ${waiting.invoice_number}`)
+          setMessage(ok(`${t('Card payment received')}: ${waiting.invoice_number}`))
           setWaiting(null)
           load().catch(() => {})
         } else if (payment === 'FAILED') {
@@ -227,7 +228,7 @@ export function PosPanel() {
     setBusy(true)
     try {
       const response = await work()
-      setMessage(done(response.data.data))
+      setMessage(ok(done(response.data.data)))
       await load()
       return true
     } catch (error) {
@@ -247,7 +248,7 @@ export function PosPanel() {
         await api.post(`/zylax/hub/pos/invoices/${invoice.invoice_id}/terminal`, { reader_id: readerId })
         setCart({})
         setCustomer('')
-        setMessage(t('Ask the customer to present their card.'))
+        setMessage(ok(t('Ask the customer to present their card.')))
         setWaiting({ invoice_id: invoice.invoice_id, invoice_number: invoice.invoice_number })
         await load()
       } catch (error) {
@@ -268,7 +269,7 @@ export function PosPanel() {
     if (!waiting) return
     try {
       await api.post(`/zylax/hub/pos/invoices/${waiting.invoice_id}/terminal/cancel`, { reader_id: readerId })
-      setMessage(t('Card payment cancelled.'))
+      setMessage(ok(t('Card payment cancelled.')))
     } catch (error) {
       setMessage(errorText(error, t('The action could not be completed.')))
     }
@@ -277,7 +278,7 @@ export function PosPanel() {
 
   return (
     <div>
-      {message && <div className="cloud-notice" role="status">{translateServer(message)}</div>}
+      {message && <div className={noticeClass(message)} role="status">{translateServer(message)}</div>}
       {canSell && (
         <div className="zh-pos">
           <div className="zh-grid">

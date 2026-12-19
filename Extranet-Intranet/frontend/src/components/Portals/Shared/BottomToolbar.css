@@ -80,3 +80,19 @@
 .portal-shell .portal-content {
   padding-bottom: 84px;
 }
+
+/* Phones: the buttons share the width, with the label under the icon. */
+@media (max-width: 760px) {
+  .bottom-toolbar { gap: 4px; padding: 6px; }
+  .bottom-toolbar > button,
+  .bottom-toolbar > a {
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    padding: 5px 2px;
+    font-size: 10px;
+    text-align: center;
+  }
+}

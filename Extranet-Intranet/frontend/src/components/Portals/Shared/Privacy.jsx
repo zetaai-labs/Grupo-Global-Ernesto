@@ -6,6 +6,7 @@ import { useT, dateLocale } from '../../../i18n'
 import './Privacy.css'
 import { translateServer } from '../../../i18n/serverMessages'
 import ConsentCard from './privacy/ConsentCard'
+import { noticeClass, ok } from '../../../utils/notice'
 
 const TYPE_LABELS = { RECTIFICATION: 'Rectification', CANCELLATION: 'Cancellation (erasure)', OPPOSITION: 'Opposition' }
 const TYPE_HELP = {
@@ -46,7 +47,7 @@ function Privacy() {
         details: form.details,
         ...(form.request_type === 'RECTIFICATION' ? { field: form.field, requested_value: form.requested_value } : {}),
       })
-      setNotice(t(response.data?.message))
+      setNotice(ok(t(response.data?.message)))
       setForm(EMPTY)
       await load()
     } catch (error) {
@@ -59,7 +60,7 @@ function Privacy() {
       && !window.confirm(t('Permanently erase {name}? This cannot be undone.', { name: request.user_name }))) return
     try {
       const response = await api.post(`/privacy/requests/${request.request_id}/decide`, { decision, response: responses[request.request_id] || '' })
-      setNotice(response.data?.message)
+      setNotice(ok(response.data?.message))
       await load()
     } catch (error) {
       setNotice(error.response?.data?.message || t('Could not record the decision.'))
@@ -82,7 +83,7 @@ function Privacy() {
         </button>
       </div>
 
-      {notice && <div className="cloud-notice prv-notice" role="status"><span>{translateServer(notice)}</span><button type="button" onClick={() => setNotice('')} aria-label="Dismiss">✕</button></div>}
+      {notice && <div className={noticeClass(notice, 'prv-notice')} role="status"><span>{translateServer(notice)}</span><button type="button" onClick={() => setNotice('')} aria-label="Dismiss">✕</button></div>}
       {mine.processing_opposed && <div className="prv-flag">{t('Your opposition is active: you are excluded from the directory and optional profiling.')}</div>}
 
       <div className="prv-grid">

@@ -7,6 +7,7 @@ import AccessLinkCard from './AccessLinkCard'
 import { dateLocale, useT } from '../../../../../i18n'
 import { translateServer } from '../../../../../i18n/serverMessages'
 import { roleLabel, userStatusLabel } from '../../../../../utils/roles'
+import { noticeClass, ok } from '../../../../../utils/notice'
 
 const HR_MANAGED_ROLES = ['manager', 'employee']
 
@@ -124,7 +125,7 @@ function UserManagement() {
     try {
       const response = await api.post(`/intranet-access/${item.id}/${approve ? 'approve' : 'reject'}`,
         approve ? { role: grantRole[item.id] || grantable[0] } : {})
-      setNotice(response.data?.message || '')
+      setNotice(ok(response.data?.message || ''))
       await Promise.all([load(), loadRequests()])
     } catch (error) {
       setNotice(error.response?.data?.message || 'Could not update this request.')
@@ -141,7 +142,7 @@ function UserManagement() {
     try {
       const response = await api.post(`/users/${user.id}/setup-link`)
       const result = response.data?.data
-      setNotice(response.data?.message || '')
+      setNotice(ok(response.data?.message || ''))
       if (result?.link) setAccessLink({ name: user.name, email: result.email, link: result.link })
     } catch (error) {
       setNotice(error.response?.data?.message || 'Could not create a sign-in link.')
@@ -151,7 +152,7 @@ function UserManagement() {
   const exportData = async (user) => {
     try {
       await downloadFromApi(`/users/${user.id}/export`, `user-${user.id}-data.json`)
-      setNotice(t('Exported all data held about {name}.', { name: user.name }))
+      setNotice(ok(t('Exported all data held about {name}.', { name: user.name })))
     } catch (error) {
       setNotice(error.response?.data?.message || 'Could not export this user’s data.')
     }
@@ -164,7 +165,7 @@ function UserManagement() {
     if (!confirmed) return
     try {
       const response = await api.post(`/users/${user.id}/erase`)
-      setNotice(response.data?.message || 'User erased.')
+      setNotice(ok(response.data?.message || 'User erased.'))
       await load()
     } catch (error) {
       setNotice(error.response?.data?.message || 'Could not erase this user.')
@@ -209,7 +210,7 @@ function UserManagement() {
         </div>
       </div>
 
-      {notice && <div className="cloud-notice">{translateServer(notice)}</div>}
+      {notice && <div className={noticeClass(notice)}>{translateServer(notice)}</div>}
       {accessLink && <AccessLinkCard {...accessLink} onClose={() => setAccessLink(null)} />}
 
       {canManage && requests.length > 0 && (

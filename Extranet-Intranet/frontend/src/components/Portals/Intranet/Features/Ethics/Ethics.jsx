@@ -6,6 +6,7 @@ import { useT, dateLocale } from '../../../../../i18n'
 import './Ethics.css'
 import { translateServer } from '../../../../../i18n/serverMessages'
 import { roleLabel, userStatusLabel } from '../../../../../utils/roles'
+import { noticeClass, ok } from '../../../../../utils/notice'
 
 const TIER_LABELS = {
   TIER_1_BASIC: 'Tier 1 — Basic',
@@ -45,7 +46,7 @@ function Ethics() {
   const call = async (request) => {
     try {
       const response = await request()
-      setNotice(response.data?.message || t('Saved.'))
+      setNotice(ok(response.data?.message || t('Saved.')))
       await load()
       return true
     } catch (error) {
@@ -80,7 +81,7 @@ function Ethics() {
         </div>
       </div>
 
-      {notice && <div className="cloud-notice eth-notice" role="status"><span>{translateServer(notice)}</span><button type="button" onClick={() => setNotice('')} aria-label="Dismiss">✕</button></div>}
+      {notice && <div className={noticeClass(notice, 'eth-notice')} role="status"><span>{translateServer(notice)}</span><button type="button" onClick={() => setNotice('')} aria-label="Dismiss">✕</button></div>}
 
       <div className="eth-grid">
         <div className="feature-panel eth-code">
