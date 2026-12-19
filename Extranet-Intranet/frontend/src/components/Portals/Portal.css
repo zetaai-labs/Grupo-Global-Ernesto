@@ -793,7 +793,7 @@
   }
 
   .topbar-breadcrumb > span,
-  .topbar-actions > .theme-switch,
+  .topbar-actions > .theme-switch:not(.install-app),
   .topbar-divider {
     display: none;
   }

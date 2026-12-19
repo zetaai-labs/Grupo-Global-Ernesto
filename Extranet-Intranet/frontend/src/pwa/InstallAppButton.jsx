@@ -9,7 +9,7 @@ function InstallAppButton() {
   const available = useSyncExternalStore(onInstallChange, canInstall, () => false)
   if (!available) return null
   return (
-    <button type="button" className="theme-switch" onClick={() => promptInstall()} title={t('Install the app')} aria-label={t('Install the app')}>
+    <button type="button" className="theme-switch install-app" onClick={() => promptInstall()} title={t('Install the app')} aria-label={t('Install the app')}>
       ⤓
     </button>
   )
