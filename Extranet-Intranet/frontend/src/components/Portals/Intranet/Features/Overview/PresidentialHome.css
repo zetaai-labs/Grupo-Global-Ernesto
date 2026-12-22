@@ -60,3 +60,10 @@ a.home-tile:hover, a.home-tile:focus-visible { border-color: var(--purple, #6d28
 .home-systems em { margin-inline-start: auto; color: var(--muted, #64748b); font-style: normal; }
 .home-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; }
 .home-dot.ok { background: #22c55e; }
+
+/* Recent sign-ins: an unusual one (VPN, new country...) is marked so it stands out. */
+.ph-signins li.is-alert strong { color: var(--danger, #b91c1c); }
+.ph-flag {
+  margin-inline-start: 8px; padding: 1px 8px; border-radius: 999px;
+  background: var(--danger-soft, #fee2e2); color: var(--danger, #b91c1c); font-size: 11px; font-weight: 700;
+}

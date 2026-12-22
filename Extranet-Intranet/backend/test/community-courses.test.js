@@ -96,9 +96,16 @@ describe('role consoles', () => {
     assert.ok(body.data.recent.every((entry) => entry.label && entry.created_at && !entry.action.startsWith('LOGIN')))
     await query('DELETE FROM folder_permissions WHERE folder_id = $1', [folder.body.data.id])
     await query('DELETE FROM folders WHERE id = $1', [folder.body.data.id])
+    // Who signed in, with their role and place (Ernesto, 22 Dec 2026), newest first.
+    await loginAs('partner@gmail.com')
+    const after = (await request(app).get('/api/dashboard/console').set(auth(admin))).body.data
+    assert.ok(after.signins.length > 0 && after.signins.length <= 8)
+    assert.ok(after.signins.some((entry) => entry.role === 'partner'))
+    assert.ok(after.signins.every((entry) => entry.user_name && entry.role && entry.created_at && Array.isArray(entry.flags)))
     // Other roles do not see the Super Admin's to-do list.
     const hr = await loginAs('hr@gmail.com')
     const hrConsole = await request(app).get('/api/dashboard/console').set(auth(hr))
     assert.equal(hrConsole.body.data.attention, undefined)
+    assert.equal(hrConsole.body.data.signins, undefined)
   })
 })

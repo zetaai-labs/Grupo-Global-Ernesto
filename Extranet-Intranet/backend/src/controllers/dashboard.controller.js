@@ -43,7 +43,7 @@ export async function getDashboard(req, res) {
 // ---------------------------------------------------------------------------
 
 async function presidentialConsole() {
-  const [orgs, crm, projects, investors, prospects, revenue, attention, recent] = await Promise.all([
+  const [orgs, crm, projects, investors, prospects, revenue, attention, recent, signins] = await Promise.all([
     single(`SELECT COUNT(*) FILTER (WHERE verification_status = 'VERIFIED')::int AS verified,
                    COUNT(*) FILTER (WHERE verification_status = 'PENDING')::int AS pending FROM organizations`),
     single(`SELECT COALESCE(SUM(estimated_value_eur) FILTER (WHERE pipeline_stage IN ('LEAD', 'PROPOSAL', 'DUE_DILIGENCE')), 0)::float AS open_value,
@@ -57,12 +57,14 @@ async function presidentialConsole() {
             FROM membership_revenue_shares WHERE booked_at >= date_trunc('year', now())`),
     attentionItems(),
     recentActivity(),
+    recentSignIns(),
   ])
   return {
     console: 'PRESIDENTIAL',
     title: 'Presidential Master Console',
     attention,
     recent,
+    signins,
     cards: [
       { label: 'Member companies', value: orgs.verified, note: '{count} waiting for approval', noteValues: { count: orgs.pending }, link: '/intranet/organizations' },
       { label: 'Membership revenue this year', value: revenue.total, format: 'eur', note: 'Paid memberships, before the 50/50 split', link: '/intranet/billing' },
@@ -76,7 +78,7 @@ async function presidentialConsole() {
 
 /** What the Super Admin should act on now. Only items with something waiting are returned. */
 async function attentionItems() {
-  const [kyc, approvals, visitors, mfa, privacy, sanctions, alerts] = await Promise.all([
+  const [kyc, approvals, visitors, mfa, privacy, sanctions, alerts, unusual] = await Promise.all([
     single("SELECT COUNT(*)::int AS total FROM organizations WHERE verification_status = 'PENDING'"),
     single("SELECT COUNT(*)::int AS total FROM workflows WHERE status = 'pending'"),
     single("SELECT COUNT(*)::int AS total FROM assistant_contact_requests WHERE status = 'OPEN'"),
@@ -90,6 +92,7 @@ async function attentionItems() {
     single("SELECT COUNT(*)::int AS total FROM governance_sanctions WHERE status = 'ACTIVE'"),
     single(`SELECT COUNT(*)::int AS total FROM audit_logs
             WHERE action IN ('VAULT_UNAUTHORIZED_ATTEMPT', 'WEBHOOK_SIGNATURE_REJECTED') AND created_at > now() - interval '7 days'`),
+    single("SELECT COUNT(*)::int AS total FROM login_events WHERE cardinality(flags) > 0 AND created_at > now() - interval '7 days'"),
   ])
   return [
     { key: 'kyc', count: kyc.total, label: 'Companies waiting for approval', action: 'Review now', link: '/intranet/organizations' },
@@ -98,6 +101,7 @@ async function attentionItems() {
     { key: 'mfa', count: mfa.total, label: 'Admin, HR or Finance accounts without two-step sign-in', action: 'See accounts', link: '/intranet/user-management' },
     { key: 'privacy', count: privacy.total, label: 'People who have not accepted the privacy policy yet', action: 'See accounts', link: '/intranet/user-management' },
     { key: 'sanctions', count: sanctions.total, label: 'Active Code of Ethics sanctions', action: 'View', link: '/intranet/ethics' },
+    { key: 'signins', count: unusual.total, label: 'Unusual sign-ins in the last 7 days', action: 'Open the login map', link: '/intranet/login-map', alert: true },
     { key: 'security', count: alerts.total, label: 'Blocked security attempts in the last 7 days', action: 'Check', link: '/intranet/audit-log', alert: true },
   ].filter((item) => item.count > 0)
 }
@@ -135,6 +139,19 @@ const ACTIVITY_LABELS = {
 }
 
 /** The latest business actions on the platform, for the Super Admin's home page. */
+/**
+ * The latest sign-ins, for the Super Admin's home page (client, 22 Dec 2026: Ernesto wants to see who signs in
+ * and from where, because people may pretend to be someone else). The place is approximate, from the IP address.
+ */
+async function recentSignIns() {
+  const { rows } = await query(
+    `SELECT e.event_id AS id, e.created_at, e.city, e.region, e.country_code, e.flags, u.name AS user_name, r.name AS role
+     FROM login_events e JOIN users u ON u.id = e.user_id JOIN roles r ON r.id = u.role_id
+     ORDER BY e.created_at DESC LIMIT 8`,
+  )
+  return rows
+}
+
 async function recentActivity() {
   const { rows } = await query(
     `SELECT a.id, a.action, a.entity, a.created_at, u.name AS user_name

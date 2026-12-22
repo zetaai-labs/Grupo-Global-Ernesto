@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import api from '../../../../../api/client'
 import { useT, dateLocale } from '../../../../../i18n'
 import StatTiles from './StatTiles'
+import { roleLabel } from '../../../../../utils/roles'
 import './PresidentialHome.css'
 
 const QUICK_ACTIONS = [
@@ -10,6 +11,20 @@ const QUICK_ACTIONS = [
   { label: 'Upload a document', path: '/intranet/cloud-folders', icon: '▤' },
   { label: 'Post an announcement', path: '/intranet/system-web-page', icon: '▣' },
 ]
+
+const FLAG_LABELS = { VPN: 'VPN', PROXY: 'Proxy', TOR: 'Tor', HOSTING: 'Data centre', NEW_COUNTRY: 'New country' }
+
+/** "ES" → "Spain" in the reader's language (the code itself if the browser cannot name it). */
+function countryName(code) {
+  if (!code) return ''
+  try {
+    return new Intl.DisplayNames([dateLocale()], { type: 'region' }).of(code) || code
+  } catch {
+    return code
+  }
+}
+
+const shortTime = (value) => new Date(value).toLocaleString(dateLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
 // The four numbers on the home page; the rest stay on their own screens.
 const MAIN_CARDS = ['Member companies', 'Membership revenue this year', 'Active projects', 'Investors in vault']
@@ -90,6 +105,30 @@ function PresidentialHome({ name }) {
         </div>
       </div>
 
+      {/* Who signed in and from where (client, 22 Dec 2026): people may pretend to be someone else. */}
+      <div className="feature-panel">
+        <div className="panel-heading">
+          <div><h3>{t('Recent sign-ins')}</h3></div>
+          <Link to="/intranet/login-map" className="ph-link">{t('Open the login map')} →</Link>
+        </div>
+        {data && !data.signins?.length && <p className="ph-muted">{t('No sign-ins yet.')}</p>}
+        <ul className="ph-recent ph-signins">
+          {data?.signins?.map((entry) => {
+            const place = [entry.city, countryName(entry.country_code)].filter(Boolean).join(', ')
+            const flags = (entry.flags || []).map((flag) => t(FLAG_LABELS[flag] || flag)).join(', ')
+            return (
+              <li key={entry.id} className={flags ? 'is-alert' : ''}>
+                <span>
+                  <strong>{entry.user_name}</strong> <em className="ph-role">({t(roleLabel(entry.role))})</em> · {place || <em>{t('Location unknown')}</em>}
+                  {flags && <b className="ph-flag">⚠ {flags}</b>}
+                </span>
+                <time dateTime={entry.created_at}>{shortTime(entry.created_at)}</time>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+
       <div className="feature-panel">
         <div className="panel-heading">
           <div><h3>{t('Recent activity')}</h3></div>
@@ -100,7 +139,7 @@ function PresidentialHome({ name }) {
           {data?.recent?.map((entry) => (
             <li key={entry.id}>
               <span><strong>{entry.user_name || t('System')}</strong> · {t(entry.label || entry.action)}</span>
-              <time dateTime={entry.created_at}>{new Date(entry.created_at).toLocaleString(dateLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</time>
+              <time dateTime={entry.created_at}>{shortTime(entry.created_at)}</time>
             </li>
           ))}
         </ul>
