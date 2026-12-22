@@ -43,6 +43,7 @@ COMPANY_PROFILE_DOWNLOADED|Perfil de empresa descargado|تنزيل ملف الش
 COMPANY_PROFILE_UPDATED|Perfil de empresa actualizado|تحديث ملف الشركة|Профиль компании обновлён|Profil d’entreprise modifié|कंपनी प्रोफ़ाइल अपडेट की गई
 COURSE_CREATED|Curso creado|إنشاء دورة|Курс создан|Formation créée|कोर्स बनाया गया
 COURSE_FAILED|Curso no superado|عدم اجتياز الدورة|Курс не сдан|Formation non réussie|कोर्स में असफल
+COURSE_OPENED_TO_EXTRANET|Curso abierto también en la Extranet|فتح الدورة على الشبكة الخارجية أيضًا|Курс открыт и в экстранете|Formation ouverte aussi sur l’Extranet|कोर्स एक्स्ट्रानेट पर भी खोला गया
 COURSE_PACKAGE_REMOVED|Paquete del curso eliminado|إزالة حزمة الدورة|Пакет курса удалён|Module de formation retiré|कोर्स पैकेज हटाया गया
 COURSE_PACKAGE_UPLOADED|Paquete del curso subido|رفع حزمة الدورة|Пакет курса загружен|Module de formation téléversé|कोर्स पैकेज अपलोड किया गया
 COURSE_PASSED|Curso superado|اجتياز الدورة|Курс сдан|Formation réussie|कोर्स उत्तीर्ण
@@ -131,6 +132,18 @@ PASSWORD_CHANGE_FAILED|Error al cambiar la contraseña|فشل تغيير كلم�
 PASSWORD_RESET_COMPLETED|Contraseña restablecida|إتمام إعادة تعيين كلمة المرور|Пароль сброшен|Mot de passe réinitialisé|पासवर्ड रीसेट पूरा हुआ
 PASSWORD_RESET_EMAIL_FAILED|Error al enviar el correo de contraseña|فشل إرسال بريد كلمة المرور|Письмо для сброса пароля не отправлено|Échec de l’e-mail de réinitialisation|पासवर्ड रीसेट ईमेल विफल
 PASSWORD_RESET_REQUESTED|Restablecimiento de contraseña solicitado|طلب إعادة تعيين كلمة المرور|Запрошен сброс пароля|Réinitialisation du mot de passe demandée|पासवर्ड रीसेट का अनुरोध
+PDF_DELETED|PDF eliminado|حذف ملف PDF|PDF удалён|PDF supprimé|PDF हटाई गई
+PDF_DOWNLOADED|PDF descargado|تنزيل ملف PDF|PDF скачан|PDF téléchargé|PDF डाउनलोड की गई
+PDF_DOWNLOAD_BLOCKED|Descarga de PDF protegido bloqueada|منع تنزيل ملف PDF محمي|Скачивание защищённого PDF заблокировано|Téléchargement d’un PDF protégé bloqué|सुरक्षित PDF का डाउनलोड रोका गया
+PDF_REPLACED|Archivo PDF reemplazado|استبدال ملف PDF|Файл PDF заменён|Fichier PDF remplacé|PDF फ़ाइल बदली गई
+PDF_SECTION_ACCESS_SET|Acceso a sección de PDF cambiado|تغيير الوصول إلى قسم PDF|Изменён доступ к разделу PDF|Accès à une section PDF modifié|PDF अनुभाग की पहुँच बदली गई
+PDF_SECTION_CREATED|Sección de PDF creada|إنشاء قسم PDF|Создан раздел PDF|Section PDF créée|PDF अनुभाग बनाया गया
+PDF_SECTION_DELETED|Sección de PDF eliminada|حذف قسم PDF|Удалён раздел PDF|Section PDF supprimée|PDF अनुभाग हटाया गया
+PDF_SECTION_UPDATED|Sección de PDF modificada|تعديل قسم PDF|Изменён раздел PDF|Section PDF modifiée|PDF अनुभाग बदला गया
+PDF_UPDATED|PDF renombrado o movido|إعادة تسمية ملف PDF أو نقله|PDF переименован или перемещён|PDF renommé ou déplacé|PDF का नाम बदला या ले जाई गई
+PDF_UPLOADED|PDF subido|رفع ملف PDF|PDF загружен|PDF importé|PDF अपलोड की गई
+PDF_VIEWED|PDF abierto|فتح ملف PDF|PDF открыт|PDF ouvert|PDF खोली गई
+PDF_WATERMARK_SKIPPED|PDF protegido abierto sin marca de agua|فتح ملف PDF محمي دون علامة مائية|Защищённый PDF открыт без водяного знака|PDF protégé ouvert sans filigrane|सुरक्षित PDF बिना वॉटरमार्क खोली गई
 PRIVACY_ACCEPTED|Política de privacidad aceptada|قبول سياسة الخصوصية|Политика конфиденциальности принята|Politique de confidentialité acceptée|गोपनीयता नीति स्वीकार की गई
 PRIVACY_WITHDRAWN|Consentimiento de privacidad retirado|سحب الموافقة على الخصوصية|Согласие на обработку отозвано|Consentement de confidentialité retiré|गोपनीयता सहमति वापस ली गई
 PROFILE_PHOTO_REMOVED|Foto de perfil quitada|إزالة صورة الملف الشخصي|Фото профиля удалено|Photo de profil retirée|प्रोफ़ाइल फ़ोटो हटाई गई

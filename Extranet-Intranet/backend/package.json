@@ -15,7 +15,8 @@
     "db:seed": "node database/seeds/development.seed.js",
     "admin:create": "node database/scripts/create-admin.js",
     "test": "node --test",
-    "prospects:import": "node database/scripts/import-prospects.js"
+    "prospects:import": "node database/scripts/import-prospects.js",
+    "courses:bilateral": "node database/scripts/import-bilateral-course.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

@@ -3,11 +3,13 @@ import CoursePlayer from './CoursePlayer'
 import api from '../../../../../api/client'
 import { useT, dateLocale } from '../../../../../i18n'
 import './Courses.css'
+// Grupo Global Plataforma Bilateral logo, from the cover of Ernesto's course (21 Dec 2026).
+import logo from './grupo-global-logo.jpg'
 import { translateServer } from '../../../../../i18n/serverMessages'
 import { noticeClass, ok } from '../../../../../utils/notice'
 
 const TYPE_LABELS = { EVENT: 'Event', COMPLIANCE_COURSE: 'Compliance course', TECHNICAL_WORKSHOP: 'Technical workshop' }
-const TIER_LABELS = { ALL_EMPLOYEES: 'All employees', DELEGATES_ONLY: 'Delegates only', EXECUTIVES: 'Executives' }
+const TIER_LABELS = { ALL_EMPLOYEES: 'All employees', DELEGATES_ONLY: 'Delegates only', EXECUTIVES: 'Executives', EVERYONE: 'Everyone (Intranet + Extranet)' }
 const STATUS_LABELS = { ENROLLED: 'Enrolled', FAILED: 'Not passed yet', COMPLETED: 'Completed' }
 const PACKAGE_LABELS = { SCORM_12: 'SCORM 1.2', SCORM_2004: 'SCORM 2004', XAPI: 'xAPI (Tin Can)' }
 const PROGRESS_LABELS = { 'not attempted': 'Not started', incomplete: 'In progress', unknown: 'In progress', browsed: 'Viewed', completed: 'Completed', passed: 'Passed', failed: 'Not passed yet' }
@@ -207,8 +209,9 @@ function Courses() {
         <div className="crs-list">
           {courses.map((item) => (
             <button type="button" key={item.item_id} className={`crs-card ${course?.item_id === item.item_id ? 'selected' : ''}`} onClick={() => open(item.item_id)}>
+              <img className="crs-card-logo" src={logo} alt="" aria-hidden="true" />
               <span className={`crs-type crs-type-${item.module_type.toLowerCase()}`}>{t(TYPE_LABELS[item.module_type])}</span>
-              <strong>{item.title}</strong>
+              <strong dir="auto">{item.title}</strong>
               <small>{t(TIER_LABELS[item.access_tier])}{item.starts_at ? ` · ${new Date(item.starts_at).toLocaleDateString(dateLocale())}` : ''}{item.questions ? ` · ${item.questions} ${t('questions')}` : ''}</small>
               {item.status && <span className={`crs-status crs-status-${item.status.toLowerCase()}`}>{t(STATUS_LABELS[item.status])}{item.best_score !== null ? ` · ${item.best_score}%` : ''}</span>}
             </button>
@@ -218,15 +221,16 @@ function Courses() {
 
         {course && (
           <article className="feature-panel crs-detail">
-            <header><h2>{course.title}</h2><button type="button" onClick={() => setCourse(null)} aria-label={t('Close')}>✕</button></header>
-            {course.description && <p>{course.description}</p>}
+            <img className="crs-cover" src={logo} alt="Grupo Global Plataforma Bilateral" />
+            <header><h2 dir="auto">{course.title}</h2><button type="button" onClick={() => setCourse(null)} aria-label={t('Close')}>✕</button></header>
+            {course.description && <p dir="auto">{course.description}</p>}
             {!course.enrollment && <button type="button" className="primary-action crs-enrol" onClick={enroll}>{course.module_type === 'EVENT' ? t('Register') : t('Enrol')}</button>}
 
             {course.package && (
               <section className="crs-package">
                 <div>
                   <span className="crs-type">{t('Interactive course')} · {PACKAGE_LABELS[course.package.standard]}</span>
-                  <strong>{course.package.title || course.title}</strong>
+                  <strong dir="auto">{course.package.title || course.title}</strong>
                   <small>
                     {t(PROGRESS_LABELS[course.package.lesson_status] || 'Not started')}
                     {course.package.score !== null && course.package.score !== undefined ? ` · ${course.package.score}%` : ''}
@@ -256,7 +260,8 @@ function Courses() {
             )}
 
             {course.lessons.map((lesson, index) => (
-              <section key={index} className="crs-lesson"><h3>{lesson.title}</h3><p>{lesson.body}</p></section>
+              // dir="auto": an Arabic course reads right to left, whatever the screen language.
+              <section key={index} className="crs-lesson" dir="auto"><h3 dir="auto">{lesson.title}</h3><p dir="auto">{lesson.body}</p></section>
             ))}
 
             {course.quiz.length > 0 && course.enrollment?.status !== 'COMPLETED' && !result?.passed && (
@@ -264,9 +269,9 @@ function Courses() {
                 <h3>{t('Assessment')} · {t('pass mark')} {course.pass_mark}%</h3>
                 {course.quiz.map((item) => (
                   <fieldset key={item.index}>
-                    <legend>{item.index + 1}. {item.question}</legend>
+                    <legend dir="auto">{item.index + 1}. {item.question}</legend>
                     {item.options.map((option, optionIndex) => (
-                      <label key={optionIndex}>
+                      <label key={optionIndex} dir="auto">
                         <input type="radio" name={`q-${item.index}`} checked={answers[item.index] === optionIndex} onChange={() => setAnswers({ ...answers, [item.index]: optionIndex })} />
                         {option}
                       </label>

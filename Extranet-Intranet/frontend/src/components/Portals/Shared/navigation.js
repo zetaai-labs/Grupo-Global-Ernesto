@@ -20,6 +20,7 @@ const intranet = [
     label: 'DOCUMENTS',
     items: [
       { name: 'Cloud Folders', path: '/intranet/cloud-folders', main: true, icon: '▤', description: 'Company folders and files with permissions.' },
+      { name: 'PDF Library', path: '/intranet/pdf-library', main: true, icon: '📄', description: 'Open and read company PDFs here, without downloading them.' },
       { name: 'Linked Folder', path: '/intranet/linked-folder', icon: '⇄', description: 'Your folder linked to the company storage.' },
       { name: 'MetaLinks', path: '/intranet/metalinks', icon: '↗', description: 'Secure links to share files outside the company.' },
       { name: 'Web Received Files', path: '/intranet/web-received-files', icon: '⇩', description: 'Files sent to us through the website.' },
@@ -104,7 +105,7 @@ const extranet = [
       { name: 'Project Updates', path: '/extranet/project-updates', icon: '◷', description: 'News about your projects.' },
       { name: 'Resources', path: '/extranet/resources', icon: '▣', description: 'Guides and useful documents.' },
       { name: 'Ethics & Compliance', path: '/extranet/ethics', icon: '⚖', description: 'Code of Ethics and reports.' },
-      { name: 'Required Training', path: '/extranet/courses', icon: '🎓', description: 'Courses you need to complete.' },
+      { name: 'Training & courses', path: '/extranet/courses', icon: '🎓', description: 'Grupo Global courses for members, and any course you must complete.' },
       { name: 'Privacy (GDPR)', path: '/extranet/privacy', icon: '⛨', sidebar: false, description: 'Your data and privacy requests.' },
       { name: 'Security', path: '/extranet/security', icon: '✓', sidebar: false, description: 'Two-step sign-in and security keys.' },
     ],

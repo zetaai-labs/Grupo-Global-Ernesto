@@ -3,17 +3,19 @@ import { z } from 'zod'
 import { query } from '../config/database.js'
 import { writeAudit } from '../services/audit.js'
 import { notifyRoles } from '../services/notification.service.js'
-import { STAFF_ROLES } from '../config/roles.js'
+import { EXTERNAL_ROLES, STAFF_ROLES } from '../config/roles.js'
 import { resolveRemediation } from './governance.controller.js'
 
 /** Courses & events (Schema Document §4.7, Technical Spec §1.2 Module 4). */
 
 const MODULE_TYPES = ['EVENT', 'COMPLIANCE_COURSE', 'TECHNICAL_WORKSHOP']
-const ACCESS_TIERS = ['ALL_EMPLOYEES', 'DELEGATES_ONLY', 'EXECUTIVES']
+const ACCESS_TIERS = ['ALL_EMPLOYEES', 'DELEGATES_ONLY', 'EXECUTIVES', 'EVERYONE']
 const TIER_ROLES = {
   ALL_EMPLOYEES: STAFF_ROLES,
   DELEGATES_ONLY: ['admin', 'manager', 'employee'],
   EXECUTIVES: ['admin', 'tech_admin', 'hr', 'finance', 'manager'],
+  // Staff on the Intranet and members on the Extranet (client, 21 Dec 2026).
+  EVERYONE: [...STAFF_ROLES, ...EXTERNAL_ROLES],
 }
 const COURSE_AUTHORS = ['admin', 'hr']
 
@@ -77,6 +79,19 @@ async function loadCourse(req, res) {
 
 export { loadCourse, COURSE_AUTHORS }
 
+/**
+ * Tells everyone in the course's audience that it exists. Staff are sent to the Intranet's course page
+ * and members to the Extranet's, since each portal opens its own.
+ */
+export async function announceCourse({ module_type: type, title, access_tier: tier }, actorId = null) {
+  const roles = TIER_ROLES[tier] || []
+  const payload = { type: 'course', title: `New ${type === 'EVENT' ? 'event' : 'course'}: ${title}` }
+  const staff = roles.filter((role) => STAFF_ROLES.includes(role))
+  const members = roles.filter((role) => EXTERNAL_ROLES.includes(role))
+  if (staff.length) await notifyRoles(staff, { ...payload, link: '/intranet/courses' }, actorId)
+  if (members.length) await notifyRoles(members, { ...payload, link: '/extranet/courses' }, actorId)
+}
+
 export async function getCourse(req, res) {
   const course = await loadCourse(req, res)
   if (!course) return undefined
@@ -93,7 +108,7 @@ export async function getCourse(req, res) {
   return res.json({ data: { ...rest, quiz: publicQuiz(quiz), enrollment: enrollment.rows[0] || null, package: pkg.rows[0] || null, can_author: COURSE_AUTHORS.includes(req.user.role) } })
 }
 
-const courseSchema = z.object({
+export const courseSchema = z.object({
   module_type: z.enum(MODULE_TYPES),
   title: z.string().trim().min(3).max(255),
   description: z.string().trim().max(5000).optional().nullable(),
@@ -121,7 +136,7 @@ export async function createCourse(req, res) {
       [data.module_type, data.title, data.description || null, data.access_tier, data.pass_mark, data.starts_at || null,
         JSON.stringify(data.lessons), JSON.stringify(data.quiz), req.user.sub],
     )
-    await notifyRoles(TIER_ROLES[data.access_tier], { type: 'course', title: `New ${data.module_type === 'EVENT' ? 'event' : 'course'}: ${data.title}`, link: '/intranet/courses' }, req.user.sub)
+    await announceCourse(data, req.user.sub)
     await writeAudit(req.user.sub, 'COURSE_CREATED', 'community_events_courses', rows[0].item_id)
     return res.status(201).json({ data: rows[0] })
   } catch (error) {

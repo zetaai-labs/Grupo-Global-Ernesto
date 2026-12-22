@@ -17,14 +17,14 @@ export async function watermarkPdf(bytes, details) {
   }
 }
 
-async function stamp(bytes, { name, email, at = new Date() }) {
+async function stamp(bytes, { name, email, at = new Date(), action = 'Downloaded', who: fallbackName = 'Investor', producer = 'Grupo Global Investor Vault' }) {
   const pdf = await PDFDocument.load(bytes)
   if (pdf.getPageCount() === 0) return null
   const font = await pdf.embedFont(StandardFonts.Helvetica)
   const date = at.toISOString().slice(0, 16).replace('T', ' ')
-  const who = safeText(`${name || 'Investor'} · ${email || ''}`)
+  const who = safeText(`${name || fallbackName} · ${email || ''}`)
   const diagonal = safeText(`CONFIDENTIAL · ${who} · ${date} UTC`)
-  const footer = safeText(`Grupo Global · Confidential copy for ${who} · Downloaded ${date} UTC · Do not share`)
+  const footer = safeText(`Grupo Global · Confidential copy for ${who} · ${action} ${date} UTC · Do not share`)
 
   for (const page of pdf.getPages()) {
     const { width, height } = page.getSize()
@@ -40,7 +40,7 @@ async function stamp(bytes, { name, email, at = new Date() }) {
     })
     page.drawText(footer, { x: 20, y: 12, size: 7, font, color: rgb(0.45, 0.45, 0.45), opacity: 0.8 })
   }
-  pdf.setProducer('Grupo Global Investor Vault')
+  pdf.setProducer(producer)
   return Buffer.from(await pdf.save())
 }
 

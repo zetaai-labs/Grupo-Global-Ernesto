@@ -9,5 +9,7 @@ import { intranetAccessHi } from './intranetaccess'
 import { registerPopupHi } from './registerpopup'
 import { qaFixesHi } from './qafixes'
 import { prospectFollowUpHi } from './prospectfollowup'
+import { pdfLibraryHi } from './pdflibrary'
+import { courseAccessHi } from './courseaccess'
 
-export default { ...qaFixesHi, ...hi1, ...hi2, ...hi3, ...hi4, ...meetingHi, ...accessHi, ...intranetAccessHi, ...registerPopupHi, ...prospectFollowUpHi }
+export default { ...courseAccessHi, ...pdfLibraryHi, ...qaFixesHi, ...hi1, ...hi2, ...hi3, ...hi4, ...meetingHi, ...accessHi, ...intranetAccessHi, ...registerPopupHi, ...prospectFollowUpHi }

@@ -30,7 +30,7 @@ const pageNames = {
   'investor-vault': 'Investor Vault',
   gatsbie: 'Grupo Global Gatsbie',
   ethics: 'Ethics & Compliance',
-  courses: 'Required Training',
+  courses: 'Training & courses',
   privacy: 'Privacy (GDPR)',
   security: 'Security',
   billing: 'Billing',

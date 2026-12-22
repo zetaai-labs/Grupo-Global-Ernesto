@@ -95,6 +95,7 @@ const CloudFolders = page(() => import('./components/Portals/Intranet/Features/C
 const LinkedFolder = page(() => import('./components/Portals/Intranet/Features/LinkedFolder/LinkedFolder.jsx'))
 const MetaLinks = page(() => import('./components/Portals/Intranet/Features/MetaLinks/MetaLinks.jsx'))
 const WebReceivedFiles = page(() => import('./components/Portals/Intranet/Features/WebReceivedFiles/WebReceivedFiles.jsx'))
+const PdfLibrary = page(() => import('./components/Portals/Intranet/Features/PdfLibrary/PdfLibrary.jsx'))
 const AutoFlow = page(() => import('./components/Portals/Intranet/Features/AutoFlow/AutoFlow.jsx'))
 const Calendar = page(() => import('./components/Portals/Intranet/Features/Calendar/Calendar.jsx'))
 const RecycleBin = page(() => import('./components/Portals/Intranet/Features/RecycleBin/RecycleBin.jsx'))
@@ -158,6 +159,7 @@ const router = createBrowserRouter(
         <Route path="linked-folder" element={<LinkedFolder />} />
         <Route path="metalinks" element={<MetaLinks />} />
         <Route path="web-received-files" element={<WebReceivedFiles />} />
+        <Route path="pdf-library" element={<PdfLibrary />} />
         <Route path="autoflow" element={<AutoFlow />} />
         <Route path="calendar" element={<Calendar />} />
         <Route path="recycle-bin" element={<RecycleBin />} />

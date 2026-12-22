@@ -18,6 +18,7 @@ const pageNames = {
   'linked-folder': 'Linked Folder',
   metalinks: 'MetaLinks',
   'web-received-files': 'Web Received Files',
+  'pdf-library': 'PDF Library',
   autoflow: 'AutoFlow',
   backups: 'Backups',
   'recycle-bin': 'Recycle Bin',

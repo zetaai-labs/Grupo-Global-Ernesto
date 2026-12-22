@@ -117,6 +117,31 @@
   cursor: pointer;
 }
 
+/* The Grupo Global logo on every course card, at the end of the reading direction. */
+.crs-card {
+  position: relative;
+  padding-inline-end: 72px;
+}
+
+.crs-card-logo {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+/* The logo as the course's cover, above its title. */
+.crs-cover {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  justify-self: center;
+  border-radius: 12px;
+}
+
 .crs-card.selected {
   border-color: var(--purple);
   box-shadow: 0 0 0 1px var(--purple);

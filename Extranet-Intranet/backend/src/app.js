@@ -32,6 +32,7 @@ import privacyRoutes from './routes/privacy.routes.js'
 import courseRoutes, { publicCertificateRoutes, courseContentRoutes } from './routes/courses.routes.js'
 import governanceRoutes from './routes/governance.routes.js'
 import vaultRoutes from './routes/vault.routes.js'
+import pdfLibraryRoutes from './routes/pdfLibrary.routes.js'
 import gasbitRoutes from './routes/gasbit.routes.js'
 import projectRoutes from './routes/projects.routes.js'
 import videoRoutes, { publicMeetingRoutes } from './routes/video.routes.js'
@@ -135,6 +136,7 @@ export function createApp() {
   app.use('/api/emails', authenticate, requireIntranet, emailRoutes)
   app.use('/api/dashboard', authenticate, requireIntranet, dashboardRoutes)
   app.use('/api/received-files', authenticate, requireIntranet, receivedRoutes)
+  app.use('/api/pdf-library', authenticate, requireIntranet, pdfLibraryRoutes)
   app.use('/api/external-shares', authenticate, externalShareRoutes)
 
   app.use('/api/chat', authenticate, chatRoutes)
