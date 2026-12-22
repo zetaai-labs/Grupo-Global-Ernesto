@@ -47,6 +47,7 @@ import { PROVISIONING_ROLES } from './controllers/provisioning.controller.js'
 import importRoutes from './imports/routes.js'
 import { COMMERCIAL_READ_ROLES, COMMERCIAL_CUSTOMER_ROLES } from './config/roles.js'
 import { cloudflareEdge } from './middleware/cloudflare.js'
+import { frontendProxyClient } from './middleware/frontendProxy.js'
 import { authenticate } from './middleware/authenticate.js'
 import { requireIntranet, requireRole, requireSystemAdmin } from './middleware/authorize.js'
 import { databaseCheck, errorHandler, requestMonitor, systemHealth } from './monitoring/monitor.js'
@@ -86,6 +87,8 @@ export function createApp() {
   }))
 
   app.use(cloudflareEdge)
+  // Two services (Render): the frontend's nginx passes on the visitor's address with a shared secret.
+  app.use(frontendProxyClient)
 
   // Public navigation for the WordPress site: its own origin check, so it sits before the app-wide CORS rule.
   app.get('/api/public/nav.js', navScript)
