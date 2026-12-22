@@ -99,11 +99,13 @@ export async function isMeetingHost(user, room) {
 }
 
 /** Cleans what a participant reports about their own microphone, camera, hand and captions. */
-export function cleanState(input = {}, current = {}) {
+export function cleanState(input = {}, current = {}, { canRecord = false } = {}) {
   const next = { ...current }
   for (const key of ['muted', 'cameraOff', 'sharing', 'captions']) {
     if (typeof input[key] === 'boolean') next[key] = input[key]
   }
+  // Only staff may record; everyone in the call sees who is recording.
+  next.recording = canRecord && typeof input.recording === 'boolean' ? input.recording : Boolean(canRecord && current.recording)
   return next
 }
 

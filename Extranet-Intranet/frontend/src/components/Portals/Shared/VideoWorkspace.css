@@ -544,3 +544,43 @@
 .meet-guest-signin { font-size: 13px; color: var(--tc-fg-64748b, #64748b); }
 .meet-guest-signin a { color: #1d4ed8; font-weight: 600; }
 a.meet-secondary { display: inline-block; text-decoration: none; text-align: center; }
+
+/* Shown to everyone in the call while someone records it. */
+.meet-recording {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 24px);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(127, 29, 29, 0.92);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.meet-recording-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ef4444;
+  animation: meet-rec-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes meet-rec-pulse {
+  50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meet-recording-dot { animation: none; }
+}

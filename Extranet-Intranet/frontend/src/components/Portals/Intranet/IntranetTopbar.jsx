@@ -19,6 +19,7 @@ const pageNames = {
   metalinks: 'MetaLinks',
   'web-received-files': 'Web Received Files',
   'pdf-library': 'PDF Library',
+  recordings: 'Meeting recordings',
   autoflow: 'AutoFlow',
   backups: 'Backups',
   'recycle-bin': 'Recycle Bin',

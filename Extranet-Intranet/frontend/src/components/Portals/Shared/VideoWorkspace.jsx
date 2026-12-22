@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { io } from 'socket.io-client'
 import {
-  Captions, CaptionsOff, EllipsisVertical, Hand, Info, Maximize, MessageSquare, Mic, MicOff, PhoneOff,
+  Captions, CaptionsOff, CircleDot, EllipsisVertical, Hand, Info, Maximize, MessageSquare, Mic, MicOff, PhoneOff,
   PictureInPicture2, ScreenShare, ScreenShareOff, Settings, Smile, Users, Video, VideoOff,
 } from 'lucide-react'
 import api from '../../../api/client'
@@ -13,6 +13,7 @@ import { translateServer } from '../../../i18n/serverMessages'
 import MeetingTile from './meeting/MeetingTile'
 import MeetingPanel, { DeviceSettings } from './meeting/MeetingPanel'
 import { captionSupport, installCaptions, useCaptions, useElapsed } from './meeting/hooks'
+import { recordingSupported, useMeetingRecorder } from './meeting/useMeetingRecorder'
 import './VideoWorkspace.css'
 import { noticeClass, ok } from '../../../utils/notice'
 
@@ -28,6 +29,7 @@ const ICE_SERVERS = [
     : []),
 ]
 const REACTIONS = ['👍', '❤️', '😂', '😮', '👏', '🎉', '🤔', '🙏']
+const STAFF_ROLES = ['admin', 'tech_admin', 'hr', 'finance', 'manager', 'employee']
 const END_MESSAGES = {
   left: 'You left the meeting.',
   removed: 'An organiser removed you from the meeting.',
@@ -81,6 +83,30 @@ function gridClass(count) {
  * the LiveKit SFU when the server provides a session, otherwise WebRTC mesh for up to 8 people.
  * The room comes from ?room= (calendar meeting links) or defaults to the portal's open room.
  */
+/** The video tiles of the call: me first, then everyone else (also used by the recorder). */
+function buildTiles({ mode, screenStream, localStream, camOn, micOn, myName, mine, peers, roster }) {
+  const personFor = (tileId) => (mode === 'sfu'
+    ? roster.find((person) => person.uuid === tileId.split(':')[0])
+    : roster.find((person) => person.id === tileId)) || {}
+  return [
+    {
+      id: 'me', name: myName, local: true, person: mine, muted: !micOn,
+      stream: mode === 'mesh' && screenStream ? screenStream : localStream,
+      cameraOff: !camOn && !(mode === 'mesh' && screenStream), screen: Boolean(mode === 'mesh' && screenStream),
+    },
+    ...(mode === 'sfu' && screenStream ? [{ id: 'me:screen', name: myName, local: true, person: {}, stream: screenStream, screen: true }] : []),
+    ...peers.map((peer) => {
+      const person = personFor(peer.id)
+      const screen = peer.id.endsWith(':screen') || (mode === 'mesh' && Boolean(person.sharing))
+      const own = !peer.id.endsWith(':screen')
+      return {
+        id: peer.id, name: person.name || peer.name, stream: peer.stream, screen,
+        person: own ? person : {}, muted: own && Boolean(person.muted), cameraOff: own && !screen && Boolean(person.cameraOff),
+      }
+    }),
+  ]
+}
+
 function VideoWorkspace({ portal = 'intranet', guestRoom = '' }) {
   // Guest mode: someone without an account opened a meeting link (/meet/<room>).
   const guestMode = Boolean(guestRoom)
@@ -692,6 +718,46 @@ function VideoWorkspace({ portal = 'intranet', guestRoom = '' }) {
     return () => clearInterval(timer)
   }, [captionsOn])
 
+  // ----- Recording: staff only; everyone in the call sees the red "Recording" sign -----
+  const recordSourcesRef = useRef({ tiles: [], audio: [] })
+  const recordMetaRef = useRef({ room })
+  const participantsRef = useRef(new Set())
+  const recorder = useMeetingRecorder(recordSourcesRef, recordMetaRef)
+  const { recording, stop: stopRecording, result: recordResult } = recorder
+  const canRecord = !guestMode && STAFF_ROLES.includes(getUser()?.role) && recordingSupported()
+  useEffect(() => {
+    recordSourcesRef.current = {
+      tiles: buildTiles({ mode, screenStream, localStream, camOn, micOn, myName, mine, peers, roster }),
+      audio: [streamRef.current, ...peers.map((peer) => peer.stream)].filter(Boolean),
+    }
+    if (recording) roster.forEach((person) => participantsRef.current.add(person.name))
+    recordMetaRef.current = {
+      room,
+      title: room !== defaultRoom ? `${t('Scheduled meeting')} · ${room}` : portal === 'intranet' ? t('Internal Meeting Room') : t('Partner Meeting Room'),
+      participants: [...participantsRef.current],
+    }
+  })
+  // Leaving the call stops the recording and saves it.
+  useEffect(() => {
+    if (stage !== 'call' && recording) stopRecording()
+  }, [stage, recording, stopRecording])
+  useEffect(() => {
+    if (recordResult) setNotice(recordResult.ok ? ok(recordResult.message) : recordResult.message)
+  }, [recordResult])
+  const toggleRecording = async () => {
+    setMenu(null)
+    if (recording) {
+      stopRecording()
+      sendState({ recording: false })
+      return
+    }
+    if (!window.confirm(t('Start recording? Everyone in the meeting will see that it is being recorded, and all staff can watch it in Meeting recordings.'))) return
+    participantsRef.current = new Set(roster.map((person) => person.name))
+    if (await recorder.start()) sendState({ recording: true })
+    else setNotice('This browser cannot record meetings. Use Chrome, Edge or Firefox on a computer.')
+  }
+  const recordingNames = roster.filter((person) => person.recording).map((person) => (person.id === me ? t('You') : person.name))
+
   // ----- Organiser controls -----
   const answerKnock = (id, letIn) => {
     socketRef.current?.emit('meet:answer', { target: id, admit: letIn })
@@ -791,7 +857,12 @@ function VideoWorkspace({ portal = 'intranet', guestRoom = '' }) {
       <span className="communication-status">{stage === 'call' ? `● ${t('In meeting')} · ${roster.length || 1}` : t('○ Not connected')}</span>
     </header>
   )
-  const noticeLine = notice && <div className={noticeClass(notice)} role="status">{translateServer(notice)}</div>
+  const noticeLine = (notice || recorder.saving) && (
+    <>
+      {notice && <div className={noticeClass(notice)} role="status">{translateServer(notice)}</div>}
+      {recorder.saving && <div className="cloud-notice is-ok" role="status">{t('Saving the recording… {percent}%', { percent: recorder.progress })}</div>}
+    </>
+  )
 
   // ----- Guests with a wrong or old link -----
   if (guestMode && meetingInfo?.invalid) {
@@ -878,26 +949,7 @@ function VideoWorkspace({ portal = 'intranet', guestRoom = '' }) {
   }
 
   // ----- In the call -----
-  const personFor = (tileId) => (mode === 'sfu'
-    ? roster.find((person) => person.uuid === tileId.split(':')[0])
-    : roster.find((person) => person.id === tileId)) || {}
-  const tiles = [
-    {
-      id: 'me', name: myName, local: true, person: mine, muted: !micOn,
-      stream: mode === 'mesh' && screenStream ? screenStream : localStream,
-      cameraOff: !camOn && !(mode === 'mesh' && screenStream), screen: Boolean(mode === 'mesh' && screenStream),
-    },
-    ...(mode === 'sfu' && screenStream ? [{ id: 'me:screen', name: myName, local: true, person: {}, stream: screenStream, screen: true }] : []),
-    ...peers.map((peer) => {
-      const person = personFor(peer.id)
-      const screen = peer.id.endsWith(':screen') || (mode === 'mesh' && Boolean(person.sharing))
-      const own = !peer.id.endsWith(':screen')
-      return {
-        id: peer.id, name: person.name || peer.name, stream: peer.stream, screen,
-        person: own ? person : {}, muted: own && Boolean(person.muted), cameraOff: own && !screen && Boolean(person.cameraOff),
-      }
-    }),
-  ]
+  const tiles = buildTiles({ mode, screenStream, localStream, camOn, micOn, myName, mine, peers, roster })
   const spotlight = tiles.some((tile) => tile.id === pinned) ? pinned : tiles.find((tile) => tile.screen && !tile.local)?.id
   const hostActionsFor = (tile) => {
     if (!host || tile.local || !tile.person.id) return null
@@ -928,6 +980,12 @@ function VideoWorkspace({ portal = 'intranet', guestRoom = '' }) {
               <div className={`meet-grid ${gridClass(tiles.length)}`}>{tiles.map((tile) => renderTile(tile))}</div>
             )}
 
+            {recordingNames.length > 0 && (
+              <div className="meet-recording" role="status">
+                <span className="meet-recording-dot" aria-hidden="true" />
+                {t('Recording')} · {recordingNames.join(', ')}
+              </div>
+            )}
             {reactions.length > 0 && (
               <div className="meet-reactions" aria-live="polite">
                 {reactions.map((reaction) => (
@@ -975,6 +1033,9 @@ function VideoWorkspace({ portal = 'intranet', guestRoom = '' }) {
               )}
             </span>
             <RoundButton label={screenStream ? t('Stop presenting') : t('Present now')} onClick={toggleShare} icon={screenStream ? <ScreenShareOff size={20} /> : <ScreenShare size={20} />} active={Boolean(screenStream)} />
+            {canRecord && (
+              <RoundButton label={recording ? t('Stop recording') : t('Record meeting')} onClick={toggleRecording} icon={<CircleDot size={20} />} danger={recording} disabled={recorder.saving} />
+            )}
             <span className="meet-menu-wrap">
               <RoundButton label={t('More options')} onClick={() => setMenu(menu === 'more' ? null : 'more')} icon={<EllipsisVertical size={20} />} active={menu === 'more'} />
               {menu === 'more' && (

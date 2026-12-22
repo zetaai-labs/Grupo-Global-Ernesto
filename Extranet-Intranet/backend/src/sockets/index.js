@@ -11,6 +11,7 @@ import {
   isMeetingHost, readGuestPass, removeFromMeeting, startedAt,
 } from '../services/meetings.js'
 import { writeAudit } from '../services/audit.js'
+import { isStaff } from '../config/roles.js'
 
 const MAX_PARTICIPANTS = 8
 
@@ -48,7 +49,7 @@ export function registerSockets(io) {
       // Same rule as the API: no live chat or calls before the privacy policy is accepted.
       if (consentRequired(rows[0].role, rows[0].privacy_version)) return next(new Error('Unauthorized'))
 
-      socket.user = { ...claims, name: rows[0].name }
+      socket.user = { ...claims, name: rows[0].name, role: rows[0].role }
       socket.data.name = rows[0].name
       socket.data.uuid = rows[0].uuid
       return next()
@@ -151,7 +152,7 @@ export function registerSockets(io) {
         socket.data.knocking = null
         socket.data.videoRoom = name
         socket.data.host = await isMeetingHost(socket.user, name)
-        socket.data.meet = { ...cleanState(options.state, { muted: false, cameraOff: false, sharing: false, captions: false }), hand: null }
+        socket.data.meet = { ...cleanState({ ...options.state, recording: false }, { muted: false, cameraOff: false, sharing: false, captions: false }), hand: null }
         socket.join(`video:${name}`)
         socket.to(`video:${name}`).emit('video:peer-joined', { id: socket.id, name: socket.user.name })
         await sendRoster(name)
@@ -181,7 +182,7 @@ export function registerSockets(io) {
     // Microphone / camera / screen / captions state, shown to everyone in the people list.
     socket.on('meet:state', async (input) => {
       if (!room()) return
-      socket.data.meet = { ...cleanState(input, socket.data.meet), hand: socket.data.meet?.hand ?? null }
+      socket.data.meet = { ...cleanState(input, socket.data.meet, { canRecord: isStaff(socket.user.role) }), hand: socket.data.meet?.hand ?? null }
       await sendRoster(room())
     })
 

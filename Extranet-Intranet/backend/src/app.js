@@ -33,6 +33,8 @@ import courseRoutes, { publicCertificateRoutes, courseContentRoutes } from './ro
 import governanceRoutes from './routes/governance.routes.js'
 import vaultRoutes from './routes/vault.routes.js'
 import pdfLibraryRoutes from './routes/pdfLibrary.routes.js'
+import meetingRecordingRoutes from './routes/meetingRecordings.routes.js'
+import { playRecording } from './controllers/meetingRecordings.controller.js'
 import gasbitRoutes from './routes/gasbit.routes.js'
 import projectRoutes from './routes/projects.routes.js'
 import videoRoutes, { publicMeetingRoutes } from './routes/video.routes.js'
@@ -140,6 +142,9 @@ export function createApp() {
   app.use('/api/dashboard', authenticate, requireIntranet, dashboardRoutes)
   app.use('/api/received-files', authenticate, requireIntranet, receivedRoutes)
   app.use('/api/pdf-library', authenticate, requireIntranet, pdfLibraryRoutes)
+  // The video player cannot send the login header: playback uses a signed, short-lived link.
+  app.get('/api/meeting-recordings/play/:token', playRecording)
+  app.use('/api/meeting-recordings', authenticate, requireIntranet, meetingRecordingRoutes)
   app.use('/api/external-shares', authenticate, externalShareRoutes)
 
   app.use('/api/chat', authenticate, chatRoutes)

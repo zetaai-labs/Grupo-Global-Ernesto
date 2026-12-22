@@ -109,6 +109,9 @@ LOGOUT|Sesión cerrada|تسجيل الخروج|Выход|Déconnexion|साइ
 LOGOUT_EVERYWHERE|Sesión cerrada en todos los dispositivos|تسجيل الخروج من كل الأجهزة|Выход на всех устройствах|Déconnexion de tous les appareils|सभी डिवाइस से साइन आउट
 MEETING_GUEST_ADMITTED|Invitado admitido en la reunión|قبول ضيف في الاجتماع|Гость допущен на встречу|Invité admis à la réunion|मीटिंग में अतिथि को प्रवेश दिया गया
 MEETING_MEMBER_ADMITTED|Miembro admitido en la reunión|قبول عضو في الاجتماع|Участник допущен на встречу|Membre admis à la réunion|मीटिंग में सदस्य को प्रवेश दिया गया
+MEETING_RECORDING_DELETED|Grabación de reunión eliminada|حذف تسجيل اجتماع|Запись встречи удалена|Enregistrement de réunion supprimé|मीटिंग रिकॉर्डिंग हटाई गई
+MEETING_RECORDING_SAVED|Grabación de reunión guardada|حفظ تسجيل اجتماع|Запись встречи сохранена|Enregistrement de réunion sauvegardé|मीटिंग रिकॉर्डिंग सहेजी गई
+MEETING_RECORDING_VIEWED|Grabación de reunión vista|مشاهدة تسجيل اجتماع|Запись встречи просмотрена|Enregistrement de réunion consulté|मीटिंग रिकॉर्डिंग देखी गई
 MEMBERSHIP_SHARES_EXPORTED|Reparto de membresías exportado|تصدير توزيع العضويات|Распределение взносов экспортировано|Répartition des adhésions exportée|सदस्यता बँटवारा निर्यात किया गया
 METALINK_CREATED|MetaLink creado|إنشاء MetaLink|MetaLink создан|MetaLink créé|MetaLink बनाया गया
 METALINK_DELETED|MetaLink eliminado|حذف MetaLink|MetaLink удалён|MetaLink supprimé|MetaLink हटाया गया

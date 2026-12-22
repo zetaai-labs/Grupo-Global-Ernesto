@@ -56,8 +56,12 @@ describe('Video meetings: ask to join, organisers and in-call extras', () => {
   it('keeps only real on/off values and short text from participants', () => {
     assert.deepEqual(
       cleanState({ muted: true, cameraOff: 'yes', sharing: false, captions: true, host: true }, { muted: false, cameraOff: false }),
-      { muted: true, cameraOff: false, sharing: false, captions: true },
+      { muted: true, cameraOff: false, sharing: false, captions: true, recording: false },
     )
+    // Only staff can mark themselves as recording.
+    assert.equal(cleanState({ recording: true }, {}).recording, false)
+    assert.equal(cleanState({ recording: true }, {}, { canRecord: true }).recording, true)
+    assert.equal(cleanState({ muted: true }, { recording: true }, { canRecord: true }).recording, true)
     assert.equal(cleanText('  hello \n  everyone  ', 500), 'hello everyone')
     assert.equal(cleanText('x'.repeat(900), 500).length, 500)
     assert.equal(cleanText(42, 500), '')
