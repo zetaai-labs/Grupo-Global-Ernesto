@@ -89,6 +89,25 @@ async function flagsFor(userId, eventId, place) {
   return flags
 }
 
+// Every sign-in by someone else is shown to the Super Administrator (client, 22 Dec 2026), at most once
+// per person in this many hours so the bell does not fill up when someone signs in again and again.
+const SIGN_IN_NOTICE_HOURS = 2
+const ROLE_NAMES = {
+  admin: 'Super Administrator', tech_admin: 'Technical Administrator', hr: 'HR Manager', finance: 'Finance Manager',
+  manager: 'Manager / Delegate', employee: 'Employee / Delegate', partner: 'Partner company', client: 'Client company',
+  supplier: 'Supplier / Vendor', investor: 'Confidential Investor',
+}
+
+/** True when this person already signed in (and was announced) within the last few hours. */
+async function signedInRecently(userId, eventId) {
+  const { rows } = await query(
+    `SELECT 1 FROM login_events WHERE user_id = $1 AND event_id <> $2
+       AND created_at > now() - make_interval(hours => $3) LIMIT 1`,
+    [userId, eventId, SIGN_IN_NOTICE_HOURS],
+  )
+  return rows.length > 0
+}
+
 const FLAG_TEXT = { VPN: 'VPN', PROXY: 'proxy', TOR: 'Tor', HOSTING: 'data centre', NEW_COUNTRY: 'new country' }
 
 /** Looks up the address, stores the result and alerts the administrators when something is unusual. */
@@ -110,6 +129,14 @@ async function enrich(eventId, user, ip, fallbackCountry) {
       body: `${user.name} signed in from ${where} (${flags.map((flag) => FLAG_TEXT[flag]).join(', ')}).`,
       link: '/intranet/login-map',
     })
+  } else if (user.role !== 'admin' && !(await signedInRecently(user.id, eventId))) {
+    const where = [place.city, place.country_code].filter(Boolean).join(', ') || 'unknown location'
+    await notifyRoles(['admin'], {
+      type: 'security',
+      title: 'Sign-in',
+      body: `${user.name} (${ROLE_NAMES[user.role] || user.role || 'User'}) signed in from ${where}.`,
+      link: '/intranet/login-map',
+    }, user.id)
   }
   return flags
 }

@@ -12,6 +12,7 @@ const lower = (text) => text.charAt(0).toLowerCase() + text.slice(1)
 const status = (value) => lower(translate(humanize(value)))
 
 const PATTERNS = [
+  [/^(.+) \(([^()]+)\) signed in from (.+)\.$/, (m) => `${m[1]} (${translate(m[2])}) ha accedido desde ${m[3] === 'unknown location' ? 'una ubicación desconocida' : m[3]}.`],
   [/^(.+) is required\.$/, (m) => `${translate(m[1])}: campo obligatorio.`],
   [/^(.+) is not valid\.$/, (m) => `${translate(m[1])}: valor no válido.`],
   [/^(.+): selected value is not available\.$/, (m) => `${translate(m[1])}: el valor seleccionado no está disponible.`],

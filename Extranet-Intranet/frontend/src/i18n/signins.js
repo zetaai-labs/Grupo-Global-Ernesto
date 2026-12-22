@@ -12,6 +12,7 @@ const TEXTS = {
     'Connexions inhabituelles ces 7 derniers jours',
     'पिछले 7 दिनों में असामान्य साइन-इन',
   ],
+  'Sign-in': ['Acceso', 'تسجيل دخول', 'Вход', 'Connexion', 'साइन-इन'],
   'Proxy': ['Proxy', 'وكيل (Proxy)', 'Прокси', 'Proxy', 'प्रॉक्सी'],
 }
 

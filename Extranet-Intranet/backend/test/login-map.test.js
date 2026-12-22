@@ -53,6 +53,14 @@ describe('Login map', () => {
     assert.equal(rows[0].method, 'password')
     assert.ok(rows[0].ip, 'the IP address is kept')
     assert.equal(rows[0].country_code, null, 'no location without a lookup service')
+
+    // The Super Administrator is told who signed in, with their role and place.
+    let notice = { rowCount: 0 }
+    for (let i = 0; i < 20 && !notice.rowCount; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      notice = await query("SELECT n.body FROM notifications n JOIN users u ON u.id = n.user_id JOIN roles r ON r.id = u.role_id WHERE r.name = 'admin' AND n.title = 'Sign-in' AND n.body = 'Map Tester (Client company) signed in from unknown location.' AND n.created_at >= to_timestamp($1 / 1000.0)", [stamp])
+    }
+    assert.ok(notice.rowCount >= 1, 'the Super Administrator gets a sign-in notification')
   })
 
   it('places sign-ins on the map and flags a VPN from a new country', async () => {
@@ -65,6 +73,9 @@ describe('Login map', () => {
     const user = { id: userId, name: 'Map Tester' }
     const home = await recordLogin(user, { ip: '203.0.113.10', get: () => null }, 'password')
     assert.deepEqual(await home.done, [], 'the first known country is not unusual')
+    const repeats = await query("SELECT 1 FROM notifications WHERE title = 'Sign-in' AND body LIKE 'Map Tester (%' AND created_at >= to_timestamp($1 / 1000.0)", [stamp])
+    const perAdmin = (await query("SELECT count(*)::int n FROM users u JOIN roles r ON r.id = u.role_id WHERE r.name = 'admin' AND u.status = 'active'")).rows[0].n
+    assert.equal(repeats.rowCount, perAdmin, 'signing in again within 2 hours sends no second notification')
 
     const away = await recordLogin(user, { ip: '198.51.100.20', get: () => null }, 'authenticator')
     assert.deepEqual(await away.done, ['VPN', 'NEW_COUNTRY'])
