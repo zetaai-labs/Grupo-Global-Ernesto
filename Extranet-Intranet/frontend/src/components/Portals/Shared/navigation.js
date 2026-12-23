@@ -48,6 +48,7 @@ const intranet = [
     items: [
       { name: 'Team Chat', path: '/intranet/chat', main: true, icon: '💬', description: 'Conversations with colleagues.' },
       { name: 'Video Conferencing', path: '/intranet/video-conferencing', icon: '📹', description: 'Video meetings in the browser.' },
+      { name: 'Agenda & bookings', path: '/intranet/bookings', icon: '🗓', description: 'Book interviews and meetings with the directors at their free times.' },
       { name: 'Meeting recordings', path: '/intranet/recordings', icon: '⏺', description: 'Recorded video meetings, open to all staff in India and Spain.' },
       { name: 'Emails', path: '/intranet/emails', icon: '✉', description: 'Company inbox and sent messages.' },
       { name: 'AutoFlow', path: '/intranet/autoflow', icon: '⟳', description: 'Approval requests and workflows.' },

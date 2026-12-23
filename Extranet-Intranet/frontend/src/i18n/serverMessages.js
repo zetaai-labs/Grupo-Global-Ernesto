@@ -12,6 +12,9 @@ const lower = (text) => text.charAt(0).toLowerCase() + text.slice(1)
 const status = (value) => lower(translate(humanize(value)))
 
 const PATTERNS = [
+  [/^New booking: (.+)$/, (m) => `Nueva reserva: ${m[1]}`],
+  [/^Booking cancelled: (.+)$/, (m) => `Reserva cancelada: ${m[1]}`],
+  [/^(.+) · (.+) \((Interview|Business meeting|Appointment)\)$/, (m) => `${m[1]} · ${m[2]} (${({ Interview: 'Entrevista', 'Business meeting': 'Reunión comercial', Appointment: 'Cita' })[m[3]]})`],
   [/^(.+) \(([^()]+)\) signed in from (.+)\.$/, (m) => `${m[1]} (${translate(m[2])}) ha accedido desde ${m[3] === 'unknown location' ? 'una ubicación desconocida' : m[3]}.`],
   [/^(.+) is required\.$/, (m) => `${translate(m[1])}: campo obligatorio.`],
   [/^(.+) is not valid\.$/, (m) => `${translate(m[1])}: valor no válido.`],

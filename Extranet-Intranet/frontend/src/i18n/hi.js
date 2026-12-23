@@ -11,7 +11,8 @@ import { qaFixesHi } from './qafixes'
 import { prospectFollowUpHi } from './prospectfollowup'
 import { pdfLibraryHi } from './pdflibrary'
 import { courseAccessHi } from './courseaccess'
+import { bookingsHi } from './bookings'
 import { recordingsHi } from './recordings'
 import { signInsHi } from './signins'
 
-export default { ...recordingsHi, ...signInsHi, ...courseAccessHi, ...pdfLibraryHi, ...qaFixesHi, ...hi1, ...hi2, ...hi3, ...hi4, ...meetingHi, ...accessHi, ...intranetAccessHi, ...registerPopupHi, ...prospectFollowUpHi }
+export default { ...bookingsHi, ...recordingsHi, ...signInsHi, ...courseAccessHi, ...pdfLibraryHi, ...qaFixesHi, ...hi1, ...hi2, ...hi3, ...hi4, ...meetingHi, ...accessHi, ...intranetAccessHi, ...registerPopupHi, ...prospectFollowUpHi }

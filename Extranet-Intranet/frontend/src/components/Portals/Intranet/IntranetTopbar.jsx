@@ -20,6 +20,7 @@ const pageNames = {
   'web-received-files': 'Web Received Files',
   'pdf-library': 'PDF Library',
   recordings: 'Meeting recordings',
+  bookings: 'Agenda & bookings',
   autoflow: 'AutoFlow',
   backups: 'Backups',
   'recycle-bin': 'Recycle Bin',

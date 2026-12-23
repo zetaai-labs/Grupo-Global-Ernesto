@@ -29,6 +29,10 @@ BILLING_PLAN_CREATED|Plan creado|إنشاء خطة|Тариф создан|Formu
 BILLING_PLAN_UPDATED|Plan actualizado|تحديث خطة|Тариф обновлён|Formule modifiée|प्लान अपडेट किया गया
 BILLING_SUBSCRIPTION_CANCELED|Suscripción cancelada|إلغاء اشتراك|Подписка отменена|Abonnement annulé|सदस्यता रद्द की गई
 BILLING_SUBSCRIPTION_CREATED|Suscripción creada|إنشاء اشتراك|Подписка создана|Abonnement créé|सदस्यता बनाई गई
+BOOKING_CANCELLED|Reserva cancelada|إلغاء حجز|Бронирование отменено|Réservation annulée|बुकिंग रद्द की गई
+BOOKING_CREATED|Reserva creada|إنشاء حجز|Создано бронирование|Réservation créée|बुकिंग बनाई गई
+BOOKING_HOST_ADDED|Directivo añadido a la agenda|إضافة مدير إلى المواعيد|Руководитель добавлен в расписание|Dirigeant ajouté à l’agenda|निदेशक एजेंडा में जोड़ा गया
+BOOKING_HOST_UPDATED|Horario del directivo actualizado|تحديث ساعات المدير|Обновлены часы руководителя|Horaires du dirigeant modifiés|निदेशक का समय अपडेट किया गया
 CALENDAR_EVENT_CANCELLED|Evento del calendario cancelado|إلغاء حدث في التقويم|Событие календаря отменено|Événement du calendrier annulé|कैलेंडर कार्यक्रम रद्द किया गया
 CALENDAR_EVENT_CREATED|Evento del calendario creado|إنشاء حدث في التقويم|Событие календаря создано|Événement du calendrier créé|कैलेंडर कार्यक्रम बनाया गया
 CALL_CENTER_AGENT_ADDED|Agente del centro de llamadas añadido|إضافة موظف لمركز الاتصال|Добавлен оператор колл-центра|Agent du centre d’appels ajouté|कॉल सेंटर एजेंट जोड़ा गया
@@ -82,6 +86,8 @@ GASBIT_ENTRY_REFUSED|Entrada en Gatsbie rechazada|رفض الدخول إلى Gat
 GDPR_ACCESS_EXPORT|Datos personales exportados (RGPD)|تصدير البيانات الشخصية (GDPR)|Экспорт персональных данных (GDPR)|Données personnelles exportées (RGPD)|व्यक्तिगत डेटा निर्यात (GDPR)
 GDPR_REQUEST_CREATED|Solicitud de privacidad creada|إنشاء طلب خصوصية|Создан запрос о данных|Demande de confidentialité créée|गोपनीयता अनुरोध बनाया गया
 GDPR_REQUEST_DECIDED|Solicitud de privacidad resuelta|البت في طلب خصوصية|Запрос о данных рассмотрен|Demande de confidentialité traitée|गोपनीयता अनुरोध पर निर्णय
+GOOGLE_CALENDAR_CONNECTED|Google Calendar conectado|ربط تقويم Google|Подключён Google Календарь|Google Agenda connecté|Google कैलेंडर जोड़ा गया
+GOOGLE_CALENDAR_DISCONNECTED|Google Calendar desconectado|فصل تقويم Google|Отключён Google Календарь|Google Agenda déconnecté|Google कैलेंडर डिस्कनेक्ट किया गया
 INTRANET_ACCESS_APPROVED|Acceso a la intranet aprobado|الموافقة على دخول الإنترانت|Доступ в интранет одобрен|Accès à l’intranet approuvé|इंट्रानेट की पहुँच स्वीकृत
 INTRANET_ACCESS_REJECTED|Acceso a la intranet rechazado|رفض دخول الإنترانت|В доступе в интранет отказано|Accès à l’intranet refusé|इंट्रानेट की पहुँच अस्वीकृत
 INTRANET_ACCESS_REQUESTED|Acceso a la intranet solicitado|طلب دخول الإنترانت|Запрошен доступ в интранет|Accès à l’intranet demandé|इंट्रानेट की पहुँच माँगी गई

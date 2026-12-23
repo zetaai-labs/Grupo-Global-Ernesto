@@ -7,6 +7,7 @@ import { stripeConfigured, terminalConfigured } from '../integrations/payments/s
 import { paypalConfigured } from '../integrations/payments/paypal.js'
 import { navConfigured } from '../controllers/nav.controller.js'
 import { googleConfigured, microsoftConfigured } from '../integrations/directory/providers.js'
+import { googleCalendarConfigured } from './googleCalendar.service.js'
 import { streamingProvider } from './streaming.service.js'
 import { uploadProvider } from '../integrations/video/streamUpload.js'
 import { pushConfigured } from './push.service.js'
@@ -67,6 +68,7 @@ const BUILT = [
   { key: 'vies', name: 'EU VAT check (VIES)', group: 'Compliance', launch: true, settings: () => ['VIES_ENABLED'], valid: () => equals('VIES_ENABLED', 'true'), off: 'VAT numbers are checked for format only.' },
   { key: 'wordpress_sso', name: 'WordPress single sign-on', group: 'Identity & accounts', launch: true, settings: () => ['OIDC_ISSUER', 'OIDC_CLIENT_ID', 'OIDC_CLIENT_SECRET', 'OIDC_REDIRECT_URI'], valid: () => oidcConfigured('sso'), off: 'Users sign in with email and password only.' },
   { key: 'google_signin', name: 'Sign in with Google', group: 'Identity & accounts', launch: false, settings: () => ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'OAUTH_PUBLIC_URL'], valid: () => oidcConfigured('google'), off: 'The Google button is hidden on the sign-in page.' },
+  { key: 'google_calendar', name: 'Google Calendar for bookings', group: 'Communication', launch: false, settings: () => ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'OAUTH_PUBLIC_URL', 'STORAGE_ENCRYPTION_KEY'], valid: googleCalendarConfigured, off: 'Directors cannot connect Google Calendar; free times use their working hours and the platform calendar only.' },
   { key: 'microsoft_signin', name: 'Sign in with Microsoft', group: 'Identity & accounts', launch: false, settings: () => ['MICROSOFT_CLIENT_ID', 'MICROSOFT_CLIENT_SECRET', 'OAUTH_PUBLIC_URL'], valid: () => oidcConfigured('microsoft'), off: 'The Microsoft button is hidden on the sign-in page.' },
   { key: 'linkedin_signin', name: 'Sign in with LinkedIn', group: 'Identity & accounts', launch: false, settings: () => ['LINKEDIN_CLIENT_ID', 'LINKEDIN_CLIENT_SECRET', 'OAUTH_PUBLIC_URL'], valid: () => oidcConfigured('linkedin'), off: 'The LinkedIn button is hidden on the sign-in page.' },
   { key: 'aml', name: 'Automatic AML screening', group: 'Compliance', launch: true, settings: () => ['AML_PROVIDER', 'OPENSANCTIONS_API_KEY'], valid: amlConfigured, off: 'Compliance records sanctions, PEP and risk checks by hand.' },
