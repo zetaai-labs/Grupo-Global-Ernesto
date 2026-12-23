@@ -87,7 +87,7 @@ function PdfViewer({ document: doc, onClose }) {
 
   // Load the file, then the pdf.js engine.
   useEffect(() => {
-    let loaded
+    let task
     let cancelled = false
     setBusy(true)
     setError('')
@@ -95,8 +95,10 @@ function PdfViewer({ document: doc, onClose }) {
       api.get(`/pdf-library/documents/${doc.document_id}/view`, { responseType: 'arraybuffer', timeout: 180000 }),
       loadPdfjs(),
     ]).then(async ([response, pdfjs]) => {
-      loaded = await pdfjs.getDocument({ data: new Uint8Array(response.data), isEvalSupported: false }).promise
-      if (cancelled) return loaded.destroy()
+      // pdf.js 6 closes a document through its loading task, not the document itself.
+      task = pdfjs.getDocument({ data: new Uint8Array(response.data), isEvalSupported: false })
+      const loaded = await task.promise
+      if (cancelled) return task.destroy()
       const first = (await loaded.getPage(1)).getViewport({ scale: 1 })
       setRatio(first.height / first.width)
       setPages(loaded.numPages)
@@ -116,7 +118,7 @@ function PdfViewer({ document: doc, onClose }) {
     }).finally(() => { if (!cancelled) setBusy(false) })
     return () => {
       cancelled = true
-      loaded?.destroy()
+      task?.destroy()
     }
   }, [doc.document_id])
 
