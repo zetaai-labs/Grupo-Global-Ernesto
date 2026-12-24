@@ -12,8 +12,115 @@ export const IMAGE_BACKGROUNDS = [
 ]
 export const BACKGROUNDS = [...IMAGE_BACKGROUNDS.map((item) => item.id), 'blur', 'none']
 const STORAGE_KEY = 'gg_meeting_background'
-const MASK_WIDTH = 256
+const MASK_WIDTH = 256 // what the widescreen model looks at (256x144)
+const REFINE_WIDTH = 320 // the mask is cleaned up at this size, guided by the camera picture
 const FPS = 24
+// Confidence below LOW is room, above HIGH is the person; in between, a soft edge. Cuts "half-sure"
+// things behind the person (a pillow, a chair back) that a plain mask lets show through.
+const LOW = 0.4
+const HIGH = 0.75
+const SMOOTHING = 0.45 // share of the previous frame's mask kept, so edges do not flicker
+
+// Weights for the edge clean-up (joint bilateral filter, radius 1): nearby pixels of similar colour
+// count most, so the mask edge follows the real outline of the person in the camera picture.
+const RADIUS = 1
+const TAPS = (2 * RADIUS + 1) ** 2
+const TAP_X = new Int8Array(TAPS)
+const TAP_Y = new Int8Array(TAPS)
+const TAP_W = new Float32Array(TAPS)
+for (let k = 0; k < TAPS; k += 1) {
+  TAP_X[k] = (k % (2 * RADIUS + 1)) - RADIUS
+  TAP_Y[k] = Math.floor(k / (2 * RADIUS + 1)) - RADIUS
+  TAP_W[k] = Math.exp(-(TAP_X[k] ** 2 + TAP_Y[k] ** 2) / (2 * 1.2 * 1.2))
+}
+const COLOR_WEIGHT = new Float32Array((3 * 255 * 255 >> 4) + 1)
+for (let i = 0; i < COLOR_WEIGHT.length; i += 1) COLOR_WEIGHT[i] = Math.exp(-(i << 4) / (2 * 22 * 22))
+
+/**
+ * Turns the model's small confidence map into a clean alpha mask (0-255) at the refine size:
+ * scaled up, edges snapped to the colours of the camera picture, then the soft-threshold curve.
+ */
+export function refineMask(confidence, cw, ch, rgba, rw, rh, out) {
+  const up = new Float32Array(rw * rh)
+  const sx = (cw - 1) / Math.max(1, rw - 1)
+  const sy = (ch - 1) / Math.max(1, rh - 1)
+  for (let y = 0; y < rh; y += 1) {
+    const fy = y * sy
+    const y0 = Math.floor(fy)
+    const y1 = Math.min(ch - 1, y0 + 1)
+    const wy = fy - y0
+    for (let x = 0; x < rw; x += 1) {
+      const fx = x * sx
+      const x0 = Math.floor(fx)
+      const x1 = Math.min(cw - 1, x0 + 1)
+      const wx = fx - x0
+      const top = confidence[y0 * cw + x0] * (1 - wx) + confidence[y0 * cw + x1] * wx
+      const bottom = confidence[y1 * cw + x0] * (1 - wx) + confidence[y1 * cw + x1] * wx
+      up[y * rw + x] = top * (1 - wy) + bottom * wy
+    }
+  }
+  for (let y = 0; y < rh; y += 1) {
+    for (let x = 0; x < rw; x += 1) {
+      const i = y * rw + x
+      const p = i << 2
+      const r = rgba[p]
+      const g = rgba[p + 1]
+      const b = rgba[p + 2]
+      const edge = x < RADIUS || y < RADIUS || x >= rw - RADIUS || y >= rh - RADIUS
+      let sum = 0
+      let total = 0
+      for (let k = 0; k < TAPS; k += 1) {
+        const nx = x + TAP_X[k]
+        const ny = y + TAP_Y[k]
+        if (edge && (nx < 0 || ny < 0 || nx >= rw || ny >= rh)) continue
+        const j = ny * rw + nx
+        const q = j << 2
+        const dr = rgba[q] - r
+        const dg = rgba[q + 1] - g
+        const db = rgba[q + 2] - b
+        const w = TAP_W[k] * COLOR_WEIGHT[(dr * dr + dg * dg + db * db) >> 4]
+        sum += up[j] * w
+        total += w
+      }
+      const value = total > 0 ? sum / total : up[i]
+      const t = Math.min(1, Math.max(0, (value - LOW) / (HIGH - LOW)))
+      out[i] = t * t * (3 - 2 * t) * 255
+    }
+  }
+  keepPeople(out, rw, rh)
+}
+
+/**
+ * Keeps the person (the biggest shape in the mask, plus any other big one, e.g. a second person) and
+ * drops small loose patches, such as bits of a door frame or a shelf the model half-took for a person.
+ */
+function keepPeople(alpha, w, h) {
+  const label = new Int32Array(w * h)
+  const sizes = [0]
+  const stack = new Int32Array(w * h)
+  for (let start = 0; start < alpha.length; start += 1) {
+    if (alpha[start] < 64 || label[start]) continue
+    const id = sizes.length
+    let size = 0
+    let top = 0
+    stack[top++] = start
+    label[start] = id
+    while (top) {
+      const i = stack[--top]
+      size += 1
+      const x = i % w
+      if (x > 0 && !label[i - 1] && alpha[i - 1] >= 64) { label[i - 1] = id; stack[top++] = i - 1 }
+      if (x < w - 1 && !label[i + 1] && alpha[i + 1] >= 64) { label[i + 1] = id; stack[top++] = i + 1 }
+      if (i >= w && !label[i - w] && alpha[i - w] >= 64) { label[i - w] = id; stack[top++] = i - w }
+      if (i < alpha.length - w && !label[i + w] && alpha[i + w] >= 64) { label[i + w] = id; stack[top++] = i + w }
+    }
+    sizes.push(size)
+  }
+  const biggest = Math.max(0, ...sizes)
+  if (!biggest) return
+  const keep = sizes.map((size) => size >= biggest * 0.25)
+  for (let i = 0; i < alpha.length; i += 1) if (label[i] && !keep[label[i]]) alpha[i] = 0
+}
 
 /** The person's choice, Grupo Global by default. */
 export function savedBackground() {
@@ -45,7 +152,7 @@ function loadSegmenter() {
       const { FilesetResolver, ImageSegmenter } = await import('@mediapipe/tasks-vision')
       const fileset = await FilesetResolver.forVisionTasks('/meeting')
       const create = (delegate) => ImageSegmenter.createFromOptions(fileset, {
-        baseOptions: { modelAssetPath: '/meeting/selfie_segmenter.tflite', delegate },
+        baseOptions: { modelAssetPath: '/meeting/selfie_segmenter_landscape.tflite', delegate },
         runningMode: 'VIDEO',
         outputCategoryMask: false,
         outputConfidenceMasks: true,
@@ -142,10 +249,12 @@ export function withBackground(cameraTrack, mode) {
   const ctx = canvas.getContext('2d')
   const small = document.createElement('canvas')
   const smallCtx = small.getContext('2d', { willReadFrequently: true })
+  const guide = document.createElement('canvas') // the camera picture at the refine size
+  const guideCtx = guide.getContext('2d', { willReadFrequently: true })
   const mask = document.createElement('canvas')
   const maskCtx = mask.getContext('2d')
-  const soft = document.createElement('canvas') // the mask with softened edges, still small
-  const softCtx = soft.getContext('2d')
+  let alpha = null
+  let previous = null
   const blurred = document.createElement('canvas') // small blurred room, for "Blur my background"
   const blurredCtx = blurred.getContext('2d')
   let maskData = null
@@ -179,16 +288,19 @@ export function withBackground(cameraTrack, mode) {
 
     // Find the person on a small copy of the frame (fast), as an alpha mask.
     const maskHeight = Math.round(MASK_WIDTH * (height / width))
+    const refineHeight = Math.round(REFINE_WIDTH * (height / width))
     if (small.width !== MASK_WIDTH || small.height !== maskHeight) {
       small.width = MASK_WIDTH
       small.height = maskHeight
-      mask.width = MASK_WIDTH
-      mask.height = maskHeight
-      soft.width = MASK_WIDTH
-      soft.height = maskHeight
       blurred.width = MASK_WIDTH
       blurred.height = maskHeight
-      maskData = maskCtx.createImageData(MASK_WIDTH, maskHeight)
+      guide.width = REFINE_WIDTH
+      guide.height = refineHeight
+      mask.width = REFINE_WIDTH
+      mask.height = refineHeight
+      maskData = maskCtx.createImageData(REFINE_WIDTH, refineHeight)
+      alpha = new Float32Array(REFINE_WIDTH * refineHeight)
+      previous = null
     }
     const started = performance.now()
     smallCtx.drawImage(video, 0, 0, MASK_WIDTH, maskHeight)
@@ -205,19 +317,22 @@ export function withBackground(cameraTrack, mode) {
       ctx.drawImage(video, 0, 0, width, height)
       return
     }
+    // Steady edges: blend with the last frame's map.
+    const steady = new Float32Array(confidence)
+    if (previous) for (let i = 0; i < steady.length; i += 1) steady[i] = steady[i] * (1 - SMOOTHING) + previous[i] * SMOOTHING
+    previous = steady
+    guideCtx.drawImage(video, 0, 0, REFINE_WIDTH, refineHeight)
+    const picture = guideCtx.getImageData(0, 0, REFINE_WIDTH, refineHeight).data
+    refineMask(steady, MASK_WIDTH, maskHeight, picture, REFINE_WIDTH, refineHeight, alpha)
     const pixels = maskData.data
-    for (let i = 0; i < confidence.length; i += 1) pixels[i * 4 + 3] = confidence[i] * 255
+    for (let i = 0; i < alpha.length; i += 1) pixels[i * 4 + 3] = alpha[i]
     maskCtx.putImageData(maskData, 0, 0)
-    // Blurs are done on the small copies (cheap); scaling them up smooths them further.
-    softCtx.clearRect(0, 0, MASK_WIDTH, maskHeight)
-    softCtx.filter = 'blur(1px)'
-    softCtx.drawImage(mask, 0, 0)
-    softCtx.filter = 'none'
 
     // Person = camera frame cut by the mask; then the background behind it.
     ctx.save()
     ctx.clearRect(0, 0, width, height)
-    ctx.drawImage(soft, 0, 0, width, height)
+    ctx.imageSmoothingQuality = 'high'
+    ctx.drawImage(mask, 0, 0, width, height)
     ctx.globalCompositeOperation = 'source-in'
     ctx.drawImage(video, 0, 0, width, height)
     ctx.globalCompositeOperation = 'destination-over'
