@@ -1,0 +1,101 @@
+// Commercial portfolio (client, 24 Dec 2026): products and services for sellers, with "How to sell" guides.
+// English key -> [es, ar, ru, fr, hi].
+const TEXTS = {
+  'Commercial portfolio': ['Portafolio comercial', 'المحفظة التجارية', 'Коммерческий портфель', 'Portefeuille commercial', 'व्यावसायिक पोर्टफोलियो'],
+  'All our products and services, with prices, features and how to sell each one.': [
+    'Todos nuestros productos y servicios, con precios, características y cómo vender cada uno.',
+    'جميع منتجاتنا وخدماتنا، مع الأسعار والمواصفات وطريقة بيع كل منها.',
+    'Все наши продукты и услуги: цены, характеристики и как продавать каждый из них.',
+    'Tous nos produits et services, avec les prix, les caractéristiques et comment vendre chacun.',
+    'हमारे सभी उत्पाद और सेवाएँ, कीमतों, विशेषताओं और हर एक को बेचने के तरीके के साथ।',
+  ],
+  SALES: ['VENTAS', 'المبيعات', 'ПРОДАЖИ', 'VENTES', 'बिक्री'],
+  All: ['Todos', 'الكل', 'Все', 'Tous', 'सभी'],
+  Products: ['Productos', 'المنتجات', 'Продукты', 'Produits', 'उत्पाद'],
+  Services: ['Servicios', 'الخدمات', 'Услуги', 'Services', 'सेवाएँ'],
+  Product: ['Producto', 'منتج', 'Продукт', 'Produit', 'उत्पाद'],
+  Service: ['Servicio', 'خدمة', 'Услуга', 'Service', 'सेवा'],
+  Type: ['Tipo', 'النوع', 'Тип', 'Type', 'प्रकार'],
+  Categories: ['Categorías', 'الفئات', 'Категории', 'Catégories', 'श्रेणियाँ'],
+  'All categories': ['Todas las categorías', 'كل الفئات', 'Все категории', 'Toutes les catégories', 'सभी श्रेणियाँ'],
+  'Search by name or code…': ['Buscar por nombre o código…', 'ابحث بالاسم أو الرمز…', 'Поиск по названию или коду…', 'Rechercher par nom ou code…', 'नाम या कोड से खोजें…'],
+  'Search products and services': ['Buscar productos y servicios', 'البحث في المنتجات والخدمات', 'Поиск продуктов и услуг', 'Rechercher des produits et services', 'उत्पाद और सेवाएँ खोजें'],
+  'Add or change products in Commercial → Product Catalog. Open any item here to write its sales guide.': [
+    'Añada o cambie productos en Comercial → Catálogo de productos. Abra cualquier ficha aquí para escribir su guía de venta.',
+    'أضف المنتجات أو عدّلها من التجاري ← كتالوج المنتجات. افتح أي عنصر هنا لكتابة دليل بيعه.',
+    'Добавляйте и меняйте продукты в разделе «Коммерция → Каталог продуктов». Откройте любую позицию здесь, чтобы написать руководство по продаже.',
+    'Ajoutez ou modifiez les produits dans Commercial → Catalogue produits. Ouvrez une fiche ici pour rédiger son guide de vente.',
+    'उत्पाद Commercial → Product Catalog में जोड़ें या बदलें। बिक्री गाइड लिखने के लिए यहाँ कोई भी आइटम खोलें।',
+  ],
+  'Loading…': ['Cargando…', 'جارٍ التحميل…', 'Загрузка…', 'Chargement…', 'लोड हो रहा है…'],
+  'Nothing matches this search.': ['Nada coincide con esta búsqueda.', 'لا توجد نتائج مطابقة لهذا البحث.', 'По этому запросу ничего не найдено.', 'Aucun résultat pour cette recherche.', 'इस खोज से कुछ नहीं मिला।'],
+  'The portfolio is empty: products and services appear here when they are added in Commercial.': [
+    'El portafolio está vacío: los productos y servicios aparecen aquí cuando se añaden en Comercial.',
+    'المحفظة فارغة: تظهر المنتجات والخدمات هنا عند إضافتها في القسم التجاري.',
+    'Портфель пуст: продукты и услуги появятся здесь, когда их добавят в разделе «Коммерция».',
+    'Le portefeuille est vide : les produits et services apparaissent ici lorsqu’ils sont ajoutés dans Commercial.',
+    'पोर्टफोलियो खाली है: उत्पाद और सेवाएँ Commercial में जोड़ने पर यहाँ दिखती हैं।',
+  ],
+  '{count} items': ['{count} fichas', '{count} عنصر', 'Позиций: {count}', '{count} fiches', '{count} आइटम'],
+  'How to sell this product': ['Cómo vender este producto', 'كيف تبيع هذا المنتج', 'Как продать этот продукт', 'Comment vendre ce produit', 'यह उत्पाद कैसे बेचें'],
+  'How to sell this service': ['Cómo vender este servicio', 'كيف تبيع هذه الخدمة', 'Как продать эту услугу', 'Comment vendre ce service', 'यह सेवा कैसे बेचें'],
+  'No sales guide yet': ['Aún sin guía de venta', 'لا يوجد دليل بيع بعد', 'Руководства по продаже пока нет', 'Pas encore de guide de vente', 'अभी कोई बिक्री गाइड नहीं'],
+  '+ VAT {rate}% = {total}': ['+ IVA {rate} % = {total}', '+ ضريبة {rate}% = {total}', '+ НДС {rate}% = {total}', '+ TVA {rate} % = {total}', '+ VAT {rate}% = {total}'],
+  '{count} in stock': ['{count} en stock', '{count} في المخزون', 'В наличии: {count}', '{count} en stock', '{count} स्टॉक में'],
+  'Out of stock': ['Sin stock', 'نفد من المخزون', 'Нет в наличии', 'En rupture de stock', 'स्टॉक खत्म'],
+  Features: ['Características', 'المواصفات', 'Характеристики', 'Caractéristiques', 'विशेषताएँ'],
+  'Edit guide': ['Editar guía', 'تعديل الدليل', 'Редактировать', 'Modifier le guide', 'गाइड संपादित करें'],
+  'Sales guide saved.': ['Guía de venta guardada.', 'تم حفظ دليل البيع.', 'Руководство по продаже сохранено.', 'Guide de vente enregistré.', 'बिक्री गाइड सहेजी गई।'],
+  'Sales arguments': ['Argumentos de venta', 'حجج البيع', 'Аргументы для продажи', 'Arguments de vente', 'बिक्री के तर्क'],
+  'Needs it solves': ['Necesidades que resuelve', 'الاحتياجات التي يلبيها', 'Какие потребности решает', 'Besoins auxquels il répond', 'यह किन ज़रूरतों को पूरा करता है'],
+  'Frequent questions': ['Preguntas frecuentes', 'الأسئلة الشائعة', 'Частые вопросы', 'Questions fréquentes', 'अक्सर पूछे जाने वाले प्रश्न'],
+  'Nothing written yet.': ['Todavía no hay nada escrito.', 'لم يُكتب شيء بعد.', 'Пока ничего не написано.', 'Rien n’est encore rédigé.', 'अभी कुछ नहीं लिखा गया।'],
+  'Updated by {name} on {date}': ['Actualizado por {name} el {date}', 'حدّثه {name} في {date}', 'Обновил(а) {name}, {date}', 'Mis à jour par {name} le {date}', '{name} ने {date} को अपडेट किया'],
+  'Updated on {date}': ['Actualizado el {date}', 'تم التحديث في {date}', 'Обновлено {date}', 'Mis à jour le {date}', '{date} को अपडेट किया गया'],
+  'One per line': ['Uno por línea', 'واحد في كل سطر', 'По одному в строке', 'Un par ligne', 'हर पंक्ति में एक'],
+  'e.g. Saves two hours of work a day': ['p. ej. Ahorra dos horas de trabajo al día', 'مثال: يوفر ساعتين من العمل يوميًا', 'например: экономит два часа работы в день', 'ex. Fait gagner deux heures de travail par jour', 'उदा. रोज़ दो घंटे का काम बचाता है'],
+  'e.g. The client loses orders because stock is not up to date': [
+    'p. ej. El cliente pierde pedidos porque el stock no está al día',
+    'مثال: يخسر العميل طلبات لأن المخزون غير محدَّث',
+    'например: клиент теряет заказы, потому что остатки не актуальны',
+    'ex. Le client perd des commandes car le stock n’est pas à jour',
+    'उदा. स्टॉक अपडेट न होने से ग्राहक के ऑर्डर छूट जाते हैं',
+  ],
+  Question: ['Pregunta', 'السؤال', 'Вопрос', 'Question', 'प्रश्न'],
+  Answer: ['Respuesta', 'الإجابة', 'Ответ', 'Réponse', 'उत्तर'],
+  Remove: ['Quitar', 'إزالة', 'Убрать', 'Retirer', 'हटाएँ'],
+  'Add question': ['Añadir pregunta', 'إضافة سؤال', 'Добавить вопрос', 'Ajouter une question', 'प्रश्न जोड़ें'],
+  Cancel: ['Cancelar', 'إلغاء', 'Отмена', 'Annuler', 'रद्द करें'],
+  Close: ['Cerrar', 'إغلاق', 'Закрыть', 'Fermer', 'बंद करें'],
+  'Saving…': ['Guardando…', 'جارٍ الحفظ…', 'Сохранение…', 'Enregistrement…', 'सहेजा जा रहा है…'],
+  'Save guide': ['Guardar guía', 'حفظ الدليل', 'Сохранить', 'Enregistrer le guide', 'गाइड सहेजें'],
+  'Could not save the sales guide.': ['No se pudo guardar la guía de venta.', 'تعذّر حفظ دليل البيع.', 'Не удалось сохранить руководство.', 'Impossible d’enregistrer le guide de vente.', 'बिक्री गाइड सहेजी नहीं जा सकी।'],
+  'Could not load this item.': ['No se pudo cargar esta ficha.', 'تعذّر تحميل هذا العنصر.', 'Не удалось загрузить позицию.', 'Impossible de charger cette fiche.', 'यह आइटम लोड नहीं हो सका।'],
+  'Could not load the portfolio.': ['No se pudo cargar el portafolio.', 'تعذّر تحميل المحفظة.', 'Не удалось загрузить портфель.', 'Impossible de charger le portefeuille.', 'पोर्टफोलियो लोड नहीं हो सका।'],
+
+  // Messages from the server.
+  'Only managers and administrators can edit the sales guide.': [
+    'Solo los responsables y administradores pueden editar la guía de venta.',
+    'يمكن للمديرين والمسؤولين فقط تعديل دليل البيع.',
+    'Редактировать руководство могут только руководители и администраторы.',
+    'Seuls les responsables et administrateurs peuvent modifier le guide de vente.',
+    'केवल प्रबंधक और व्यवस्थापक बिक्री गाइड संपादित कर सकते हैं।',
+  ],
+  'Product or service not found.': ['Producto o servicio no encontrado.', 'المنتج أو الخدمة غير موجود.', 'Продукт или услуга не найдены.', 'Produit ou service introuvable.', 'उत्पाद या सेवा नहीं मिली।'],
+  'Each point needs at least 2 characters.': ['Cada punto necesita al menos 2 caracteres.', 'يجب أن تتكون كل نقطة من حرفين على الأقل.', 'Каждый пункт — не короче 2 символов.', 'Chaque point doit contenir au moins 2 caractères.', 'हर बिंदु में कम से कम 2 अक्षर चाहिए।'],
+  'Keep each point under 500 characters.': ['Cada punto debe tener menos de 500 caracteres.', 'اجعل كل نقطة أقل من 500 حرف.', 'Каждый пункт — не длиннее 500 символов.', 'Chaque point doit faire moins de 500 caractères.', 'हर बिंदु 500 अक्षरों से कम रखें।'],
+  'Up to 30 sales arguments.': ['Hasta 30 argumentos de venta.', 'حتى 30 حجة بيع.', 'Не более 30 аргументов.', 'Jusqu’à 30 arguments de vente.', 'अधिकतम 30 बिक्री तर्क।'],
+  'Up to 30 needs.': ['Hasta 30 necesidades.', 'حتى 30 احتياجًا.', 'Не более 30 потребностей.', 'Jusqu’à 30 besoins.', 'अधिकतम 30 ज़रूरतें।'],
+  'Each question needs at least 3 characters.': ['Cada pregunta necesita al menos 3 caracteres.', 'يجب أن يتكون كل سؤال من 3 أحرف على الأقل.', 'Каждый вопрос — не короче 3 символов.', 'Chaque question doit contenir au moins 3 caractères.', 'हर प्रश्न में कम से कम 3 अक्षर चाहिए।'],
+  'Each question needs an answer.': ['Cada pregunta necesita una respuesta.', 'كل سؤال يحتاج إلى إجابة.', 'У каждого вопроса должен быть ответ.', 'Chaque question doit avoir une réponse.', 'हर प्रश्न का उत्तर चाहिए।'],
+  'Up to 50 questions.': ['Hasta 50 preguntas.', 'حتى 50 سؤالًا.', 'Не более 50 вопросов.', 'Jusqu’à 50 questions.', 'अधिकतम 50 प्रश्न।'],
+  'Choose product or service.': ['Elija producto o servicio.', 'اختر منتجًا أو خدمة.', 'Выберите продукт или услугу.', 'Choisissez produit ou service.', 'उत्पाद या सेवा चुनें।'],
+}
+
+const pick = (index) => Object.fromEntries(Object.entries(TEXTS).map(([key, values]) => [key, values[index]]))
+
+export const portfolioEs = pick(0)
+export const portfolioAr = pick(1)
+export const portfolioRu = pick(2)
+export const portfolioFr = pick(3)
+export const portfolioHi = pick(4)

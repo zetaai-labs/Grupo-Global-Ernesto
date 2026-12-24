@@ -1,0 +1,383 @@
+/* PDF Library: sections on the left, PDFs on the right; the viewer covers the screen. */
+.pdfl-layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+  gap: 20px;
+}
+
+.pdfl-muted {
+  margin: 0;
+  color: var(--tc-fg-64748b, #64748b);
+  font-size: 12px;
+}
+
+.pdfl-pad {
+  padding: 12px 10px;
+}
+
+.pdfl-input {
+  padding: 10px 12px;
+  border: 1px solid var(--tc-bd-cbd5e1, #cbd5e1);
+  border-radius: 10px;
+  background: var(--tc-bg-ffffff, #ffffff);
+  color: var(--tc-fg-1e293b, #1e293b);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+  min-width: 0;
+}
+
+.pdfl-input:focus {
+  border-color: var(--tc-fg-4338ca, #4338ca);
+}
+
+.pdfl-section-row,
+.pdfl-doc-open {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--tc-bd-e2e8f0, #e2e8f0);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pdfl-section-row:hover,
+.pdfl-section-row.selected {
+  background: var(--tc-bg-eef2ff, #eef2ff);
+}
+
+.pdfl-new-section {
+  display: grid;
+  gap: 8px;
+  padding: 14px 10px 4px;
+}
+
+.pdfl-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.pdfl-check input {
+  margin-top: 2px;
+}
+
+.pdfl-check small {
+  display: block;
+  color: var(--tc-fg-64748b, #64748b);
+  font-size: 11px;
+}
+
+.pdfl-doc-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pdfl-search {
+  width: min(320px, 100%);
+}
+
+.pdfl-admin-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  background: var(--tc-bg-f8fafc, #f8fafc);
+}
+
+.pdfl-admin-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pdfl-progress {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tc-fg-4338ca, #4338ca);
+}
+
+.pdfl-doc-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 1px solid var(--tc-bd-e2e8f0, #e2e8f0);
+}
+
+.pdfl-doc-row:last-child,
+.pdfl-doc-row .pdfl-doc-open {
+  border-bottom: 0;
+}
+
+.pdfl-doc-open {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.pdfl-doc-open .list-item-copy strong {
+  overflow-wrap: anywhere;
+}
+
+.pdfl-doc-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-left: auto;
+  padding: 0 6px 8px 0;
+}
+
+.pdfl-doc-actions button,
+.pdfl-doc-actions select {
+  padding: 7px 10px;
+  border: 1px solid var(--tc-bd-cbd5e1, #cbd5e1);
+  border-radius: 8px;
+  background: var(--tc-bg-ffffff, #ffffff);
+  color: var(--tc-fg-4338ca, #4338ca);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pdfl-danger,
+.pdfl-doc-actions .pdfl-danger {
+  border-color: var(--tc-bd-fecdd3, #fecdd3);
+  color: var(--tc-fg-be123c, #be123c);
+}
+
+/* Who can open: dialog */
+.pdfl-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.pdfl-dialog {
+  width: min(860px, 100%);
+  max-height: 90vh;
+  overflow: auto;
+  padding: 22px;
+  border-radius: 16px;
+  background: var(--tc-bg-ffffff, #ffffff);
+  color: var(--tc-fg-1e293b, #1e293b);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.pdfl-dialog h3 {
+  margin: 0 0 6px;
+}
+
+.pdfl-access-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.pdfl-access-grid fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--tc-bd-e2e8f0, #e2e8f0);
+  border-radius: 12px;
+}
+
+.pdfl-access-grid legend {
+  padding: 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pdfl-people {
+  max-height: 260px;
+  overflow: auto;
+  margin-top: 8px;
+}
+
+.pdfl-people + * {
+  margin-top: 8px;
+}
+
+.pdfl-access-grid .pdfl-input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.pdfl-dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.pdfl-dialog-actions .pdfl-muted {
+  margin-right: auto;
+}
+
+/* Viewer */
+.pdfv {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  background: #2b2d33;
+}
+
+.pdfv-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  background: #1c1d21;
+  color: #f1f1f4;
+}
+
+.pdfv-title {
+  display: grid;
+  min-width: 0;
+}
+
+.pdfv-title strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pdfv-title span {
+  font-size: 12px;
+  color: #b4b5bf;
+}
+
+.pdfv-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pdfv-tools button {
+  min-width: 36px;
+  padding: 7px 10px;
+  border: 1px solid #3d3f47;
+  border-radius: 8px;
+  background: #2b2d33;
+  color: #f1f1f4;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.pdfv-tools button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.pdfv-tools .pdfv-zoom {
+  min-width: 62px;
+}
+
+.pdfv-tools .pdfv-close {
+  background: #f1f1f4;
+  color: #1c1d21;
+  font-weight: 700;
+}
+
+.pdfv-note {
+  padding: 8px 14px;
+  background: var(--tc-bg-fef3c7, #fef3c7);
+  color: var(--tc-fg-92400e, #92400e);
+  font-size: 12px;
+}
+
+.pdfv-scroll {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pdfv-page {
+  flex: none;
+  background: #ffffff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+}
+
+.pdfv-page canvas {
+  display: block;
+}
+
+.pdfv-protected .pdfv-page canvas {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.pdfv-status {
+  margin: 40px 0;
+  color: #f1f1f4;
+}
+
+.pdfv-error {
+  color: #fecdd3;
+}
+
+@media (max-width: 900px) {
+  .pdfl-layout,
+  .pdfl-access-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pdfl-doc-row {
+    flex-wrap: wrap;
+  }
+
+  .pdfl-doc-actions {
+    width: 100%;
+    padding: 0 10px 10px;
+    justify-content: flex-start;
+  }
+
+  .pdfv-scroll {
+    padding: 8px;
+  }
+}
+
+/* A protected PDF never prints from the viewer. */
+@media print {
+  .pdfv-protected {
+    display: none !important;
+  }
+}

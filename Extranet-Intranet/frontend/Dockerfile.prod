@@ -1,0 +1,20 @@
+FROM node:22-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+ARG VITE_TURN_URL=""
+ARG VITE_TURN_USERNAME=""
+ARG VITE_TURN_CREDENTIAL=""
+ENV VITE_TURN_URL=$VITE_TURN_URL VITE_TURN_USERNAME=$VITE_TURN_USERNAME VITE_TURN_CREDENTIAL=$VITE_TURN_CREDENTIAL
+RUN npm run build
+
+FROM nginxinc/nginx-unprivileged:1.27-alpine
+# A template: at start-up nginx fills in ${GG_PROXY_SECRET} (shared with the backend's FRONTEND_PROXY_SECRET).
+# Empty by default, so nginx starts without it and the backend simply ignores the header.
+ENV GG_PROXY_SECRET=""
+COPY deploy/nginx.conf /etc/nginx/templates/default.conf.template
+COPY deploy/security-headers.conf /etc/nginx/security-headers.conf
+COPY --from=build /app/dist /usr/share/nginx/html
+EXPOSE 8080
+HEALTHCHECK --interval=15s --timeout=4s --retries=5 CMD wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1

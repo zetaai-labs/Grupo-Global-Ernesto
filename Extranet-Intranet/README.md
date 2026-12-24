@@ -1,434 +1,375 @@
+# 🌐 Global Group Platform
 
-# Global Group Platform
+### A Unified Digital Workspace | Intranet & Extranet
 
-A secure, modular corporate **Intranet and Extranet platform** designed for Grupo Global Plataforma Bilateral to centralize document management, internal communication, file sharing, and business workflows across Europe, India, and the rest of the world.
+<p align="center">
 
-The platform aims to deliver a structured, Dataprius-style collaborative workspace under the Global Group brand, with centralized administration, controlled document access, regional permissions, and integrated communication tools.
+**Connecting People · Managing Documents · Simplifying Collaboration**
 
----
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-Build%20Tool-646CFF?logo=vite&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white)
+![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-290%20passing-2ea44f)
+![Status](https://img.shields.io/badge/Development-Complete%20·%20Pre--launch-2ea44f)
 
-## 🚀 Project Overview
-
-**Global Group Platform** is a corporate collaboration and document management system designed to connect employees, departments, external partners, vendors, and clients through a unified digital workspace.
-
-The platform is organized around two primary areas:
-
-### Intranet
-A centralized internal workspace for employees and administrators to manage corporate documents, collaborate across departments, communicate with colleagues, and coordinate business operations.
-
-### Extranet
-A controlled external collaboration environment designed to facilitate secure document exchange and interaction with external partners, vendors, and clients.
-
-The platform is intended to provide an experience inspired by the modular interface and functional capabilities of Dataprius (Data Plus), customized for Grupo Global's branding, operational requirements, and multi-regional structure.
+</p>
 
 ---
 
-## ✨ Platform Features & Functional Requirements
+## 🎬 Project Demo
 
-The following modules represent the intended functional scope based on the client's requirements.
+<p align="center">
 
-### 1. Cloud Folders
+**[▶ Watch Extranet-Intranet Platform Demo Video](https://drive.google.com/file/d/1YEFBk3q8lZ2R5NVyE6IYEkPo9z0X_h_1/view)**
 
-A centralized, hierarchical cloud document repository for storing and organizing corporate files and folders.
+</p>
 
-- Organize documents through a structured folder and subfolder hierarchy.
-- Apply role-based access control and individual folder permissions.
-- Support controlled access to departmental and project-related documents.
-- Provide a centralized location for corporate document management.
-
-### 2. Trash / Recycle Bin
-
-A secure file recovery system designed to protect corporate documents against accidental or unauthorized deletion.
-
-- Provide a dedicated location for deleted files.
-- Support file recovery when documents are accidentally deleted.
-- Apply security policies to prevent unauthorized deletion and recovery.
-- Help maintain better control over document lifecycle management.
-
-### 3. Backups
-
-An automated and historical backup management system for protecting important corporate data.
-
-- Maintain automated backups of corporate files and assets.
-- Support historical backup management.
-- Help protect business documents against accidental data loss.
-- Provide a foundation for data continuity and recovery.
-
-### 4. MetaLinks
-
-A secure link-generation module for distributing files without requiring unrestricted access to the underlying cloud folders.
-
-- Generate secure links for selected files and documents.
-- Enable controlled file distribution.
-- Support external file sharing with authorized recipients.
-- Provide a more controlled approach to sharing corporate information.
-
-### 5. Emails
-
-An integrated email management module that brings internal messaging and email handling into the corporate workspace.
-
-- Support direct internal communication.
-- Provide email handling within the platform.
-- Keep communication accessible alongside other corporate tools.
-- Reduce the need to switch between separate applications for routine communication.
-
-### 6. Linked Folder
-
-A folder synchronization and quick-access module for connecting shared departmental folders and important project directories.
-
-- Provide direct access to linked folders.
-- Support synchronization of shared folder locations.
-- Make cross-departmental directories easier to access.
-- Help teams work with commonly used project and business documents.
-
-### 7. Web Received Files
-
-A digital inbox for receiving files submitted through external web portals and by external clients.
-
-- Receive files uploaded through web portals.
-- Centralize incoming documents from external clients.
-- Provide a dedicated location for externally submitted files.
-- Help internal teams manage and access received documents efficiently.
-
-### 8. AutoFlow
-
-A workflow automation engine for managing document-related processes and routine business operations.
-
-- Support document approval workflows.
-- Enable task assignments.
-- Organize and automate defined business processes.
-- Help reduce manual coordination between employees and departments.
-
-### 9. User Management
-
-A centralized administration dashboard for managing platform users, permissions, regional access, and activity records.
-
-- Manage individual user profiles.
-- Configure granular role-based permissions.
-- Control access across Europe, India, and Global regions.
-- Maintain audit logs for platform activities.
-- Provide centralized administration of user access and permissions.
-
-### 10. External Shares
-
-A dedicated secure workspace for sharing and collaborating on files with people outside the internal organization.
-
-- Support file-sharing activities with external partners, vendors, and clients.
-- Provide a controlled environment for external collaboration.
-- Manage access to shared corporate resources.
-- Help maintain security when working with external stakeholders.
-
-### 11. System Web Page
-
-A centralized entry point for internal corporate information and organizational resources.
-
-- Display internal portal announcements.
-- Provide access to corporate news.
-- Make organizational resources accessible from the platform.
-- Serve as a common information gateway for authenticated users.
-
-### 12. Bottom Toolbar & Integrated Widgets
-
-A common navigation and communication area available to authenticated users, bringing frequently used tools together.
-
-**User Profile**
-- Provide access to the authenticated user's profile.
-
-**Integrated Apps**
-- Provide access to integrated platform applications.
-
-**Video Conferencing**
-- Provide built-in video conferencing access.
-- Support meeting creation and participation through the platform.
-
-**Real-Time Team Chat**
-- Provide team communication through an integrated chat interface.
-- Support real-time communication between platform users.
-
-**Live Sync Status**
-- Display real-time synchronization status.
-- Help users monitor synchronization activity.
-
-**Interactive Operational Calendar**
-- Provide a side calendar for operational scheduling.
-- Make important dates and activities accessible within the workspace.
-
-### 13. Multi-Regional Access & Security
-
-The platform is intended to support corporate operations across multiple geographical regions while maintaining centralized security and access control.
-
-- Support regional access configurations for Europe, India, and Global operations.
-- Apply role-based permissions at the platform level.
-- Provide individual login access for users.
-- Maintain audit-trail traceability across platform activities.
-- Align document storage, sharing, and data handling with GDPR and applicable regional data-protection requirements.
-
-### 14. External Collaboration & Extranet Access
-
-External collaboration is supported through the platform's secure sharing and file-receiving capabilities.
-
-- Enable controlled access for external partners, vendors, and clients.
-- Support secure document distribution through MetaLinks.
-- Receive external documents through Web Received Files.
-- Provide dedicated external-sharing capabilities through External Shares.
-
-The objective is to connect internal operations with external stakeholders without compromising corporate document security.
+> The video shows an early version. The platform described below is the current one.
 
 ---
 
-## 🛠️ Technology Stack
+## 📌 1. Project Overview
 
-### Current Frontend
+Global Group Platform is the corporate **Intranet and Extranet** of **Grupo Global Plataforma Bilateral**, built by **Zeta AI Labs Pvt. Ltd.**
 
-| Technology | Purpose |
-|---|---|
-| React.js | Component-based user interface |
-| Vite | Frontend development server and build tool |
-| JavaScript | Application logic |
-| HTML5 | Application structure |
-| CSS3 | Styling and responsive layouts |
+It brings document management, communication, business operations (the ZYLAX suite), company onboarding, billing and governance into one secure workspace for the Spain · EU · India corridor and the other delegations (UAE, LATAM, USA/Canada, Morocco).
 
-### Planned Backend & Infrastructure
+| 🏢 Intranet (staff) | 🌍 Extranet (external) |
+|:---|:---|
+| Super Admin, Tech Admin, HR, Finance, Managers, Employees | Partner companies, clients, suppliers, investors |
+| Dataprius-style document management | Shared documents, submissions and links |
+| ZYLAX business modules | Quotes, orders, invoices and membership |
+| KYC/KYB, CRM, projects, billing, investor vault | Project milestones and required training |
+| Team chat, video, email, call center | Chat and video with the Global Group team |
 
-The following technologies are planned or under consideration for future development, based on the proposed platform architecture.
-
-| Technology | Intended Purpose |
-|---|---|
-| Node.js | Backend runtime |
-| Express.js | Backend APIs and server-side operations |
-| PostgreSQL | Structured data, users, permissions, and workflow records |
-| AWS | Cloud infrastructure and hosting |
-| S3-compatible storage | Corporate document storage |
-| WebSockets / Socket.IO | Real-time communication and synchronization updates |
-| WebRTC | Video conferencing |
-| IMAP / SMTP | Email integration |
-
-**Note:** Backend services, database integration, authentication, cloud storage, and real-time services have not yet been implemented.
+| | |
+|:---|:---|
+| **Client** | Grupo Global Plataforma Bilateral — Ernesto Morilla Campos |
+| **Development** | Zeta AI Labs Pvt. Ltd. — Chaitanya Rana |
+| **Languages** | Spanish, English, Arabic (right-to-left), Russian, French |
+| **Status** | All features from the client documents and meetings are built and tested. Go-live depends on the client's accounts and answers (see §10). |
 
 ---
 
-## 🔐 Security & Platform Principles
+## 🎯 2. Source Documents
 
-Security and regional access management are central to the platform's design.
+Everything in the platform traces back to one of these client documents:
 
-### Individual User Access
-Each user is intended to have an individual login under the Global Group platform and its own branded domain.
+| Document | What it defines |
+|:---|:---|
+| Requerimiento Intranet (Dataprius / Data Plus) | The 12 core intranet modules and the bottom toolbar |
+| Intranet and Extranet (ZYLAX) | The 29 ZYLAX business modules |
+| Document 1 — System Schema & Data Architecture | Roles and consoles, 5-step KYC/KYB, data tables, Code of Ethics sanctions |
+| Document 2 — Technical Specification | Community, events, CRM & billing, courses, SSO, AI engine, security, GDPR |
+| Business proposal and meeting notes | Membership, India coordination, public assistant, call center, French |
+| RoboShadow vulnerability report | Security headers (all addressed) |
 
-### Role-Based Access Control
-Permissions will be managed centrally to control access to folders, documents, modules, and administrative functions.
-
-### Regional Access Management
-The platform is designed to support independently configured access for:
-
-- Europe
-- India
-- Global
-
-### Audit Trail
-Platform activities are intended to be recorded through audit logs to support traceability and administrative oversight.
-
-### Data Protection
-File storage, document sharing, and audit trails are intended to align with GDPR and applicable regional data-protection requirements.
-
-### Data Ownership
-Grupo Global Plataforma Bilateral retains ownership of its platform data and content.
+The mapping of every requirement to code and tests is in [`docs/requirements-matrix.md`](docs/requirements-matrix.md).
 
 ---
 
-## 📁 Project Structure
+## 👥 3. Roles & Dashboards
 
-The frontend is being developed using React and Vite.
+Each role signs in to its own console (Schema Document §3). The API enforces the same rules as the screens.
 
-The project structure will evolve as modules are implemented and the architecture is finalized.
+| Role | Level | Console | What they manage |
+|:---|:---:|:---|:---|
+| Super Administrator (Ernesto) | 0 | **Presidential Master Console** | Everything: to-do list, key numbers, recent activity, full audit log |
+| Technical Administrator (Zeta) | 1 | **DevOps & Tech Control Center** | Backups, audit log, integrations, system health, accounts |
+| HR Manager | 2 | **HR Operations Dashboard** | Staff accounts, onboarding, ethics compliance, courses, KYC review |
+| Finance Manager | 2 | **Finance Control Panel** | Billing, memberships, invoices, budgets, contracts |
+| Manager / Employee (delegates) | 3 | **Employee & Delegate Workspace** | Approvals, projects, milestones, courses, daily work |
+| Partner / Client / Supplier | 4 | **Client & Partner Hub** | Invoices, quotes, shared documents, project milestones, chat |
+| Confidential Investor | 0-S | **Investor Confidential Vault** | Encrypted deal rooms under NDA |
 
-```text
-Global-Group-Platform/
-│
-├── frontend/
-│   ├── public/
+### How accounts are created
+
+| Who | How |
+|:---|:---|
+| First Super Admin | Created on the server with `npm run admin:create` |
+| Staff | Super Admin / Tech Admin create any role; HR creates managers and employees (User Management → Add user) |
+| Companies | Apply through **Register your organisation** (5-step KYC/KYB). On approval the account is created and a set-password link is emailed |
+| Investors | Added by the Super Admin only |
+
+Admin, HR and Finance must use two-step sign-in (QR code with Google/Microsoft Authenticator, or a security key) when `MFA_ENFORCE=true`.
+
+---
+
+## 🧩 4. Platform Modules
+
+### 4.1 Core intranet (Dataprius requirement)
+
+| Module | What it does |
+|:---|:---|
+| Cloud Folders | Folder tree with per-folder permissions, versions, encrypted files |
+| Recycle Bin | Restore deleted files and folders within the retention period |
+| Backups | Automatic daily database and file backups, restore by admins |
+| MetaLinks | Expiring, password-protected download links for outsiders |
+| Emails | Company inbox (IMAP) and sending (SMTP) inside the platform |
+| Linked Folder | Each person's quick-access folder linked to company storage |
+| Web Received Files | Public upload page that drops files into an inbox |
+| AutoFlow | Multi-step approvals and task workflows |
+| User Management | Accounts, roles, regions, privacy status, GDPR export and erasure |
+| External Shares | Folders shared with partners, clients and suppliers |
+| System Web Page | Company announcements, news and resources |
+| Bottom Toolbar | Profile, apps, live sync status, chat, video, help — plus the calendar |
+
+### 4.2 ZYLAX business suite (29 modules)
+
+| Area | Modules |
+|:---|:---|
+| Talent & Human Capital | People (org chart), Onboarding, Attendance & Leave (clock in/out), Workplace Safety |
+| Finance & Supply Chain | Expenses & Finance, e-Procurement & Vendors (sealed bids), Supply Chain & Approvals |
+| Technology & Operations | IT Assets, Bug & Incident Tracker, HelpDesk, Site Inspector |
+| Projects | Projects & TaskzDone |
+| Commercial (extranet) | Sales & Leads, Orders & CRM, Contacts & Quotes (RFQ → quote), POS with invoicing |
+| Partnerships | Franchises & Distributors, Product Catalog |
+| External support | Client Support tickets, Call Log |
+| Sector modules | Events, Education, Volunteers, Hospitality, Fleet, Real Estate, Construction, Legal Cases, Facilities & Travel |
+
+Every module has search, filters, Excel/CSV export and reports, and only shows each role what it may use.
+
+### 4.3 Business, governance & community
+
+| Module | What it does |
+|:---|:---|
+| Organizations & KYC/KYB | 5 steps: details → legal documents → NIF/VAT (VIES) and EU PIC checks → sanctions/PEP screening → approval and NDA |
+| Paid membership | Survey at registration; 1, 2 or 3 years (€15k / €30k / €45k); card or PayPal; 50/50 revenue split report |
+| CRM Pipeline | Lead → proposal → due diligence → active contract, with confidentiality levels |
+| Commercial & Billing | Quotes, orders, compliant invoices, subscriptions, Stripe and PayPal |
+| Projects & Programs | Budgets, phases, milestones shared with partners |
+| Investor Vault | AES-256 encrypted profiles and deal rooms; every access logged |
+| Ethics & Compliance | Code of Ethics signature by tier and the 3-tier sanction regime |
+| Community | Activity feed, people directory, committees, video bios |
+| Courses & Events | SCORM / xAPI courses, quizzes, signed certificates, hybrid events, B2B meetings |
+| Call Center | Campaigns, contact lists, agent desk with scripts, callbacks, live supervisor board |
+| Public AI assistant | "Ask us" for visitors and members, answering only from approved knowledge |
+| Calendar | Meetings with invitations, reminders and private video rooms |
+
+### 4.4 Communication
+
+| Feature | Technology |
+|:---|:---|
+| Team chat | Socket.IO, messages encrypted at rest |
+| Private chat | End-to-end encrypted (ECDH P-256 + AES-GCM) — not even admins can read it |
+| Video meetings | WebRTC (LiveKit when configured) |
+| Live translation | Chat and content translated on demand (Claude) |
+| Phone alerts | Web Push; installable as an app (PWA) |
+
+---
+
+## 🛠️ 5. Technology Stack
+
+| Layer | Technology |
+|:---|:---|
+| Frontend | React 19, Vite, React Router, plain CSS with light/dark themes, PWA |
+| Backend | Node.js 22, Express 5, Socket.IO, zod validation |
+| Database | PostgreSQL 16, 21 versioned migrations with checksums |
+| Files | Local disk or Amazon S3, AES-256-GCM encryption |
+| Security | JWT sessions, TOTP and WebAuthn MFA, RBAC, rate limits, CSP/COOP/COEP headers, tamper-evident audit log |
+| Payments | Stripe, PayPal |
+| Integrations | VIES, OpenSanctions, Google Workspace / Microsoft 365 provisioning, OIDC single sign-on, SMTP/IMAP, Mux or Cloudflare Stream, Claude (Anthropic) |
+| Testing | `node:test` + supertest — **290 tests** against a real PostgreSQL |
+| Deployment | Docker (`Dockerfile.prod`, `docker-compose.prod.yml`), nginx, Render blueprint |
+
+---
+
+## 📁 6. Project Structure
+
+```
+Extranet-Intranet/
+├── backend/
+│   ├── server.js                  # HTTP + Socket.IO entry point
 │   ├── src/
-│   ├── index.html
-│   ├── package.json
-│   └── vite.config.js
-│
-├── README.md
-│
-└── .gitignore
+│   │   ├── app.js                 # Express app, security headers, routes
+│   │   ├── config/                # env, database, roles
+│   │   ├── controllers/           # one per area (auth, users, organizations, billing…)
+│   │   ├── routes/
+│   │   ├── services/              # storage, email, backups, membership, GDPR…
+│   │   ├── integrations/          # Stripe, PayPal, AI, vault keys, video…
+│   │   ├── zylax/                 # the 29 ZYLAX modules (definitions + engine)
+│   │   ├── sockets/               # chat and presence
+│   │   └── jobs/                  # backups, email sync, reminders
+│   ├── database/
+│   │   ├── schema/init.sql
+│   │   ├── migrations/            # 0001 … 0021
+│   │   ├── scripts/               # migrate, create-admin, re-encrypt vault
+│   │   └── seeds/                 # demo data (development only)
+│   └── test/                      # 290 tests
+├── frontend/
+│   ├── src/
+│   │   ├── main.jsx               # routes
+│   │   ├── api/                   # axios client and session
+│   │   ├── i18n/                  # es, ar, ru, fr translations
+│   │   └── components/
+│   │       ├── Landing Page/  Login/  Auth/  Onboarding/
+│   │       └── Portals/
+│   │           ├── Intranet/      # staff screens
+│   │           ├── Extranet/      # partner, client, supplier, investor screens
+│   │           └── Shared/        # navigation, ZYLAX, chat, video, privacy…
+│   └── deploy/                    # nginx.conf, security-headers.conf
+├── docs/                          # requirements matrix, architecture, deployment…
+├── docker-compose.yml             # local stack
+└── docker-compose.prod.yml        # production stack
 ```
 
-Additional folders and services may be introduced as backend development and infrastructure integration begin.
-
 ---
 
-## 💻 Getting Started
-
-Follow these instructions to run the frontend locally.
+## 💻 7. Local Development
 
 ### Prerequisites
 
-Make sure you have installed:
+Node.js 22+, PostgreSQL 16 (or Docker), Git.
 
-- [Node.js](https://nodejs.org/)
-- npm (included with Node.js)
-- [Git](https://git-scm.com/)
-
-### 1. Clone the Repository
+### Quickest: root launcher
 
 ```bash
-git clone https://github.com/zetaai-labs/Grupo-Global-Ernesto.git
+python run.py        # backend on :5000, frontend on :5173
 ```
 
-### 2. Navigate to the Project
+### Manual
 
 ```bash
-cd Global-Group-Platform
-```
-
-### 3. Navigate to the Frontend
-
-```bash
-cd frontend
-```
-
-### 4. Install Dependencies
-
-```bash
+# Backend
+cd Extranet-Intranet/backend
+cp .env.example .env          # set JWT_SECRET, DATABASE_URL, SEED_USER_PASSWORD
 npm install
-```
-
-### 5. Start the Development Server
-
-```bash
+npm run db:init               # base schema
+npm run db:migrate            # migrations 0001–0021
+npm run db:seed               # demo accounts and data (development only)
 npm run dev
+
+# Frontend (second terminal)
+cd Extranet-Intranet/frontend
+npm install
+npm run dev                   # http://localhost:5173
 ```
 
-The application will generally be available at:
+The backend refuses to start without `JWT_SECRET` and `DATABASE_URL`. Demo accounts (`admin@gmail.com`, `hr@gmail.com`, `partner@gmail.com`, …) use the password from `SEED_USER_PASSWORD`.
 
-```text
-http://localhost:5173
-```
+**Sign in as a role directly (development only):** start the frontend with `VITE_DEMO_AS=hr npm run dev` and open `/`.
 
-### 6. Build for Production
+### Docker
 
 ```bash
-npm run build
+cd Extranet-Intranet
+JWT_SECRET=<random> SEED_USER_PASSWORD=<password> DB_PASSWORD=<db-password> docker compose up --build
 ```
 
-### 7. Preview the Production Build
+---
+
+## 🧪 8. Tests
 
 ```bash
-npm run preview
+cd Extranet-Intranet/backend
+DATABASE_URL=postgres://user:pass@localhost:5432/test_db npm test
 ```
 
----
-
-## 🔧 Development Guidelines
-
-To maintain code quality and make collaboration easier:
-
-- Keep components modular and reusable.
-- Maintain readable and consistent code.
-- Separate UI components, pages, and styling wherever appropriate.
-- Follow consistent naming conventions.
-- Avoid hardcoding values that may later come from APIs.
-- Keep future backend integration in mind.
-- Ensure the interface remains responsive across different screen sizes.
-- Test changes locally before pushing them.
-- Document important changes and new functionality.
+Use a **throwaway database** — the tests create and delete data. They cover login and MFA, every role's permissions, region and organisation isolation, KYC, billing and payments, the 29 ZYLAX modules, GDPR, consent, membership, the public assistant, the call center, end-to-end encrypted chat and the dashboards.
 
 ---
 
-## 🤝 Collaboration & Contribution
+## 🚀 9. Deployment
 
-Contributions and suggestions from developers are welcome.
+| Option | Files | Notes |
+|:---|:---|:---|
+| Docker on a VPS / AWS | `docker-compose.prod.yml`, `backend/Dockerfile.prod`, `frontend/Dockerfile.prod` | nginx serves the app and proxies `/api` and `/socket.io` to the backend. Never seeds demo data |
+| Render | `render.yaml` blueprint (repo root) | Backend as a private service with a persistent disk, Postgres in Frankfurt |
 
-If you are working on this project:
+Steps for a new server:
 
-1. Clone the repository.
-2. Create a separate branch for your changes.
-3. Implement your changes.
-4. Test your work locally.
-5. Commit your changes with a meaningful commit message.
-6. Push your branch to GitHub.
-7. Create a Pull Request for review.
+1. Set the environment variables (see below) — keep secrets in a password manager, never in git.
+2. `npm run db:migrate` — applies all migrations (runs automatically on Render before each deploy).
+3. `npm run admin:create -- --email <email> --name "<name>"` — the first Super Admin.
+4. Point the domain and HTTPS (Cloudflare) at the web service.
+5. Save `STORAGE_ENCRYPTION_KEY` and `VAULT_ENCRYPTION_KEY` safely — losing them makes encrypted files unreadable.
 
-### Example Git Workflow
+More detail: [`docs/deployment.md`](docs/deployment.md), [`docs/cloudflare.md`](docs/cloudflare.md), [`docs/disaster-recovery.md`](docs/disaster-recovery.md).
+
+### Main environment settings (`backend/.env.example` lists all)
+
+| Group | Variables |
+|:---|:---|
+| Required | `DATABASE_URL`, `JWT_SECRET`, `FRONTEND_ORIGIN` |
+| Encryption | `STORAGE_ENCRYPTION_KEY`, `VAULT_ENCRYPTION_KEY` (or AWS KMS / HashiCorp Vault) |
+| Security | `MFA_ENFORCE`, `WEBAUTHN_RP_ID`, `WEBHOOK_SECRET`, `CLOUDFLARE_*` |
+| Email | `SMTP_*`, `MAIL_FROM`, `IMAP_*` |
+| Storage & backups | `STORAGE_DRIVER`, `S3_*`, `BACKUP_*` |
+| Payments | `STRIPE_*`, `PAYPAL_*`, `MEMBERSHIP_REVENUE_SPLIT` |
+| Compliance | `OPENSANCTIONS_API_KEY`, `VIES_ENABLED`, `PRIVACY_POLICY_*` |
+| AI | `ANTHROPIC_API_KEY`, `AI_MODEL`, `ASSISTANT_MODEL` |
+| Sign-in & accounts | `OIDC_*`, `GOOGLE_*`, `MS_*` |
+| Video & alerts | `LIVEKIT_*`, `MUX_*` / `CF_STREAM_*`, `VAPID_*` |
+
+Any integration without its keys switches itself off and says so on **System settings → Integrations**.
+
+---
+
+## 📊 10. Status
+
+| Area | Status |
+|:---|:---:|
+| Core intranet (12 Dataprius modules) | ✅ Built & tested |
+| ZYLAX suite (29 modules) | ✅ Built & tested |
+| Roles, consoles and permissions | ✅ Built & tested |
+| KYC/KYB onboarding and membership | ✅ Built & tested |
+| CRM, billing, Stripe & PayPal | ✅ Built (test mode) |
+| Investor vault, ethics, GDPR, audit log | ✅ Built & tested |
+| Community, courses, events, call center | ✅ Built & tested |
+| Chat (incl. end-to-end encrypted), video, email | ✅ Built & tested |
+| 5 languages | ✅ Built (native-speaker review pending) |
+| Security headers (RoboShadow report) | ✅ Addressed |
+| Staging deployment (Render) | 🟡 Running |
+| Live keys, client content, December testing | ⚪ Waiting for the client |
+| Penetration test, load test | ⚪ Before go-live |
+| Production go-live | ⚪ Planned for January 2027 |
+
+---
+
+## 🔐 11. Security
+
+| Area | Implementation |
+|:---|:---|
+| Sign-in | Passwords hashed with bcrypt, rate-limited login, session revocation, "log out everywhere" |
+| Two-step sign-in | TOTP (QR code) or WebAuthn security keys; mandatory for Admin, HR, Finance |
+| Access control | Role-based permissions checked on every API call, region and organisation isolation |
+| Data at rest | Files, chat and confidential fields encrypted with AES-256-GCM; investor vault with its own key |
+| Audit trail | Every operation logged, hash-chained, searchable and exportable; optional S3 Object Lock |
+| Privacy | Consent recorded per policy version; data export, rectification and erasure (GDPR ARCO) |
+| Web | Strict CSP, HSTS, COOP/COEP, no framing, CORS limited to the platform's own origin |
+
+---
+
+## 🤝 12. Contributing
 
 ```bash
-git checkout -b your-name
-
-git add .
-
-git commit -m "Add your feature description"
-
-git push origin your-name
+git checkout venky                          # working branch (main branch: kuheli)
+git pull origin venky
+git add <file> <file>                       # add files by name — never "git add ." 
+git commit -m "Describe the change"
+git push origin venky
 ```
 
----
+| Rule | Why |
+|:---|:---|
+| Never commit `.env` files or keys | They contain real credentials |
+| Add files by name | Avoids committing secrets or someone else's work |
+| Never edit an applied migration | Add a new numbered migration instead (checksums are verified) |
+| Run the tests before pushing | `npm test` in `backend` against a throwaway database |
+| New screen text goes through `t()` | And into the translation files for es, ar, ru and fr |
 
-## 📌 Development Status
-
-The project is currently in its initial frontend development phase.
-
-| Component | Status |
-|---|---|
-| Initial frontend setup | Completed |
-| React + Vite configuration | Completed |
-| Frontend development | In Progress |
-| Cloud Folders | Planned |
-| Trash / Recycle Bin | Planned |
-| Backups | Planned |
-| MetaLinks | Planned |
-| Emails | Planned |
-| Linked Folder | Planned |
-| Web Received Files | Planned |
-| AutoFlow | Planned |
-| User Management | Planned |
-| External Shares | Planned |
-| System Web Page | Planned |
-| Bottom Toolbar & Widgets | Planned |
-| Multi-regional access management | Planned |
-| Backend development | Not Started |
-| PostgreSQL integration | Not Started |
-| Authentication and authorization | Planned |
-| Cloud storage integration | Planned |
-| Real-time communication | Planned |
-| Video conferencing | Planned |
-| Deployment | Planned |
-
-*Statuses should be updated as individual features are developed and tested.*
+The early day-by-day log (setup, landing page, backend planning) is kept in [`docs/development-log.md`](docs/development-log.md).
 
 ---
 
-## 🗺️ Future Development Direction
+<p align="center">
 
-The platform is intended to evolve through multiple development stages:
+**🌐 GLOBAL GROUP PLATFORM**
 
-1. **Frontend Development:** Build the core interface and modular user experience.
-2. **Core Document Management:** Implement Cloud Folders, Trash / Recycle Bin, Backups, and MetaLinks.
-3. **User & Access Management:** Implement authentication, user profiles, permissions, and regional access.
-4. **Collaboration & Communication:** Integrate Emails, Linked Folder, Web Received Files, External Shares, chat, and video conferencing.
-5. **Workflow Automation:** Develop AutoFlow and operational management capabilities.
-6. **Infrastructure Integration:** Connect the backend, PostgreSQL, cloud storage, and real-time services.
-7. **Regional Rollout:** Prepare the platform for Europe, India, and other global operations.
-8. **Testing & Stabilization:** Perform security testing, performance optimization, documentation, and deployment preparation.
+*One Workspace. Connected Everywhere.*
 
----
+A unified digital workspace for document management, secure collaboration and global business operations.
 
-## 📄 Project Information
-
-| Field | Details |
-|---|---|
-| Project Name | Global Group Platform |
-| Client | Grupo Global Plataforma Bilateral |
-| Development Organization | Zeta AI Labs Pvt. Ltd. |
-| Platform Type | Corporate Intranet & Extranet |
-| Development Approach | Frontend-first, modular development |
-| Initial Frontend Stack | React.js + Vite |
-| Target Operations | Europe, India, and Global |
-| Current Status | Active Development |
-
----
-
-**Global Group Platform**  
-*A unified digital workspace for secure document management, collaboration, and global business operations.*
+</p>

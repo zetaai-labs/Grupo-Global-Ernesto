@@ -1,0 +1,4 @@
+/* Hindi (Devanagari) letters join into one another; letter spacing pulls them apart, so it is off in Hindi. */
+html[lang='hi'] body * {
+  letter-spacing: normal !important;
+}
