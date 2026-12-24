@@ -9,6 +9,11 @@
 // put a 1280x720 (or 1920x1080) JPG in public/meeting and add a line here.
 export const IMAGE_BACKGROUNDS = [
   { id: 'brand', src: '/meeting/grupo-global-background.jpg', label: 'Grupo Global (official)' },
+  { id: 'oficial', src: '/meeting/gg-bg-oficial.jpg', label: 'Grupo Global — world' },
+  { id: 'gastbie', src: '/meeting/gg-bg-gastbie.jpg', label: 'Grupo Global Gastbie' },
+  { id: 'zilabs', src: '/meeting/gg-bg-zilabs.jpg', label: 'Grupo Global Z iLabs' },
+  { id: 'espana-india', src: '/meeting/gg-bg-espana-india.jpg', label: 'Spain — India' },
+  { id: 'sencillo', src: '/meeting/gg-bg-sencillo.jpg', label: 'Grupo Global (light)' },
 ]
 export const BACKGROUNDS = [...IMAGE_BACKGROUNDS.map((item) => item.id), 'blur', 'none']
 const STORAGE_KEY = 'gg_meeting_background'
