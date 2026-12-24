@@ -1067,6 +1067,8 @@ CREATE TABLE IF NOT EXISTS zx_order_events (
 CREATE INDEX IF NOT EXISTS idx_zx_order_events_order ON zx_order_events(order_id, created_at);
 
 -- ZYLAX: shared record engine for the operational, extranet and sector modules.
+-- zx_records is the header of every record; each record type keeps its fields in its own table
+-- zx_<module>_<entity> (migration 0043, database/scripts/zylax-schema.js).
 CREATE SEQUENCE IF NOT EXISTS zx_record_seq;
 ALTER TABLE zx_products ADD COLUMN IF NOT EXISTS specifications TEXT;
 
@@ -1077,7 +1079,6 @@ CREATE TABLE IF NOT EXISTS zx_records (
   entity VARCHAR(40) NOT NULL,
   title VARCHAR(255) NOT NULL,
   status VARCHAR(30) NOT NULL,
-  data JSONB NOT NULL DEFAULT '{}'::jsonb,
   sealed_data TEXT,
   owner_org_id UUID REFERENCES organizations(org_id) ON DELETE SET NULL,
   customer_org_id UUID REFERENCES organizations(org_id) ON DELETE SET NULL,
@@ -1090,7 +1091,6 @@ CREATE INDEX IF NOT EXISTS idx_zx_records_entity ON zx_records(module, entity, s
 CREATE INDEX IF NOT EXISTS idx_zx_records_customer ON zx_records(customer_org_id);
 CREATE INDEX IF NOT EXISTS idx_zx_records_assigned ON zx_records(assigned_to);
 CREATE INDEX IF NOT EXISTS idx_zx_records_creator ON zx_records(created_by);
-CREATE INDEX IF NOT EXISTS idx_zx_records_data ON zx_records USING GIN (data);
 
 CREATE TABLE IF NOT EXISTS zx_record_events (
   event_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

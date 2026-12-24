@@ -35,8 +35,7 @@ const openTo = (alias, roleParam, userParam) => `EXISTS (
     (a.kind = 'role' AND a.value = ${roleParam})
     OR (a.kind = 'user' AND a.value = ${userParam}::text)
     OR (a.kind = 'department' AND a.value IN (
-      SELECT p.data->>'department' FROM zx_records p
-      WHERE p.module = 'people' AND p.entity = 'profiles' AND p.data->>'user' = ${userParam}::text))))`
+      SELECT p.department::text FROM zx_people_profiles p WHERE p."user" = ${userParam}::int))))`
 
 /** The section if this user may open it, else null. */
 async function visibleSection(req, sectionId) {

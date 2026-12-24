@@ -4,6 +4,7 @@ import { STAFF_ROLES } from '../config/roles.js'
 import { writeAudit } from '../services/audit.js'
 import { orgPredicate } from '../services/scope.js'
 import { httpError } from './rules.js'
+import { attachDataOf, updateData } from './storage.js'
 
 /**
  * Fleet GPS. A driver shares the vehicle position from their phone with one tap; nothing runs in the
@@ -26,11 +27,12 @@ async function vehicleFor(req) {
   if (!STAFF_ROLES.includes(req.user.role)) throw httpError(403, 'Staff only.')
   if (!UUID.test(req.params.id)) throw httpError(400, 'Invalid id.')
   const { rows } = await query(
-    `SELECT r.record_id, r.title, r.data FROM zx_records r
+    `SELECT r.record_id, r.title FROM zx_records r
      WHERE r.module = 'fleet' AND r.entity = 'vehicles' AND r.record_id = $1 AND ${orgPredicate('r.owner_org_id', '$2')}`,
     [req.params.id, req.user.org_scope ?? null],
   )
   if (!rows[0]) throw httpError(404, 'Vehicle not found.')
+  await attachDataOf({ query }, 'fleet', 'vehicles', rows)
   return rows[0]
 }
 
@@ -38,8 +40,8 @@ async function vehicleFor(req) {
 async function drivesVehicle(user, vehicle) {
   if (Number(vehicle.data?.driver) === user.sub) return true
   const { rowCount } = await query(
-    `SELECT 1 FROM zx_records WHERE module = 'fleet' AND entity = 'trips' AND status IN ('PLANNED', 'IN_PROGRESS')
-       AND data->>'vehicle' = $1 AND (data->>'driver')::int = $2 LIMIT 1`,
+    `SELECT 1 FROM zx_records r JOIN zx_fleet_trips t ON t.record_id = r.record_id
+     WHERE r.status IN ('PLANNED', 'IN_PROGRESS') AND t.vehicle = $1 AND t.driver = $2 LIMIT 1`,
     [vehicle.record_id, user.sub],
   )
   return rowCount > 0
@@ -58,10 +60,8 @@ export async function reportPosition(req, res) {
     [vehicle.record_id, req.user.sub, p.lat.toFixed(6), p.lng.toFixed(6), p.accuracy_m == null ? null : Math.round(p.accuracy_m), p.speed_kmh ?? null],
   )
   const last = `${Number(p.lat).toFixed(5)}, ${Number(p.lng).toFixed(5)}`
-  await query(
-    `UPDATE zx_records SET data = jsonb_set(data, '{last_location}', to_jsonb($2::text)), updated_at = now() WHERE record_id = $1`,
-    [vehicle.record_id, last],
-  )
+  await updateData({ query }, 'fleet', 'vehicles', vehicle.record_id, { last_location: last })
+  await query('UPDATE zx_records SET updated_at = now() WHERE record_id = $1', [vehicle.record_id])
   await writeAudit(req.user.sub, 'ZX_VEHICLE_POSITION', 'zx_records', vehicle.record_id)
   return res.status(201).json({ data: rows[0], message: 'Position shared.' })
 }

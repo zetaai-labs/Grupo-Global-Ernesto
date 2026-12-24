@@ -38,10 +38,11 @@ import { prospectFollowUpRu } from './prospectfollowup'
 import { pdfLibraryRu } from './pdflibrary'
 import { courseAccessRu } from './courseaccess'
 import { bookingsRu } from './bookings'
+import { portfolioRu } from './portfolio'
 import { recordingsRu } from './recordings'
 import { signInsRu } from './signins'
 import { presidentialRu } from './presidential'
 import { extranetHubRu } from './extranethub'
 import { onboardingFormRu } from './onboardingform'
 
-export default { ...bookingsRu, ...recordingsRu, ...signInsRu, ...courseAccessRu, ...pdfLibraryRu, ...qaFixesRu, ...ru1, ...ru2, ...ru3, ...ru4, ...ru5, ...ru6, ...landingRu, ...coursePackagesRu, ...orgPeopleRu, ...zylaxDepthRu, ...eventsHybridRu, ...aiRu, ...pwaRu, ...aiEngineRu, ...clockRu, ...videoRu, ...monitoringRu, ...attendanceRu, ...translateRu, ...workspaceRu, ...privacyRu, ...membershipRu, ...assistantRu, ...auditRu, ...prospectsRu, ...simpleHomeRu, ...callCenterRu, ...privateChatRu, ...userMgmtRu, ...loginMapRu, ...meetingRu, ...accessRu, ...intranetAccessRu, ...registerPopupRu, ...prospectFollowUpRu, ...presidentialRu, ...extranetHubRu, ...onboardingFormRu }
+export default { ...portfolioRu, ...bookingsRu, ...recordingsRu, ...signInsRu, ...courseAccessRu, ...pdfLibraryRu, ...qaFixesRu, ...ru1, ...ru2, ...ru3, ...ru4, ...ru5, ...ru6, ...landingRu, ...coursePackagesRu, ...orgPeopleRu, ...zylaxDepthRu, ...eventsHybridRu, ...aiRu, ...pwaRu, ...aiEngineRu, ...clockRu, ...videoRu, ...monitoringRu, ...attendanceRu, ...translateRu, ...workspaceRu, ...privacyRu, ...membershipRu, ...assistantRu, ...auditRu, ...prospectsRu, ...simpleHomeRu, ...callCenterRu, ...privateChatRu, ...userMgmtRu, ...loginMapRu, ...meetingRu, ...accessRu, ...intranetAccessRu, ...registerPopupRu, ...prospectFollowUpRu, ...presidentialRu, ...extranetHubRu, ...onboardingFormRu }

@@ -4,6 +4,7 @@ import request from 'supertest'
 import { PDFDocument } from 'pdf-lib'
 import { app, loginAs } from './helpers.js'
 import { query } from '../src/config/database.js'
+import { insertData } from '../src/zylax/storage.js'
 
 const auth = (session) => ({ Authorization: `Bearer ${session.token}` })
 
@@ -22,6 +23,7 @@ describe('PDF Library', () => {
     const sections = []
     let departmentId
     let profileId
+    let movedProfile
 
     try {
       // Only the Super Admin creates sections.
@@ -58,11 +60,20 @@ describe('PDF Library', () => {
         `INSERT INTO zx_records (ref_no, module, entity, title, status) VALUES ($1, 'people', 'departments', $2, 'ACTIVE') RETURNING record_id`,
         [`PDFT-D-${stamp}`, `Legal ${stamp}`],
       )).rows[0].record_id
-      profileId = (await query(
-        `INSERT INTO zx_records (ref_no, module, entity, title, status, data)
-         VALUES ($1, 'people', 'profiles', 'Wade Warren', 'ACTIVE', jsonb_build_object('user', $2::text, 'department', $3::text)) RETURNING record_id`,
-        [`PDFT-P-${stamp}`, employee.user.id, departmentId],
-      )).rows[0].record_id
+      await insertData({ query }, 'people', 'departments', departmentId, {})
+      // One profile per person (the database enforces it): reuse the employee's profile if there is one.
+      const existing = (await query('SELECT record_id, department FROM zx_people_profiles WHERE "user" = $1', [employee.user.id])).rows[0]
+      if (existing) {
+        movedProfile = existing
+        await query('UPDATE zx_people_profiles SET department = $2 WHERE record_id = $1', [existing.record_id, departmentId])
+      } else {
+        profileId = (await query(
+          `INSERT INTO zx_records (ref_no, module, entity, title, status)
+           VALUES ($1, 'people', 'profiles', 'Wade Warren', 'ACTIVE') RETURNING record_id`,
+          [`PDFT-P-${stamp}`],
+        )).rows[0].record_id
+        await insertData({ query }, 'people', 'profiles', profileId, { user: employee.user.id, job_title: 'Lawyer', department: departmentId })
+      }
 
       assert.equal((await request(app).put(`/api/pdf-library/sections/${open.body.data.section_id}/access`).set(auth(employee))
         .send({ rules: [{ kind: 'role', value: 'employee' }] })).status, 403)
@@ -132,6 +143,7 @@ describe('PDF Library', () => {
       await query('DELETE FROM pdf_documents WHERE section_id = ANY($1::uuid[])', [sections])
       await query('DELETE FROM pdf_sections WHERE section_id = ANY($1::uuid[])', [sections])
       if (profileId) await query('DELETE FROM zx_records WHERE record_id = $1', [profileId])
+      if (movedProfile) await query('UPDATE zx_people_profiles SET department = $2 WHERE record_id = $1', [movedProfile.record_id, movedProfile.department])
       if (departmentId) await query('DELETE FROM zx_records WHERE record_id = $1', [departmentId])
     }
   })

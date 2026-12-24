@@ -1,5 +1,6 @@
 import { query } from '../config/database.js'
 import { unseal } from './engine.controller.js'
+import { attachData } from './storage.js'
 
 /**
  * GDPR handling for ZYLAX records (Art. 15, 17 and 20).
@@ -31,16 +32,16 @@ const ALL_PERSONAL = [...PERSONAL_BY_ASSIGNEE, ...PERSONAL_BY_CREATOR, 'onboardi
 export async function exportZylaxData(userId, email) {
   const subject = [userId, PERSONAL_BY_ASSIGNEE, PERSONAL_BY_CREATOR]
   const [personal, tasks, registrations, opportunities, contacts, work, comments, files] = await Promise.all([
-    query(`SELECT r.ref_no, r.module, r.entity, r.title, r.status, r.data, r.sealed_data, r.created_at, r.updated_at
+    query(`SELECT r.record_id, r.ref_no, r.module, r.entity, r.title, r.status, r.sealed_data, r.created_at, r.updated_at
            FROM zx_records r WHERE ${SUBJECT} ORDER BY r.created_at`, subject),
-    query(`SELECT r.ref_no, r.title, r.status, r.data, r.created_at FROM zx_records r
-           WHERE r.module = 'onboarding' AND r.entity = 'tasks' AND r.data->>'plan' IN (
-             SELECT p.record_id::text FROM zx_records p WHERE p.module = 'onboarding' AND p.entity = 'plans' AND p.assigned_to = $1
-           ) ORDER BY r.created_at`, [userId]),
-    query(`SELECT r.ref_no, r.title, r.status, r.data, r.created_at FROM zx_records r
-           WHERE r.module = 'events' AND r.entity = 'registrations' AND LOWER(r.data->>'email') = LOWER($1)`, [email]),
-    query(`SELECT r.ref_no, r.data->>'contact_name' AS contact_name, r.data->>'contact_email' AS contact_email, r.created_at
-           FROM zx_records r WHERE r.module = 'sales' AND r.entity = 'opportunities' AND LOWER(r.data->>'contact_email') = LOWER($1)`, [email]),
+    query(`SELECT r.record_id, r.module, r.entity, r.ref_no, r.title, r.status, r.created_at
+           FROM zx_records r JOIN zx_onboarding_tasks t ON t.record_id = r.record_id
+           WHERE t.plan IN (SELECT p.record_id FROM zx_records p WHERE p.module = 'onboarding' AND p.entity = 'plans' AND p.assigned_to = $1)
+           ORDER BY r.created_at`, [userId]),
+    query(`SELECT r.record_id, r.module, r.entity, r.ref_no, r.title, r.status, r.created_at
+           FROM zx_records r JOIN zx_events_registrations g ON g.record_id = r.record_id WHERE LOWER(g.email) = LOWER($1)`, [email]),
+    query(`SELECT r.ref_no, o.contact_name, o.contact_email, r.created_at
+           FROM zx_records r JOIN zx_sales_opportunities o ON o.record_id = r.record_id WHERE LOWER(o.contact_email) = LOWER($1)`, [email]),
     query(`SELECT c.full_name, c.email, c.phone, c.job_title, o.legal_name AS organization, c.created_at
            FROM zx_contacts c LEFT JOIN organizations o ON o.org_id = c.org_id WHERE LOWER(c.email) = LOWER($1)`, [email]),
     query(`SELECT r.ref_no, r.module, r.entity, r.status, r.created_at,
@@ -52,9 +53,11 @@ export async function exportZylaxData(userId, email) {
     query(`SELECT r.ref_no, f.name, f.size_bytes, f.mime_type, f.created_at FROM zx_record_files f
            JOIN zx_records r ON r.record_id = f.record_id WHERE f.created_by = $1 ORDER BY f.created_at`, [userId]),
   ])
+  await attachData({ query }, [...personal.rows, ...tasks.rows, ...registrations.rows])
+  const plain = ({ record_id: _id, module: _module, entity: _entity, ...record }) => record
 
   let confidentialUnavailable = false
-  const personalRecords = personal.rows.map(({ sealed_data: sealed, ...record }) => {
+  const personalRecords = personal.rows.map(({ sealed_data: sealed, record_id: _id, ...record }) => {
     if (!sealed || !PERSONAL_SECRET_ENTITIES.includes(`${record.module}/${record.entity}`)) return record
     try {
       return { ...record, data: { ...record.data, ...unseal(sealed) } }
@@ -66,8 +69,8 @@ export async function exportZylaxData(userId, email) {
 
   return {
     personal_records: personalRecords,
-    onboarding_tasks: tasks.rows,
-    event_registrations: registrations.rows,
+    onboarding_tasks: tasks.rows.map(plain),
+    event_registrations: registrations.rows.map(plain),
     contact_entries: { directory: contacts.rows, sales_opportunities: opportunities.rows },
     work_records: work.rows,
     comments_written: comments.rows,
@@ -81,9 +84,9 @@ export async function eraseZylaxData(client, { userId, email, name, label }) {
   const doomed = await client.query(
     `SELECT r.record_id FROM zx_records r
      WHERE ${SUBJECT}
-        OR (r.module = 'events' AND r.entity = 'registrations' AND LOWER(r.data->>'email') = LOWER($4))
-        OR (r.module = 'onboarding' AND r.entity = 'tasks' AND r.data->>'plan' IN (
-              SELECT p.record_id::text FROM zx_records p WHERE p.module = 'onboarding' AND p.entity = 'plans' AND p.assigned_to = $1))`,
+        OR r.record_id IN (SELECT g.record_id FROM zx_events_registrations g WHERE LOWER(g.email) = LOWER($4))
+        OR r.record_id IN (SELECT t.record_id FROM zx_onboarding_tasks t WHERE t.plan IN (
+              SELECT p.record_id FROM zx_records p WHERE p.module = 'onboarding' AND p.entity = 'plans' AND p.assigned_to = $1))`,
     [userId, ERASE_BY_ASSIGNEE, ERASE_BY_CREATOR, email],
   )
   const doomedIds = doomed.rows.map((row) => row.record_id)
@@ -104,19 +107,18 @@ export async function eraseZylaxData(client, { userId, email, name, label }) {
   await client.query(`DELETE FROM zx_record_events WHERE record_id = ANY($1::uuid[]) AND kind IN ('comment', 'file')`, [leaveIds])
   await client.query(`UPDATE zx_records SET title = 'Leave record', updated_at = now() WHERE record_id = ANY($1::uuid[])`, [leaveIds])
 
-  await client.query(
-    `UPDATE zx_records SET data = data || '{"itinerary": null}'::jsonb, updated_at = now()
-     WHERE module = 'facilities' AND entity = 'travel' AND created_by = $1`,
+  const cleared = async (sql, params) => {
+    const { rows } = await client.query(sql, params)
+    if (rows.length) await client.query('UPDATE zx_records SET updated_at = now() WHERE record_id = ANY($1::uuid[])', [rows.map((row) => row.record_id)])
+  }
+  await cleared(
+    `UPDATE zx_facilities_travel t SET itinerary = NULL FROM zx_records r
+     WHERE r.record_id = t.record_id AND r.created_by = $1 RETURNING t.record_id`,
     [userId],
   )
-  await client.query(
-    `UPDATE zx_records SET data = data || '{"manager": null}'::jsonb, updated_at = now()
-     WHERE module = 'people' AND entity = 'profiles' AND data->>'manager' = $1`,
-    [String(userId)],
-  )
-  await client.query(
-    `UPDATE zx_records SET data = data || '{"contact_name": null, "contact_email": null}'::jsonb, updated_at = now()
-     WHERE module = 'sales' AND entity = 'opportunities' AND LOWER(data->>'contact_email') = LOWER($1)`,
+  await cleared('UPDATE zx_people_profiles SET manager = NULL WHERE manager = $1 RETURNING record_id', [userId])
+  await cleared(
+    'UPDATE zx_sales_opportunities SET contact_name = NULL, contact_email = NULL WHERE LOWER(contact_email) = LOWER($1) RETURNING record_id',
     [email],
   )
   await client.query(

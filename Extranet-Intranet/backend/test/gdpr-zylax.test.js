@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import request from 'supertest'
 import { query } from '../src/config/database.js'
+import { attachData } from '../src/zylax/storage.js'
 import { findEntity, MODULES } from '../src/zylax/definitions.js'
 import {
   CONTACT_FIELDS, ERASE_BY_ASSIGNEE, ERASE_BY_CREATOR, PERSONAL_BY_ASSIGNEE, PERSONAL_BY_CREATOR, RETAINED,
@@ -24,7 +25,7 @@ describe('GDPR coverage of ZYLAX records', () => {
     assert.equal(response.status, 201, `${path}: ${response.body.message}`)
     return response.body.data
   }
-  const row = async (id) => (await query('SELECT * FROM zx_records WHERE record_id = $1', [id])).rows[0]
+  const row = async (id) => (await attachData({ query }, (await query('SELECT * FROM zx_records WHERE record_id = $1', [id])).rows))[0]
   const records = {}
 
   before(async () => {
@@ -112,11 +113,12 @@ describe('GDPR coverage of ZYLAX records', () => {
     assert.equal(leave.title, 'Leave record')
     assert.equal(leave.data.start_date, '2031-02-03')
     assert.ok(await row(records.claim.record_id))
-    assert.equal((await row(records.travel.record_id)).data.itinerary, null)
+    // Cleared columns are NULL in the table, so they no longer appear in the record's details.
+    assert.equal((await row(records.travel.record_id)).data.itinerary ?? null, null)
 
     const opportunity = await row(records.opportunity.record_id)
-    assert.equal(opportunity.data.contact_email, null)
-    assert.equal(opportunity.data.contact_name, null)
+    assert.equal(opportunity.data.contact_email ?? null, null)
+    assert.equal(opportunity.data.contact_name ?? null, null)
     assert.ok(await row(records.colleague.record_id), 'colleague records are untouched')
 
     const named = await query('SELECT COUNT(*)::int AS n FROM zx_records WHERE title LIKE $1', [`%${NAME}%`])

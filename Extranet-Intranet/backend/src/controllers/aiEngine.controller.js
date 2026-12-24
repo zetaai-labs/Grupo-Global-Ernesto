@@ -23,8 +23,8 @@ export async function matchSuggestions(req, res) {
   if (eventId) {
     if (!UUID.test(eventId)) throw fail(400, 'Invalid id.')
     const regs = await query(
-      `SELECT DISTINCT created_by AS id FROM zx_records
-       WHERE module = 'events' AND entity = 'registrations' AND data->>'event' = $1 AND status IN ('CONFIRMED', 'COMPLETED')`,
+      `SELECT DISTINCT r.created_by AS id FROM zx_records r JOIN zx_events_registrations g ON g.record_id = r.record_id
+       WHERE g.event = $1::uuid AND r.status IN ('CONFIRMED', 'COMPLETED')`,
       [eventId],
     )
     candidates = regs.rows.map((row) => row.id).filter(Boolean)

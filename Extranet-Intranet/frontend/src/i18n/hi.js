@@ -12,7 +12,8 @@ import { prospectFollowUpHi } from './prospectfollowup'
 import { pdfLibraryHi } from './pdflibrary'
 import { courseAccessHi } from './courseaccess'
 import { bookingsHi } from './bookings'
+import { portfolioHi } from './portfolio'
 import { recordingsHi } from './recordings'
 import { signInsHi } from './signins'
 
-export default { ...bookingsHi, ...recordingsHi, ...signInsHi, ...courseAccessHi, ...pdfLibraryHi, ...qaFixesHi, ...hi1, ...hi2, ...hi3, ...hi4, ...meetingHi, ...accessHi, ...intranetAccessHi, ...registerPopupHi, ...prospectFollowUpHi }
+export default { ...portfolioHi, ...bookingsHi, ...recordingsHi, ...signInsHi, ...courseAccessHi, ...pdfLibraryHi, ...qaFixesHi, ...hi1, ...hi2, ...hi3, ...hi4, ...meetingHi, ...accessHi, ...intranetAccessHi, ...registerPopupHi, ...prospectFollowUpHi }

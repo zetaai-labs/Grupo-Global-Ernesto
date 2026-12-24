@@ -34,8 +34,9 @@ before(async () => {
 })
 
 after(async () => {
-  await query(`DELETE FROM zx_records WHERE data->>'plan' = ANY($1::text[])`, [created])
-  await query(`DELETE FROM zx_records WHERE module = 'procurement' AND data->>'tender' = ANY($1::text[])`, [created])
+  await query('DELETE FROM zx_records WHERE record_id IN (SELECT record_id FROM zx_onboarding_tasks WHERE plan = ANY($1::uuid[]))', [created])
+  await query(`DELETE FROM zx_records WHERE record_id IN (SELECT record_id FROM zx_procurement_bids WHERE tender = ANY($1::uuid[])
+    UNION SELECT record_id FROM zx_procurement_purchase_orders WHERE tender = ANY($1::uuid[]))`, [created])
   await query('DELETE FROM zx_records WHERE record_id = ANY($1::uuid[])', [created])
   await query(`DELETE FROM zx_records WHERE module = 'attendance' AND entity = 'attendance' AND created_by = $1`, [s.employee.user.id])
   await query('DELETE FROM zx_invoices WHERE corrects_invoice_id = ANY($1::uuid[])', [invoices])
@@ -156,7 +157,9 @@ describe('ZYLAX modules', () => {
 
   it('encrypts secret fields and limits who reads them', async () => {
     const legal = await make(s.admin, 'legal/cases', { title: 'Case T', kind: 'TAX', counterparty: 'Agency', strategy: 'Privileged plan' })
-    const raw = (await query('SELECT data, sealed_data FROM zx_records WHERE record_id = $1', [legal.record_id])).rows[0]
+    // Neither the record header nor its row in zx_legal_cases holds the secret in clear text.
+    const raw = (await query('SELECT r.*, to_jsonb(d) AS detail FROM zx_records r JOIN zx_legal_cases d ON d.record_id = r.record_id WHERE r.record_id = $1', [legal.record_id])).rows[0]
+    assert.ok(raw.sealed_data, 'stored encrypted')
     assert.equal(JSON.stringify(raw).includes('Privileged plan'), false)
     assert.equal((await get(s.admin, `legal/cases/${legal.record_id}`)).body.data.data.strategy, 'Privileged plan')
     assert.equal((await get(s.manager, `legal/cases/${legal.record_id}`)).status, 404, 'unassigned manager cannot read it')

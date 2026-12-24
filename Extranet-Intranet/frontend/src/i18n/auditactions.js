@@ -153,6 +153,7 @@ PDF_UPDATED|PDF renombrado o movido|إعادة تسمية ملف PDF أو نقل
 PDF_UPLOADED|PDF subido|رفع ملف PDF|PDF загружен|PDF importé|PDF अपलोड की गई
 PDF_VIEWED|PDF abierto|فتح ملف PDF|PDF открыт|PDF ouvert|PDF खोली गई
 PDF_WATERMARK_SKIPPED|PDF protegido abierto sin marca de agua|فتح ملف PDF محمي دون علامة مائية|Защищённый PDF открыт без водяного знака|PDF protégé ouvert sans filigrane|सुरक्षित PDF बिना वॉटरमार्क खोली गई
+PORTFOLIO_GUIDE_UPDATED|Guía de venta actualizada|تحديث دليل البيع|Обновлено руководство по продаже|Guide de vente modifié|बिक्री गाइड अपडेट की गई
 PRIVACY_ACCEPTED|Política de privacidad aceptada|قبول سياسة الخصوصية|Политика конфиденциальности принята|Politique de confidentialité acceptée|गोपनीयता नीति स्वीकार की गई
 PRIVACY_WITHDRAWN|Consentimiento de privacidad retirado|سحب الموافقة على الخصوصية|Согласие на обработку отозвано|Consentement de confidentialité retiré|गोपनीयता सहमति वापस ली गई
 PROFILE_PHOTO_REMOVED|Foto de perfil quitada|إزالة صورة الملف الشخصي|Фото профиля удалено|Photo de profil retirée|प्रोफ़ाइल फ़ोटो हटाई गई

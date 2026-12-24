@@ -59,7 +59,7 @@ export async function getSummary(req, res) {
   const { rows } = await query(
     `SELECT
        (SELECT count(*)::int FROM zx_products p WHERE p.active AND ${orgPredicate('p.owner_org_id', '$1')}) AS products,
-       (SELECT count(*)::int FROM zx_products p WHERE p.active AND p.stock_qty <= 5 AND ${orgPredicate('p.owner_org_id', '$1')}) AS low_stock,
+       (SELECT count(*)::int FROM zx_products p WHERE p.active AND p.kind = 'PRODUCT' AND p.stock_qty <= 5 AND ${orgPredicate('p.owner_org_id', '$1')}) AS low_stock,
        (SELECT count(*)::int FROM zx_quotes q WHERE q.status = 'SENT' AND q.valid_until >= CURRENT_DATE AND ${orgPredicate('q.owner_org_id', '$1')}) AS open_quotes,
        (SELECT count(*)::int FROM zx_orders o WHERE o.status IN ('CONFIRMED', 'PROCESSING', 'SHIPPED') AND ${orgPredicate('o.owner_org_id', '$1')}) AS active_orders,
        (SELECT COALESCE(sum(o.total_eur), 0) FROM zx_orders o WHERE o.status <> 'CANCELLED' AND ${orgPredicate('o.owner_org_id', '$1')}) AS order_value_eur`,
@@ -106,6 +106,7 @@ const productFields = {
   name: z.string().trim().min(2).max(255),
   description: optionalText(5000),
   specifications: optionalText(10000),
+  kind: z.enum(['PRODUCT', 'SERVICE'], { message: 'Choose product or service.' }),
   category: z.string().trim().min(2).max(100),
   unit_price_eur: z.coerce.number().nonnegative().max(1e9),
   tax_rate: z.coerce.number().min(0).max(100),
@@ -114,6 +115,7 @@ const productFields = {
 }
 const productCreate = z.object({
   ...productFields,
+  kind: productFields.kind.default('PRODUCT'),
   category: productFields.category.default('General'),
   tax_rate: productFields.tax_rate.default(21),
   stock_qty: productFields.stock_qty.default(0),
@@ -142,9 +144,9 @@ export async function createProduct(req, res) {
   requireManager(req)
   const d = parse(productCreate, req.body)
   const { rows } = await query(
-    `INSERT INTO zx_products (sku, name, description, category, unit_price_eur, tax_rate, stock_qty, active, owner_org_id, created_by, specifications)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *`,
-    [d.sku, d.name, d.description ?? null, d.category, d.unit_price_eur, d.tax_rate, d.stock_qty, d.active, req.user.org_id || null, req.user.sub, d.specifications ?? null],
+    `INSERT INTO zx_products (sku, name, description, category, unit_price_eur, tax_rate, stock_qty, active, owner_org_id, created_by, specifications, kind)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING *`,
+    [d.sku, d.name, d.description ?? null, d.category, d.unit_price_eur, d.tax_rate, d.stock_qty, d.active, req.user.org_id || null, req.user.sub, d.specifications ?? null, d.kind],
   ).catch(duplicateSku)
   await writeAudit(req.user.sub, 'ZX_PRODUCT_CREATED', 'zx_products', rows[0].product_id, { sku: d.sku })
   return res.status(201).json({ data: rows[0] })
@@ -456,7 +458,9 @@ async function acceptQuoteTx(quoteId, user, guard) {
     const lines = (await client.query('SELECT product_id, sku, qty FROM zx_quote_lines WHERE quote_id = $1 ORDER BY product_id', [quoteId])).rows
     for (const line of lines) {
       const stock = await client.query(
-        'UPDATE zx_products SET stock_qty = stock_qty - $2, updated_at = now() WHERE product_id = $1 AND active AND stock_qty >= $2',
+        // Services have no stock.
+        `UPDATE zx_products SET stock_qty = CASE WHEN kind = 'SERVICE' THEN stock_qty ELSE stock_qty - $2 END, updated_at = now()
+         WHERE product_id = $1 AND active AND (kind = 'SERVICE' OR stock_qty >= $2)`,
         [line.product_id, line.qty],
       )
       if (!stock.rowCount) throw httpError(409, `Not enough stock for ${line.sku}.`)
@@ -575,7 +579,7 @@ export async function updateOrderStatus(req, res) {
     if (data.status === 'CANCELLED') {
       const lines = await client.query('SELECT product_id, qty FROM zx_quote_lines WHERE quote_id = $1 ORDER BY product_id', [row.quote_id])
       for (const line of lines.rows) {
-        await client.query('UPDATE zx_products SET stock_qty = stock_qty + $2, updated_at = now() WHERE product_id = $1', [line.product_id, line.qty])
+        await client.query("UPDATE zx_products SET stock_qty = stock_qty + $2, updated_at = now() WHERE product_id = $1 AND kind = 'PRODUCT'", [line.product_id, line.qty])
       }
     }
     await client.query('UPDATE zx_orders SET status = $2, updated_at = now() WHERE order_id = $1', [row.order_id, data.status])

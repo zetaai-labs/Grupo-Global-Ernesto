@@ -38,10 +38,11 @@ import { prospectFollowUpAr } from './prospectfollowup'
 import { pdfLibraryAr } from './pdflibrary'
 import { courseAccessAr } from './courseaccess'
 import { bookingsAr } from './bookings'
+import { portfolioAr } from './portfolio'
 import { recordingsAr } from './recordings'
 import { signInsAr } from './signins'
 import { presidentialAr } from './presidential'
 import { extranetHubAr } from './extranethub'
 import { onboardingFormAr } from './onboardingform'
 
-export default { ...bookingsAr, ...recordingsAr, ...signInsAr, ...courseAccessAr, ...pdfLibraryAr, ...qaFixesAr, ...ar1, ...ar2, ...ar3, ...ar4, ...ar5, ...ar6, ...landingAr, ...coursePackagesAr, ...orgPeopleAr, ...zylaxDepthAr, ...eventsHybridAr, ...aiAr, ...pwaAr, ...aiEngineAr, ...clockAr, ...videoAr, ...monitoringAr, ...attendanceAr, ...translateAr, ...workspaceAr, ...privacyAr, ...membershipAr, ...assistantAr, ...auditAr, ...prospectsAr, ...simpleHomeAr, ...callCenterAr, ...privateChatAr, ...userMgmtAr, ...loginMapAr, ...meetingAr, ...accessAr, ...intranetAccessAr, ...registerPopupAr, ...prospectFollowUpAr, ...presidentialAr, ...extranetHubAr, ...onboardingFormAr }
+export default { ...portfolioAr, ...bookingsAr, ...recordingsAr, ...signInsAr, ...courseAccessAr, ...pdfLibraryAr, ...qaFixesAr, ...ar1, ...ar2, ...ar3, ...ar4, ...ar5, ...ar6, ...landingAr, ...coursePackagesAr, ...orgPeopleAr, ...zylaxDepthAr, ...eventsHybridAr, ...aiAr, ...pwaAr, ...aiEngineAr, ...clockAr, ...videoAr, ...monitoringAr, ...attendanceAr, ...translateAr, ...workspaceAr, ...privacyAr, ...membershipAr, ...assistantAr, ...auditAr, ...prospectsAr, ...simpleHomeAr, ...callCenterAr, ...privateChatAr, ...userMgmtAr, ...loginMapAr, ...meetingAr, ...accessAr, ...intranetAccessAr, ...registerPopupAr, ...prospectFollowUpAr, ...presidentialAr, ...extranetHubAr, ...onboardingFormAr }

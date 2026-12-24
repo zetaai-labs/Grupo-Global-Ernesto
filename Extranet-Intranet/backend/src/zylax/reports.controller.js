@@ -3,6 +3,7 @@ import { query } from '../config/database.js'
 import { writeAudit } from '../services/audit.js'
 import { httpError } from './rules.js'
 import { scopedRecords, presentRows, visibleFields } from './engine.controller.js'
+import { quoteIdent as q, tableName } from './storage.js'
 
 /**
  * ZYLAX exports (Excel / CSV) and reports. Both reuse the engine's visibility and field rules,
@@ -67,10 +68,10 @@ export async function reportRecords(req, res) {
   const candidate = def.sumField || def.signedSum?.field || null
   const sumField = candidate && /^[a-z_]{1,60}$/.test(candidate) ? candidate : null
   const byStatus = await query(`SELECT r.status, COUNT(*)::int AS count FROM zx_records r WHERE ${where} GROUP BY r.status ORDER BY count DESC`, params)
-  const amount = sumField ? `COALESCE(SUM(CASE WHEN (r.data->>'${sumField}') ~ '^-?[0-9]+(\\.[0-9]+)?$' THEN (r.data->>'${sumField}')::numeric ELSE 0 END), 0)` : '0'
+  const amount = sumField ? `COALESCE(SUM(d.${q(sumField)}), 0)` : '0'
   const byMonth = await query(
     `SELECT to_char(date_trunc('month', r.created_at), 'YYYY-MM') AS month, COUNT(*)::int AS count, ${amount} AS amount
-     FROM zx_records r WHERE ${where} AND r.created_at >= date_trunc('month', now()) - interval '11 months'
+     FROM zx_records r LEFT JOIN ${tableName(module.key, def.key)} d ON d.record_id = r.record_id WHERE ${where} AND r.created_at >= date_trunc('month', now()) - interval '11 months'
      GROUP BY 1 ORDER BY 1`,
     params,
   )

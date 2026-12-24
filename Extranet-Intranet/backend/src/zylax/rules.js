@@ -1,6 +1,7 @@
 import { STAFF_ROLES } from '../config/roles.js'
 import { notifyRoles } from '../services/notification.service.js'
 import { priceLine, totals } from '../services/commercial.service.js'
+import { updateData } from './storage.js'
 
 /** Business rules for ZYLAX modules. Every function runs inside the record's database transaction. */
 
@@ -69,17 +70,17 @@ export const rules = {
       if (!days) throw httpError(400, 'The selected period has no working days.')
       await lock(ctx.client, `zx-leave-${ctx.user.sub}`)
       const overlap = await ctx.client.query(
-        `SELECT 1 FROM zx_records WHERE module = 'attendance' AND entity = 'leave' AND created_by = $1
-         AND status IN ('SUBMITTED', 'APPROVED') AND (data->>'start_date')::date <= $3::date AND (data->>'end_date')::date >= $2::date LIMIT 1`,
+        `SELECT 1 FROM zx_records r JOIN zx_attendance_leave d ON d.record_id = r.record_id WHERE r.created_by = $1
+         AND r.status IN ('SUBMITTED', 'APPROVED') AND d.start_date <= $3::date AND d.end_date >= $2::date LIMIT 1`,
         [ctx.user.sub, start, end],
       )
       if (overlap.rowCount) throw httpError(409, 'You already have leave in this period.')
       if (type === 'ANNUAL') {
         if (start.slice(0, 4) !== end.slice(0, 4)) throw httpError(400, 'Split annual leave that crosses two years.')
         const used = await ctx.client.query(
-          `SELECT COALESCE(sum((data->>'days')::numeric), 0) AS days FROM zx_records
-           WHERE module = 'attendance' AND entity = 'leave' AND created_by = $1 AND status IN ('SUBMITTED', 'APPROVED')
-           AND data->>'leave_type' = 'ANNUAL' AND left(data->>'start_date', 4) = $2`,
+          `SELECT COALESCE(sum(d.days), 0) AS days FROM zx_records r JOIN zx_attendance_leave d ON d.record_id = r.record_id
+           WHERE r.created_by = $1 AND r.status IN ('SUBMITTED', 'APPROVED')
+           AND d.leave_type = 'ANNUAL' AND to_char(d.start_date, 'YYYY') = $2`,
           [ctx.user.sub, start.slice(0, 4)],
         )
         const left = ANNUAL_LEAVE_DAYS - Number(used.rows[0].days)
@@ -138,13 +139,14 @@ export const rules = {
     async create(ctx, draft) {
       await lock(ctx.client, `zx-bid-${draft.data.tender}-${draft.customer_org_id}`)
       const { rows } = await ctx.client.query(
-        `SELECT status, (data->>'deadline')::date < CURRENT_DATE AS closed FROM zx_records WHERE record_id = $1 FOR SHARE`,
+        `SELECT r.status, d.deadline < CURRENT_DATE AS closed FROM zx_records r JOIN zx_procurement_tenders d ON d.record_id = r.record_id
+         WHERE r.record_id = $1 FOR SHARE OF r`,
         [draft.data.tender],
       )
       if (rows[0]?.status !== 'OPEN' || rows[0].closed) throw httpError(409, 'This tender is not open for bids.')
       const existing = await ctx.client.query(
-        `SELECT 1 FROM zx_records WHERE module = 'procurement' AND entity = 'bids' AND customer_org_id = $1
-         AND data->>'tender' = $2 AND status = 'SUBMITTED' LIMIT 1`,
+        `SELECT 1 FROM zx_records r JOIN zx_procurement_bids d ON d.record_id = r.record_id WHERE r.customer_org_id = $1
+         AND d.tender = $2 AND r.status = 'SUBMITTED' LIMIT 1`,
         [draft.customer_org_id, draft.data.tender],
       )
       if (existing.rowCount) throw httpError(409, 'Your company already has an active bid on this tender.')
@@ -160,7 +162,7 @@ export const rules = {
       await ctx.client.query(`UPDATE zx_records SET status = 'AWARDED', updated_at = now() WHERE record_id = $1`, [record.data.tender])
       await ctx.client.query(
         `UPDATE zx_records SET status = 'REJECTED', updated_at = now()
-         WHERE module = 'procurement' AND entity = 'bids' AND data->>'tender' = $1 AND status = 'SUBMITTED' AND record_id <> $2`,
+         WHERE record_id IN (SELECT record_id FROM zx_procurement_bids WHERE tender = $1) AND status = 'SUBMITTED' AND record_id <> $2`,
         [record.data.tender, record.record_id],
       )
       await ctx.insert('procurement', 'purchase_orders', {
@@ -199,17 +201,15 @@ export const rules = {
   siteReport: {
     async afterCreate(ctx, record) {
       if (record.data.progress_pct == null) return
-      await ctx.client.query(
-        `UPDATE zx_records SET data = jsonb_set(data, '{progress_pct}', to_jsonb($2::numeric)), updated_at = now() WHERE record_id = $1`,
-        [record.data.site, record.data.progress_pct],
-      )
+      await updateData(ctx.client, 'construction', 'sites', record.data.site, { progress_pct: record.data.progress_pct })
+      await ctx.client.query('UPDATE zx_records SET updated_at = now() WHERE record_id = $1', [record.data.site])
     },
   },
 
   spaceCapacity: {
     async create(ctx, draft) {
-      const { rows } = await ctx.client.query('SELECT data FROM zx_records WHERE record_id = $1', [draft.data.space])
-      if (draft.data.attendees > Number(rows[0]?.data?.capacity || 0)) throw httpError(409, 'Too many attendees for this space.')
+      const { rows } = await ctx.client.query('SELECT capacity FROM zx_facilities_spaces WHERE record_id = $1', [draft.data.space])
+      if (draft.data.attendees > Number(rows[0]?.capacity || 0)) throw httpError(409, 'Too many attendees for this space.')
     },
     async update(ctx, draft) {
       return this.create(ctx, draft)
@@ -240,10 +240,8 @@ export async function convertRfq(ctx, record) {
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
     [quote.rows[0].quote_id, product.product_id, product.sku, product.name, record.data.qty, product.unit_price_eur, discount, product.tax_rate, line.net_eur, line.tax_eur],
   )
-  await ctx.client.query(
-    `UPDATE zx_records SET status = 'QUOTED', data = data || $2::jsonb, updated_at = now() WHERE record_id = $1`,
-    [record.record_id, JSON.stringify({ quote_number: quote.rows[0].quote_number, quote_id: quote.rows[0].quote_id })],
-  )
+  await ctx.client.query(`UPDATE zx_records SET status = 'QUOTED', updated_at = now() WHERE record_id = $1`, [record.record_id])
+  await updateData(ctx.client, 'contacts_quotes', 'rfqs', record.record_id, { quote_number: quote.rows[0].quote_number, quote_id: quote.rows[0].quote_id })
   return { to: 'QUOTED', message: quote.rows[0].quote_number }
 }
 

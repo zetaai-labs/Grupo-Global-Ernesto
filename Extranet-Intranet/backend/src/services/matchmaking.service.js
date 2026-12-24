@@ -47,8 +47,8 @@ async function profiles(userIds) {
             (SELECT array_agg(DISTINCT v.sector_focus) FROM investors_vault v WHERE v.org_id = u.org_id) AS investor_sectors,
             (SELECT json_agg(json_build_object('id', c.committee_id, 'name', c.name, 'sector', c.sector))
              FROM community_committee_members m JOIN community_committees c ON c.committee_id = m.committee_id WHERE m.user_id = u.id) AS committees,
-            (SELECT array_agg(DISTINCT r.data->>'event') FROM zx_records r
-             WHERE r.module = 'events' AND r.entity = 'registrations' AND r.created_by = u.id AND r.status IN ('CONFIRMED', 'COMPLETED')) AS events
+            (SELECT array_agg(DISTINCT g.event::text) FROM zx_records r JOIN zx_events_registrations g ON g.record_id = r.record_id
+             WHERE r.created_by = u.id AND r.status IN ('CONFIRMED', 'COMPLETED')) AS events
      FROM users u
      LEFT JOIN organizations o ON o.org_id = u.org_id
      LEFT JOIN regions rg ON rg.id = u.region_id

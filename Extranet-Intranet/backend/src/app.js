@@ -36,6 +36,8 @@ import pdfLibraryRoutes from './routes/pdfLibrary.routes.js'
 import meetingRecordingRoutes from './routes/meetingRecordings.routes.js'
 import { playRecording } from './controllers/meetingRecordings.controller.js'
 import bookingRoutes from './routes/bookings.routes.js'
+import portfolioRoutes from './routes/portfolio.routes.js'
+import { PORTFOLIO_ROLES } from './controllers/portfolio.controller.js'
 import { googleCallback } from './controllers/bookings.controller.js'
 import gasbitRoutes from './routes/gasbit.routes.js'
 import projectRoutes from './routes/projects.routes.js'
@@ -178,6 +180,7 @@ export function createApp() {
   app.use('/api/assistant', authenticate, assistantRoutes)
   app.use('/api/projects', authenticate, projectRoutes)
   app.use('/api/zylax/hub', authenticate, zylaxRoutes)
+  app.use('/api/portfolio', authenticate, requireRole(...PORTFOLIO_ROLES), portfolioRoutes)
   app.use('/api/zylax/portal', authenticate, requireRole(...COMMERCIAL_CUSTOMER_ROLES), commercialPortalRoutes)
   app.use('/api/zylax', authenticate, requireRole(...COMMERCIAL_READ_ROLES), commercialRoutes)
 

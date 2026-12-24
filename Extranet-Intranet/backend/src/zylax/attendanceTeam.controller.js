@@ -5,6 +5,7 @@ import { writeAudit } from '../services/audit.js'
 import { orgPredicate } from '../services/scope.js'
 import { breakSeconds, workedSeconds } from './special.controller.js'
 import { httpError, lock } from './rules.js'
+import { attachDataOf, updateData } from './storage.js'
 
 /**
  * Attendance for HR and managers: who is working right now, the monthly working-time record
@@ -15,17 +16,15 @@ import { httpError, lock } from './rules.js'
 const HR_ROLES = ['admin', 'hr']
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/
 const MAX_SHIFT_MS = 24 * 3600 * 1000
-const madridDate = (column) => `((${column})::timestamptz AT TIME ZONE 'Europe/Madrid')::date`
+const madridDate = (column) => `(${column} AT TIME ZONE 'Europe/Madrid')::date`
 
 /** People whose attendance this user may see. null = everyone in their organisation scope. */
 async function teamIds(user) {
   if (HR_ROLES.includes(user.role)) return null
   if (user.role !== 'manager') return []
   const { rows } = await query(
-    `SELECT DISTINCT (p.data->>'user')::int AS id FROM zx_records p
-     WHERE p.module = 'people' AND p.entity = 'profiles' AND p.data->>'user' ~ '^[0-9]+$'
-       AND (p.data->>'manager' = $1::text OR p.data->>'department' IN (
-         SELECT d.record_id::text FROM zx_records d WHERE d.module = 'people' AND d.entity = 'departments' AND d.data->>'head' = $1::text))`,
+    `SELECT DISTINCT p."user" AS id FROM zx_people_profiles p
+     WHERE p.manager = $1 OR p.department IN (SELECT d.record_id FROM zx_people_departments d WHERE d.head = $1)`,
     [user.sub],
   )
   return rows.map((row) => row.id).filter((id) => id !== user.sub)
@@ -61,16 +60,16 @@ export async function teamNow(req, res) {
   const ids = people.map((person) => person.id)
   const [shifts, leave] = await Promise.all([
     query(
-      `SELECT record_id, assigned_to, status, data FROM zx_records
-       WHERE module = 'attendance' AND entity = 'attendance' AND assigned_to = ANY($1::int[])
-         AND (status = 'OPEN' OR ${madridDate("data->>'clock_in'")} = (now() AT TIME ZONE 'Europe/Madrid')::date)`,
+      `SELECT r.record_id, r.assigned_to, r.status FROM zx_records r JOIN zx_attendance_attendance a ON a.record_id = r.record_id
+       WHERE r.assigned_to = ANY($1::int[])
+         AND (r.status = 'OPEN' OR ${madridDate('a.clock_in')} = (now() AT TIME ZONE 'Europe/Madrid')::date)`,
       [ids],
-    ),
+    ).then(async (result) => { await attachDataOf({ query }, 'attendance', 'attendance', result.rows); return result }),
     query(
-      `SELECT created_by, data->>'leave_type' AS leave_type FROM zx_records
-       WHERE module = 'attendance' AND entity = 'leave' AND status = 'APPROVED' AND created_by = ANY($1::int[])
-         AND (data->>'start_date')::date <= (now() AT TIME ZONE 'Europe/Madrid')::date
-         AND (data->>'end_date')::date >= (now() AT TIME ZONE 'Europe/Madrid')::date`,
+      `SELECT r.created_by, l.leave_type FROM zx_records r JOIN zx_attendance_leave l ON l.record_id = r.record_id
+       WHERE r.status = 'APPROVED' AND r.created_by = ANY($1::int[])
+         AND l.start_date <= (now() AT TIME ZONE 'Europe/Madrid')::date
+         AND l.end_date >= (now() AT TIME ZONE 'Europe/Madrid')::date`,
       [ids],
     ),
   ])
@@ -102,12 +101,13 @@ async function monthRows(people, month) {
   const ids = people.map((person) => person.id)
   if (!ids.length) return []
   const { rows } = await query(
-    `SELECT record_id, assigned_to, status, data, ${madridDate("data->>'clock_in'")}::text AS day FROM zx_records
-     WHERE module = 'attendance' AND entity = 'attendance' AND assigned_to = ANY($1::int[])
-       AND to_char(${madridDate("data->>'clock_in'")}, 'YYYY-MM') = $2
-     ORDER BY assigned_to, data->>'clock_in'`,
+    `SELECT r.record_id, r.assigned_to, r.status, ${madridDate('a.clock_in')}::text AS day
+     FROM zx_records r JOIN zx_attendance_attendance a ON a.record_id = r.record_id
+     WHERE r.assigned_to = ANY($1::int[]) AND to_char(${madridDate('a.clock_in')}, 'YYYY-MM') = $2
+     ORDER BY r.assigned_to, a.clock_in`,
     [ids, month],
   )
+  await attachDataOf({ query }, 'attendance', 'attendance', rows)
   const now = new Date()
   const byKey = new Map()
   for (const row of rows) {
@@ -206,10 +206,11 @@ export async function correctEntry(req, res) {
 
   const result = await withTransaction(async (client) => {
     const { rows } = await client.query(
-      `SELECT record_id, assigned_to, status, data FROM zx_records
+      `SELECT record_id, assigned_to, status FROM zx_records
        WHERE record_id = $1 AND module = 'attendance' AND entity = 'attendance' AND ${orgPredicate('owner_org_id', '$2')} FOR UPDATE`,
       [req.params.id, req.user.org_scope ?? null],
     )
+    await attachDataOf(client, 'attendance', 'attendance', rows)
     const row = rows[0]
     if (!row) throw httpError(404, 'Attendance entry not found.')
     if (row.assigned_to === req.user.sub) throw httpError(403, 'Ask another HR person to correct your own attendance.')
@@ -229,7 +230,8 @@ export async function correctEntry(req, res) {
       ...fixed, worked_seconds: worked, break_minutes: Math.round(pause / 60), hours: Math.round((worked / 3600) * 100) / 100,
       corrections: [...(row.data.corrections || []), correction],
     }
-    await client.query(`UPDATE zx_records SET status = 'CLOSED', data = data || $2::jsonb, updated_at = now() WHERE record_id = $1`, [row.record_id, JSON.stringify(data)])
+    await client.query(`UPDATE zx_records SET status = 'CLOSED', updated_at = now() WHERE record_id = $1`, [row.record_id])
+    await updateData(client, 'attendance', 'attendance', row.record_id, data)
     if (row.status !== 'CLOSED') {
       await client.query(`INSERT INTO zx_record_events (record_id, kind, from_status, to_status, created_by) VALUES ($1, 'status', $2, 'CLOSED', $3)`, [row.record_id, row.status, req.user.sub])
     }

@@ -8,6 +8,7 @@ import { orgPredicate } from '../services/scope.js'
 import { sendStoredFile } from '../services/storage.service.js'
 import { MODULES, allStatuses, findEntity, initialStatus, moduleByKey } from './definitions.js'
 import { actions, httpError, lock, rules } from './rules.js'
+import { attachData, insertData, quoteIdent as q, tableName, updateData } from './storage.js'
 
 /** Generic secured engine behind the ZYLAX modules. */
 
@@ -199,12 +200,13 @@ async function buildDraft(client, user, def, body, existing = null) {
 
 async function checkConstraints(client, moduleKey, def, draft, excludeId = null) {
   const scopeKey = `zx-${moduleKey}-${def.key}`
+  const table = tableName(moduleKey, def.key)
   for (const key of def.unique || []) {
     if (draft.data[key] == null) continue
     await lock(client, `${scopeKey}-${key}-${draft.data[key]}`)
     const clash = await client.query(
-      `SELECT 1 FROM zx_records WHERE module = $1 AND entity = $2 AND data->>$3 = $4 AND ($5::uuid IS NULL OR record_id <> $5) LIMIT 1`,
-      [moduleKey, def.key, key, String(draft.data[key]), excludeId],
+      `SELECT 1 FROM ${table} d WHERE d.${q(key)} = $1 AND ($2::uuid IS NULL OR d.record_id <> $2) LIMIT 1`,
+      [draft.data[key], excludeId],
     )
     if (clash.rowCount) throw httpError(409, `This ${def.fields.find((field) => field.key === key).label.toLowerCase()} is already registered.`)
   }
@@ -212,8 +214,9 @@ async function checkConstraints(client, moduleKey, def, draft, excludeId = null)
     const [a, b] = def.uniqueWithin
     await lock(client, `${scopeKey}-${draft.data[a]}-${draft.data[b]}`)
     const clash = await client.query(
-      `SELECT 1 FROM zx_records WHERE module = $1 AND entity = $2 AND data->>$3 = $4 AND data->>$5 = $6 AND status <> 'CANCELLED' LIMIT 1`,
-      [moduleKey, def.key, a, String(draft.data[a]), b, String(draft.data[b])],
+      `SELECT 1 FROM ${table} d JOIN zx_records r ON r.record_id = d.record_id
+       WHERE d.${q(a)} = $1 AND d.${q(b)} = $2 AND r.status <> 'CANCELLED' LIMIT 1`,
+      [draft.data[a], draft.data[b]],
     )
     if (clash.rowCount) throw httpError(409, 'This person is already registered here.')
   }
@@ -224,10 +227,10 @@ async function checkConstraints(client, moduleKey, def, draft, excludeId = null)
     const operator = dateOnly ? '<=' : '<'
     await lock(client, `${scopeKey}-overlap-${draft.data[resource]}`)
     const clash = await client.query(
-      `SELECT ref_no FROM zx_records WHERE module = $1 AND entity = $2 AND data->>$3 = $4 AND status = ANY($5::text[])
-       AND ($6::uuid IS NULL OR record_id <> $6)
-       AND (data->>$7)::${cast} ${operator} $10::${cast} AND (data->>$8)::${cast} ${operator === '<' ? '>' : '>='} $9::${cast} LIMIT 1`,
-      [moduleKey, def.key, resource, draft.data[resource], active, excludeId, start, end, draft.data[start], draft.data[end]],
+      `SELECT r.ref_no FROM ${table} d JOIN zx_records r ON r.record_id = d.record_id
+       WHERE d.${q(resource)} = $1 AND r.status = ANY($2::text[]) AND ($3::uuid IS NULL OR r.record_id <> $3)
+       AND d.${q(start)} ${operator} $5::${cast} AND d.${q(end)} ${operator === '<' ? '>' : '>='} $4::${cast} LIMIT 1`,
+      [draft.data[resource], active, excludeId, draft.data[start], draft.data[end]],
     )
     if (clash.rowCount) throw httpError(409, `Already booked for this time (${clash.rows[0].ref_no}).`)
   }
@@ -236,11 +239,17 @@ async function checkConstraints(client, moduleKey, def, draft, excludeId = null)
 async function applyCapacity(client, moduleKey, def, draft) {
   if (!def.capacity) return
   const { parent, limit, active, waitlist } = def.capacity
-  const parentRow = await client.query('SELECT data FROM zx_records WHERE record_id = $1 FOR UPDATE', [draft.data[parent]])
-  const max = Number(parentRow.rows[0]?.data?.[limit] || 0)
+  const target = def.fields.find((field) => field.key === parent)
+  const parentRow = await client.query(
+    `SELECT d.${q(limit)}::float8 AS max FROM zx_records r JOIN ${tableName(target.module, target.entity)} d ON d.record_id = r.record_id
+     WHERE r.record_id = $1 FOR UPDATE OF r`,
+    [draft.data[parent]],
+  )
+  const max = Number(parentRow.rows[0]?.max || 0)
   const used = await client.query(
-    `SELECT count(*)::int AS used FROM zx_records WHERE module = $1 AND entity = $2 AND data->>$3 = $4 AND status = ANY($5::text[])`,
-    [moduleKey, def.key, parent, draft.data[parent], active],
+    `SELECT count(*)::int AS used FROM ${tableName(moduleKey, def.key)} d JOIN zx_records r ON r.record_id = d.record_id
+     WHERE d.${q(parent)} = $1 AND r.status = ANY($2::text[])`,
+    [draft.data[parent], active],
   )
   if (used.rows[0].used < max) return
   if (!waitlist) throw httpError(409, 'No capacity left.')
@@ -253,11 +262,13 @@ export async function insertRecord(client, moduleKey, def, payload, actorId, own
   const prefix = moduleKey.replace(/_/g, '').slice(0, 3).toUpperCase()
   const status = payload.status || initialStatus(def)
   const { rows } = await client.query(
-    `INSERT INTO zx_records (ref_no, module, entity, title, status, data, sealed_data, owner_org_id, customer_org_id, assigned_to, created_by)
-     VALUES ('ZX-' || $1 || '-' || lpad(nextval('zx_record_seq')::text, 6, '0'), $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *`,
-    [prefix, moduleKey, def.key, payload.title, status, JSON.stringify(payload.data || {}), payload.sealed_data || null, ownerOrgId || null, payload.customer_org_id || null, payload.assigned_to || null, actorId],
+    `INSERT INTO zx_records (ref_no, module, entity, title, status, sealed_data, owner_org_id, customer_org_id, assigned_to, created_by)
+     VALUES ('ZX-' || $1 || '-' || lpad(nextval('zx_record_seq')::text, 6, '0'), $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING *`,
+    [prefix, moduleKey, def.key, payload.title, status, payload.sealed_data || null, ownerOrgId || null, payload.customer_org_id || null, payload.assigned_to || null, actorId],
   )
+  await insertData(client, moduleKey, def.key, rows[0].record_id, payload.data)
   await client.query(`INSERT INTO zx_record_events (record_id, kind, to_status, created_by) VALUES ($1, 'created', $2, $3)`, [rows[0].record_id, status, actorId])
+  await attachData(client, rows)
   return rows[0]
 }
 
@@ -399,6 +410,7 @@ export async function scopedRecords(req, limit = 500) {
   const where = filters.join(' AND ')
   if (!limit) return { module, def, where, params }
   const { rows } = await query(`SELECT r.* FROM zx_records r WHERE ${where} ORDER BY r.created_at DESC LIMIT ${Number(limit)}`, params)
+  await attachData({ query }, rows)
   return { module, def, rows, where, params }
 }
 
@@ -435,6 +447,7 @@ async function loadRow(db, req, def, moduleKey, forUpdate = false) {
   const predicate = visibility(req.user, def, params)
   const { rows } = await db.query(`SELECT r.* FROM zx_records r WHERE r.record_id = $1 AND r.module = $2 AND r.entity = $3 AND ${predicate} ${forUpdate ? 'FOR UPDATE OF r' : ''}`, params)
   if (!rows[0]) throw httpError(404, 'Record not found.')
+  await attachData(db, rows)
   return rows[0]
 }
 
@@ -511,10 +524,12 @@ export async function updateRecord(req, res) {
     const title = req.body?.title !== undefined ? String(req.body.title).trim().slice(0, 255) : row.title
     if (title.length < 2) throw httpError(400, `${def.titleLabel} is required.`)
     const { rows } = await client.query(
-      `UPDATE zx_records SET title = $2, data = $3, sealed_data = $4, assigned_to = $5, customer_org_id = $6, updated_at = now() WHERE record_id = $1 RETURNING *`,
-      [row.record_id, title, JSON.stringify(draft.data), draft.sealed_data, draft.assigned_to, draft.customer_org_id],
+      `UPDATE zx_records SET title = $2, sealed_data = $3, assigned_to = $4, customer_org_id = $5, updated_at = now() WHERE record_id = $1 RETURNING *`,
+      [row.record_id, title, draft.sealed_data, draft.assigned_to, draft.customer_org_id],
     )
+    await updateData(client, module.key, def.key, row.record_id, draft.data)
     await client.query(`INSERT INTO zx_record_events (record_id, kind, internal, created_by) VALUES ($1, 'updated', true, $2)`, [row.record_id, req.user.sub])
+    await attachData(client, rows)
     return rows[0]
   })
   await writeAudit(req.user.sub, 'ZX_RECORD_UPDATED', `zx:${module.key}:${def.key}`, updated.record_id)
@@ -536,6 +551,7 @@ export async function transitionRecord(req, res) {
     }
     await rules[def.rule]?.transition?.(context, current, to)
     const { rows } = await client.query(`UPDATE zx_records SET status = $2, updated_at = now() WHERE record_id = $1 RETURNING *`, [current.record_id, to])
+    await attachData(client, rows)
     await client.query(
       `INSERT INTO zx_record_events (record_id, kind, from_status, to_status, body, created_by) VALUES ($1, 'status', $2, $3, $4, $5)`,
       [current.record_id, current.status, to, note, req.user.sub],
@@ -544,10 +560,11 @@ export async function transitionRecord(req, res) {
     if (def.capacity?.waitlist && current.status === 'CONFIRMED' && to === 'CANCELLED') {
       const next = await client.query(
         `UPDATE zx_records SET status = 'CONFIRMED', updated_at = now() WHERE record_id = (
-           SELECT record_id FROM zx_records WHERE module = $1 AND entity = $2 AND data->>$3 = $4 AND status = 'WAITLISTED'
-           ORDER BY created_at, record_id LIMIT 1 FOR UPDATE
+           SELECT r.record_id FROM zx_records r JOIN ${tableName(module.key, def.key)} d ON d.record_id = r.record_id
+           WHERE d.${q(def.capacity.parent)} = $1 AND r.status = 'WAITLISTED'
+           ORDER BY r.created_at, r.record_id LIMIT 1 FOR UPDATE OF r
          ) RETURNING record_id, title, created_by, assigned_to`,
-        [module.key, def.key, def.capacity.parent, current.data[def.capacity.parent]],
+        [current.data[def.capacity.parent]],
       )
       if (next.rows[0]) {
         await client.query(`INSERT INTO zx_record_events (record_id, kind, from_status, to_status, body) VALUES ($1, 'status', 'WAITLISTED', 'CONFIRMED', 'A place became available.')`, [next.rows[0].record_id])

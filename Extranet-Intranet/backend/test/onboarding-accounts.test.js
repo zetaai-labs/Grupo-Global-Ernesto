@@ -18,7 +18,7 @@ describe('onboarding plan → company accounts', () => {
       if (saved[name] === undefined) delete process.env[name]
       else process.env[name] = saved[name]
     }
-    if (planId) await query("DELETE FROM zx_records WHERE record_id = $1 OR (module = 'onboarding' AND entity = 'tasks' AND data->>'plan' = $1::text)", [planId])
+    if (planId) await query('DELETE FROM zx_records WHERE record_id = $1 OR record_id IN (SELECT record_id FROM zx_onboarding_tasks WHERE plan = $1)', [planId])
     await query('DELETE FROM provisioning_jobs WHERE user_id IN (SELECT id FROM users WHERE email = $1)', [EMAIL])
   })
 
@@ -37,7 +37,7 @@ describe('onboarding plan → company accounts', () => {
     assert.equal(plan.status, 201, JSON.stringify(plan.body))
     planId = plan.body.data.record_id
     const path = `/api/zylax/hub/onboarding/plans/${planId}/accounts`
-    const accessTask = async () => (await query("SELECT status FROM zx_records WHERE module = 'onboarding' AND entity = 'tasks' AND data->>'plan' = $1 AND title = 'Create platform account and access'", [planId])).rows[0]?.status
+    const accessTask = async () => (await query("SELECT r.status FROM zx_records r JOIN zx_onboarding_tasks t ON t.record_id = r.record_id WHERE t.plan = $1 AND r.title = 'Create platform account and access'", [planId])).rows[0]?.status
 
     assert.equal((await request(app).post(path).set(auth(employee)).send({ provider: 'MICROSOFT' })).status, 403)
     for (const name of NAMES) delete process.env[name]

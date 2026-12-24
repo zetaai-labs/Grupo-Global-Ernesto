@@ -31,6 +31,7 @@ const pageNames = {
   organizations: 'Organizations & KYC',
   crm: 'CRM Pipeline',
   commercial: 'Commercial',
+  portfolio: 'Commercial portfolio',
   zylax: 'ZYLAX Suite',
   projects: 'Projects & Programs',
   'investor-vault': 'Investor Vault',

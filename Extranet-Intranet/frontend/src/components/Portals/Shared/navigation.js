@@ -34,6 +34,7 @@ const intranet = [
     items: [
       { name: 'Organizations & KYC', path: '/intranet/organizations', main: true, icon: '◈', roles: ['admin', 'tech_admin', 'hr', 'manager'], description: 'Member companies, verification and NDAs.' },
       { name: 'CRM Pipeline', path: '/intranet/crm', icon: '€', description: 'Leads, opportunities and next steps.' },
+      { name: 'Commercial portfolio', path: '/intranet/portfolio', main: true, icon: '🛍', roles: ['admin', 'manager', 'employee', 'finance'], description: 'All our products and services, with prices, features and how to sell each one.' },
       { name: 'Commercial', path: '/intranet/commercial', icon: '▣', roles: ['admin', 'manager', 'employee', 'finance'], description: 'Quotes, orders and invoices for clients.' },
       { name: 'Billing', path: '/intranet/billing', icon: '€', roles: ['admin', 'finance'], description: 'Plans, subscriptions, invoices and renewal risk.' },
       { name: 'Projects & Programs', path: '/intranet/projects', main: true, icon: '▦', description: 'Projects, milestones and programme updates.' },
@@ -79,6 +80,7 @@ const extranet = [
     items: [
       { name: 'Overview', path: '/extranet/overview', main: true, icon: '⌂', description: 'Your account at a glance.' },
       { name: 'All features', path: '/extranet/workspace', icon: '⊞', sidebar: false, description: 'Every tool in one place, with search and favourites.' },
+      { name: 'Commercial portfolio', path: '/extranet/portfolio', icon: '🛍', roles: ['partner'], description: 'All our products and services, with prices, features and how to sell each one.' },
       { name: 'Quotes & Orders', path: '/extranet/orders', icon: '▣', roles: ['client', 'partner'], description: 'Your quotes, orders and invoices.' },
       { name: 'Billing', path: '/extranet/billing', icon: '€', roles: ['client', 'partner', 'supplier', 'investor'], description: 'Your invoices and payments.' },
       { name: 'Company profile', path: '/extranet/company-profile', main: true, icon: '▦', roles: ['client', 'partner', 'supplier', 'investor'], description: 'Your one-page profile: choose what members see, download the PDF.' },

@@ -6,7 +6,7 @@ const PRODUCTS = [
   ['DEMO-POS-01', 'POS Terminal', 'Retail', 549, 21, 4],
   ['DEMO-SCN-02', 'Barcode Scanner', 'Retail', 89.5, 21, 120],
   ['DEMO-CHR-10', 'Ergonomic Office Chair', 'Furniture', 245, 21, 25],
-  ['DEMO-SUP-12', 'Annual Support Plan', 'Services', 1200, 21, 999],
+  ['DEMO-SUP-12', 'Annual Support Plan', 'Services', 1200, 21, 0, 'SERVICE'],
 ]
 
 /** Repeatable demo data for the ZYLAX commercial screens. */
@@ -18,11 +18,11 @@ export async function seedCommercial(query) {
   if (!owner || !iberia) return
   await query(`UPDATE organizations SET billing_address = 'Calle Demo 1, 28001 Madrid' WHERE org_id = $1 AND billing_address IS NULL`, [iberia])
 
-  for (const [sku, name, category, price, tax, stock] of PRODUCTS) {
+  for (const [sku, name, category, price, tax, stock, kind = 'PRODUCT'] of PRODUCTS) {
     await query(
-      `INSERT INTO zx_products (sku, name, category, unit_price_eur, tax_rate, stock_qty, created_by)
-       VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (UPPER(sku)) DO NOTHING`,
-      [sku, name, category, price, tax, stock, owner],
+      `INSERT INTO zx_products (sku, name, category, unit_price_eur, tax_rate, stock_qty, created_by, kind)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT (UPPER(sku)) DO NOTHING`,
+      [sku, name, category, price, tax, stock, owner, kind],
     )
   }
 

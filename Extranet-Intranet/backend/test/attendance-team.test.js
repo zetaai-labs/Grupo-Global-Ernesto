@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import request from 'supertest'
 import { app, loginAs } from './helpers.js'
 import { query } from '../src/config/database.js'
+import { attachData, insertData } from '../src/zylax/storage.js'
 
 const auth = (session) => ({ Authorization: `Bearer ${session.token}` })
 const HUB = '/api/zylax/hub/attendance'
@@ -23,10 +24,11 @@ async function person(name) {
 
 async function record(module, entity, status, data, assignedTo = null, createdBy = null) {
   const { rows } = await query(
-    `INSERT INTO zx_records (ref_no, module, entity, title, status, data, assigned_to, created_by)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING record_id`,
-    [`T-${stamp}-${made.records.length}`, module, entity, `${entity} test`, status, JSON.stringify(data), assignedTo, createdBy],
+    `INSERT INTO zx_records (ref_no, module, entity, title, status, assigned_to, created_by)
+     VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING record_id`,
+    [`T-${stamp}-${made.records.length}`, module, entity, `${entity} test`, status, assignedTo, createdBy],
   )
+  await insertData({ query }, module, entity, rows[0].record_id, data)
   made.records.push(rows[0].record_id)
   return rows[0].record_id
 }
@@ -133,7 +135,8 @@ describe('Attendance for HR and managers', () => {
     assert.equal(fixed.status, 200)
     // 8 hours minus the 30-minute break.
     assert.ok(Math.abs(fixed.body.data.worked_seconds - 27000) <= 5, `worked ${fixed.body.data.worked_seconds}`)
-    const { rows } = await query('SELECT status, data FROM zx_records WHERE record_id = $1', [forgotten])
+    const { rows } = await query('SELECT record_id, module, entity, status FROM zx_records WHERE record_id = $1', [forgotten])
+    await attachData({ query }, rows)
     assert.equal(rows[0].status, 'CLOSED')
     assert.equal(rows[0].data.corrections.length, 1)
     assert.equal(rows[0].data.corrections[0].reason, body.reason)

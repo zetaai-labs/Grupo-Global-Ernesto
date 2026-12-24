@@ -4,6 +4,7 @@ import { writeAudit } from '../services/audit.js'
 import { notify } from '../services/notification.service.js'
 import { orgPredicate } from '../services/scope.js'
 import { httpError, lock } from './rules.js'
+import { attachDataOf } from './storage.js'
 
 /**
  * Hybrid events and B2B meetings (ZYLAX Events module).
@@ -19,22 +20,24 @@ export const meetingRoom = (meetingId) => `b2b-${meetingId}`
 async function loadEvent(req) {
   if (!UUID.test(req.params.id)) throw httpError(400, 'Invalid id.')
   const { rows } = await query(
-    `SELECT r.record_id, r.title, r.status, r.data, r.created_by FROM zx_records r
+    `SELECT r.record_id, r.title, r.status, r.created_by FROM zx_records r
      WHERE r.module = 'events' AND r.entity = 'events' AND r.record_id = $1 AND ${orgPredicate('r.owner_org_id', '$2')}`,
     [req.params.id, req.user.org_scope ?? null],
   )
   if (!rows[0]) throw httpError(404, 'Event not found.')
+  await attachDataOf({ query }, 'events', 'events', rows)
   return rows[0]
 }
 
 /** The user's confirmed (or attended) registration for this event, if any. */
 async function registration(eventId, userId) {
   const { rows } = await query(
-    `SELECT record_id, data FROM zx_records
-     WHERE module = 'events' AND entity = 'registrations' AND data->>'event' = $1 AND created_by = $2 AND status IN ('CONFIRMED', 'COMPLETED')
+    `SELECT r.record_id FROM zx_records r JOIN zx_events_registrations g ON g.record_id = r.record_id
+     WHERE g.event = $1::uuid AND r.created_by = $2 AND r.status IN ('CONFIRMED', 'COMPLETED')
      LIMIT 1`,
     [eventId, userId],
   )
+  await attachDataOf({ query }, 'events', 'registrations', rows)
   return rows[0] || null
 }
 
@@ -58,8 +61,8 @@ export async function canJoinEventRoom(user, room) {
   if (room.startsWith('ev-')) {
     const eventId = room.slice(3)
     if (!UUID.test(eventId)) return false
-    const { rows } = await query("SELECT created_by, data FROM zx_records WHERE module = 'events' AND entity = 'events' AND record_id = $1", [eventId])
-    if (!rows[0] || (rows[0].data?.mode || 'IN_PERSON') === 'IN_PERSON') return false
+    const { rows } = await query('SELECT r.created_by, e.mode FROM zx_records r JOIN zx_events_events e ON e.record_id = r.record_id WHERE r.record_id = $1', [eventId])
+    if (!rows[0] || (rows[0].mode || 'IN_PERSON') === 'IN_PERSON') return false
     return isManager(user) || rows[0].created_by === user.sub || Boolean(await registration(eventId, user.sub))
   }
   if (room.startsWith('b2b-')) {
@@ -84,9 +87,10 @@ export async function participants(req, res) {
   const event = await loadEvent(req)
   await requireParticipant(req, event)
   const { rows } = await query(
-    `SELECT DISTINCT ON (u.id) u.id, u.name, u.video_bio_url, o.legal_name AS organisation, r.data->>'institution' AS institution
-     FROM zx_records r JOIN users u ON u.id = r.created_by LEFT JOIN organizations o ON o.org_id = u.org_id
-     WHERE r.module = 'events' AND r.entity = 'registrations' AND r.data->>'event' = $1 AND r.status IN ('CONFIRMED', 'COMPLETED')
+    `SELECT DISTINCT ON (u.id) u.id, u.name, u.video_bio_url, o.legal_name AS organisation, g.institution
+     FROM zx_records r JOIN zx_events_registrations g ON g.record_id = r.record_id
+     JOIN users u ON u.id = r.created_by LEFT JOIN organizations o ON o.org_id = u.org_id
+     WHERE g.event = $1 AND r.status IN ('CONFIRMED', 'COMPLETED')
        AND u.id <> $2 AND u.status = 'active' AND NOT u.processing_opposed
      ORDER BY u.id, u.name`,
     [event.record_id, req.user.sub],

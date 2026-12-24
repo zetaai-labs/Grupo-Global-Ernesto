@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { query } from '../config/database.js'
 import { writeAudit } from '../services/audit.js'
 import { orgPredicate } from '../services/scope.js'
+import { attachDataOf } from './storage.js'
 import { provisionAccount } from '../controllers/provisioning.controller.js'
 import { googleConfigured, microsoftConfigured } from '../integrations/directory/providers.js'
 import { httpError } from './rules.js'
@@ -31,10 +32,11 @@ export async function createPlanAccounts(req, res) {
   const parsed = schema.safeParse(req.body || {})
   if (!parsed.success) throw httpError(400, 'Choose Google Workspace or Microsoft 365.')
   const { rows } = await query(
-    `SELECT record_id, ref_no, status, data FROM zx_records
+    `SELECT record_id, ref_no, status FROM zx_records
      WHERE module = 'onboarding' AND entity = 'plans' AND record_id = $1 AND ${orgPredicate('owner_org_id', '$2')}`,
     [req.params.id, req.user.org_scope ?? null],
   )
+  await attachDataOf({ query }, 'onboarding', 'plans', rows)
   const plan = rows[0]
   if (!plan) throw httpError(404, 'Record not found.')
   if (plan.status !== 'IN_PROGRESS') throw httpError(409, 'This onboarding plan is closed.')
@@ -53,7 +55,7 @@ export async function createPlanAccounts(req, res) {
   if (!dryRun) {
     await query(
       `UPDATE zx_records SET status = 'DONE', updated_at = now()
-       WHERE module = 'onboarding' AND entity = 'tasks' AND data->>'plan' = $1 AND title = $2 AND status = 'TODO'`,
+       WHERE record_id IN (SELECT record_id FROM zx_onboarding_tasks WHERE plan = $1) AND title = $2 AND status = 'TODO'`,
       [plan.record_id, ACCESS_TASK],
     )
   }

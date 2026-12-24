@@ -6,6 +6,7 @@ import { orgPredicate } from '../services/scope.js'
 import { findEntity } from './definitions.js'
 import { insertRecord } from './engine.controller.js'
 import { ANNUAL_LEAVE_DAYS, httpError, lock } from './rules.js'
+import { attachDataOf, updateData } from './storage.js'
 
 /** ZYLAX screens that need more than the record engine: clock, muster, catalog, POS and invoicing. */
 
@@ -57,26 +58,27 @@ function presentShift(row, now = new Date()) {
 }
 
 /** Closed shifts' net seconds (older entries only stored decimal hours). */
-const closedSeconds = (filter) => `COALESCE(sum(COALESCE((data->>'worked_seconds')::numeric, (data->>'hours')::numeric * 3600, 0)) FILTER (WHERE ${filter}), 0)`
+const closedSeconds = (filter) => `COALESCE(sum(COALESCE(a.worked_seconds, a.hours * 3600, 0)) FILTER (WHERE ${filter}), 0)`
 
 export async function clockStatus(req, res) {
   if (!STAFF_ROLES.includes(req.user.role)) throw httpError(403, 'Staff only.')
   const year = String(new Date().getUTCFullYear())
-  const madridDay = `((data->>'clock_in')::timestamptz AT TIME ZONE 'Europe/Madrid')::date`
+  const madridDay = `(a.clock_in AT TIME ZONE 'Europe/Madrid')::date`
   const today = `(now() AT TIME ZONE 'Europe/Madrid')::date`
   const [open, used, totals] = await Promise.all([
-    query(`SELECT record_id, data FROM zx_records WHERE module = 'attendance' AND entity = 'attendance' AND assigned_to = $1 AND status = 'OPEN' LIMIT 1`, [req.user.sub]),
+    query(`SELECT record_id FROM zx_records WHERE module = 'attendance' AND entity = 'attendance' AND assigned_to = $1 AND status = 'OPEN' LIMIT 1`, [req.user.sub])
+      .then(async (result) => { await attachDataOf({ query }, 'attendance', 'attendance', result.rows); return result }),
     query(
-      `SELECT COALESCE(sum((data->>'days')::numeric), 0) AS days FROM zx_records
-       WHERE module = 'attendance' AND entity = 'leave' AND created_by = $1 AND status IN ('SUBMITTED', 'APPROVED')
-       AND data->>'leave_type' = 'ANNUAL' AND left(data->>'start_date', 4) = $2`,
+      `SELECT COALESCE(sum(l.days), 0) AS days FROM zx_records r JOIN zx_attendance_leave l ON l.record_id = r.record_id
+       WHERE r.created_by = $1 AND r.status IN ('SUBMITTED', 'APPROVED')
+       AND l.leave_type = 'ANNUAL' AND to_char(l.start_date, 'YYYY') = $2`,
       [req.user.sub, year],
     ),
     query(
       `SELECT ${closedSeconds(`${madridDay} = ${today}`)} AS today,
               ${closedSeconds(`${madridDay} >= date_trunc('week', ${today})::date`)} AS week
-       FROM zx_records WHERE module = 'attendance' AND entity = 'attendance' AND assigned_to = $1 AND status = 'CLOSED'
-       AND (data->>'clock_in')::timestamptz > now() - interval '8 days'`,
+       FROM zx_records r JOIN zx_attendance_attendance a ON a.record_id = r.record_id
+       WHERE r.assigned_to = $1 AND r.status = 'CLOSED' AND a.clock_in > now() - interval '8 days'`,
       [req.user.sub],
     ),
   ])
@@ -102,9 +104,10 @@ export async function clock(req, res) {
   const result = await withTransaction(async (client) => {
     await lock(client, `zx-clock-${req.user.sub}`)
     const open = await client.query(
-      `SELECT record_id, data FROM zx_records WHERE module = 'attendance' AND entity = 'attendance' AND assigned_to = $1 AND status = 'OPEN' FOR UPDATE`,
+      `SELECT record_id FROM zx_records WHERE module = 'attendance' AND entity = 'attendance' AND assigned_to = $1 AND status = 'OPEN' FOR UPDATE`,
       [req.user.sub],
     )
+    await attachDataOf(client, 'attendance', 'attendance', open.rows)
     const now = new Date()
     if (action === 'in') {
       if (open.rows[0]) throw httpError(409, 'You are already clocked in.')
@@ -125,10 +128,8 @@ export async function clock(req, res) {
       if (action === 'break_end' && !current) throw httpError(409, 'You are not on a break.')
       if (action === 'break_start') breaks.push({ start: now.toISOString(), end: null })
       else breaks[breaks.indexOf(current)] = { ...current, end: now.toISOString() }
-      await client.query(
-        `UPDATE zx_records SET data = data || $2::jsonb, updated_at = now() WHERE record_id = $1`,
-        [shift.record_id, JSON.stringify({ breaks })],
-      )
+      await updateData(client, 'attendance', 'attendance', shift.record_id, { breaks })
+      await client.query('UPDATE zx_records SET updated_at = now() WHERE record_id = $1', [shift.record_id])
       return { state: action === 'break_start' ? 'break' : 'in', record_id: shift.record_id, worked_seconds: workedSeconds({ ...shift.data, breaks }, now) }
     }
 
@@ -138,10 +139,8 @@ export async function clock(req, res) {
     const worked = workedSeconds(final, now)
     const pause = Math.round(breakSeconds(breaks, now))
     const hours = Math.round((worked / 3600) * 100) / 100
-    await client.query(
-      `UPDATE zx_records SET status = 'CLOSED', data = data || $2::jsonb, updated_at = now() WHERE record_id = $1`,
-      [shift.record_id, JSON.stringify({ clock_out: final.clock_out, breaks, worked_seconds: worked, break_minutes: Math.round(pause / 60), hours })],
-    )
+    await client.query(`UPDATE zx_records SET status = 'CLOSED', updated_at = now() WHERE record_id = $1`, [shift.record_id])
+    await updateData(client, 'attendance', 'attendance', shift.record_id, { clock_out: final.clock_out, breaks, worked_seconds: worked, break_minutes: Math.round(pause / 60), hours })
     await client.query(`INSERT INTO zx_record_events (record_id, kind, from_status, to_status, created_by) VALUES ($1, 'status', 'OPEN', 'CLOSED', $2)`, [shift.record_id, req.user.sub])
     return { state: 'out', record_id: shift.record_id, hours, worked_seconds: worked, break_seconds: pause }
   })
@@ -158,8 +157,9 @@ export async function musterRoster(req, res) {
     `SELECT u.id, u.name, r.name AS role, m.state, m.location, m.at
      FROM users u JOIN roles r ON r.id = u.role_id
      LEFT JOIN LATERAL (
-       SELECT z.data->>'state' AS state, z.data->>'location' AS location, z.created_at AS at
-       FROM zx_records z WHERE z.module = 'safety' AND z.entity = 'musters' AND z.created_by = u.id AND z.data->>'emergency' = $1
+       SELECT s.state, s.location, z.created_at AS at
+       FROM zx_records z JOIN zx_safety_musters s ON s.record_id = z.record_id
+       WHERE z.created_by = u.id AND s.emergency = $1::uuid
        ORDER BY z.created_at DESC LIMIT 1
      ) m ON true
      WHERE u.status = 'active' AND r.name = ANY($2::text[]) ORDER BY m.state NULLS FIRST, u.name`,
@@ -186,7 +186,7 @@ export async function catalog(req, res) {
     filters.push(`(p.name ILIKE $${params.length} OR p.sku ILIKE $${params.length} OR p.category ILIKE $${params.length})`)
   }
   const { rows } = await query(
-    `SELECT p.product_id, p.sku, p.name, p.description, p.specifications, p.category, p.unit_price_eur, p.tax_rate, p.stock_qty > 0 AS in_stock
+    `SELECT p.product_id, p.sku, p.name, p.description, p.specifications, p.category, p.unit_price_eur, p.tax_rate, p.kind, (p.kind = 'SERVICE' OR p.stock_qty > 0) AS in_stock
      FROM zx_products p WHERE ${filters.join(' AND ')} ORDER BY p.category, p.name LIMIT 500`,
     params,
   )
@@ -257,8 +257,8 @@ export async function posSale(req, res) {
     for (const id of ids) {
       const qty = merged.get(id)
       const { rows } = await client.query(
-        `UPDATE zx_products p SET stock_qty = stock_qty - $2, updated_at = now()
-         WHERE p.product_id = $1 AND p.active AND p.stock_qty >= $2 AND ${orgPredicate('p.owner_org_id', '$3')}
+        `UPDATE zx_products p SET stock_qty = CASE WHEN p.kind = 'SERVICE' THEN p.stock_qty ELSE p.stock_qty - $2 END, updated_at = now()
+         WHERE p.product_id = $1 AND p.active AND (p.kind = 'SERVICE' OR p.stock_qty >= $2) AND ${orgPredicate('p.owner_org_id', '$3')}
          RETURNING product_id, sku, name, unit_price_eur, tax_rate`,
         [id, qty, req.user.org_scope ?? null],
       )
@@ -387,7 +387,7 @@ export async function refundInvoice(req, res) {
     if (row.source === 'POS') {
       const lines = await client.query('SELECT product_id, qty FROM zx_invoice_lines WHERE invoice_id = $1 ORDER BY product_id', [row.invoice_id])
       for (const line of lines.rows) {
-        await client.query('UPDATE zx_products SET stock_qty = stock_qty + $2, updated_at = now() WHERE product_id = $1', [line.product_id, line.qty])
+        await client.query("UPDATE zx_products SET stock_qty = stock_qty + $2, updated_at = now() WHERE product_id = $1 AND kind = 'PRODUCT'", [line.product_id, line.qty])
       }
     }
     const { rows } = await client.query(`UPDATE zx_invoices SET status = 'REFUNDED', refunded_at = now() WHERE invoice_id = $1 RETURNING *`, [row.invoice_id])

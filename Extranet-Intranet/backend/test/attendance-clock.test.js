@@ -3,16 +3,17 @@ import assert from 'node:assert/strict'
 import request from 'supertest'
 import { app, loginAs } from './helpers.js'
 import { query } from '../src/config/database.js'
+import { attachDataOf, updateData } from '../src/zylax/storage.js'
 
 const auth = (session) => ({ Authorization: `Bearer ${session.token}` })
 const URL = '/api/zylax/hub/attendance/clock'
-const shiftOf = async (userId) => (await query(
-  "SELECT record_id, status, data FROM zx_records WHERE module = 'attendance' AND entity = 'attendance' AND assigned_to = $1 ORDER BY created_at DESC LIMIT 1",
+const shiftOf = async (userId) => (await attachDataOf({ query }, 'attendance', 'attendance', (await query(
+  "SELECT record_id, status FROM zx_records WHERE module = 'attendance' AND entity = 'attendance' AND assigned_to = $1 ORDER BY created_at DESC LIMIT 1",
   [userId],
-)).rows[0]
+)).rows))[0]
 /** Moves the open shift's timestamps back so durations are real without waiting. */
 async function shiftBack(recordId, data) {
-  await query('UPDATE zx_records SET data = $2::jsonb WHERE record_id = $1', [recordId, JSON.stringify(data)])
+  await updateData({ query }, 'attendance', 'attendance', recordId, data)
 }
 const ago = (minutes) => new Date(Date.now() - minutes * 60000).toISOString()
 

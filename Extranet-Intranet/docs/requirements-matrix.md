@@ -70,10 +70,12 @@ Status legend: ✅ implemented · 🟡 partial · ⬜ planned
 | Area | Status |
 |---|---|
 | 29 registered modules with per-role visibility | ✅ |
+| Storage: one table per record type (63 `zx_<module>_<entity>` tables), typed columns, required fields, allowed values and references enforced by the database; `zx_records` holds the shared header | ✅ |
 | Leave, attendance, approvals, procurement, billing | ✅ |
 | Stock, POS, invoicing and refunds | ✅ |
 | GDPR coverage and encrypted secret fields | ✅ |
 | Commercial quotes, orders and delivery | ✅ |
+| Commercial portfolio: products and services, search, categories, prices, "How to sell" guide (arguments, needs, FAQs) | ✅ |
 
 ## Data & delivery
 

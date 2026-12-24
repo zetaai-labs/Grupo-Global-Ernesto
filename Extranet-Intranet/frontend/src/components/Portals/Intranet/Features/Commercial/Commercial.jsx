@@ -20,7 +20,7 @@ const TABS = [
 const TERRITORIES = ['GLOBAL', 'SPAIN_EU', 'INDIA', 'UAE_DUBAI', 'LATAM', 'USA_CAN', 'MOROCCO', 'AFRICA']
 const STATUS_ACTION = { PROCESSING: 'Start processing', SHIPPED: 'Mark shipped', DELIVERED: 'Mark delivered', CANCELLED: 'Cancel order' }
 const inDays = (days) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10)
-const EMPTY_PRODUCT = { sku: '', name: '', category: 'General', unit_price_eur: '', tax_rate: 21, stock_qty: 0, description: '', specifications: '' }
+const EMPTY_PRODUCT = { kind: 'PRODUCT', sku: '', name: '', category: 'General', unit_price_eur: '', tax_rate: 21, stock_qty: 0, description: '', specifications: '' }
 const EMPTY_CONTACT = { org_id: '', full_name: '', email: '', phone: '', job_title: '' }
 const EMPTY_DISTRIBUTOR = { org_id: '', kind: 'DISTRIBUTOR', territory: 'SPAIN_EU', discount_pct: 0 }
 const emptyQuote = () => ({ customer_org_id: '', contact_id: '', valid_until: inDays(30), notes: '', lines: [{ product_id: '', qty: 1, discount_pct: '' }] })
@@ -89,7 +89,7 @@ function Commercial() {
 
   const editProduct = (row) => {
     setDetail(null)
-    setForm({ _id: row.product_id, sku: row.sku, name: row.name, category: row.category, unit_price_eur: row.unit_price_eur, tax_rate: row.tax_rate, stock_qty: row.stock_qty, description: row.description || '', specifications: row.specifications || '' })
+    setForm({ _id: row.product_id, kind: row.kind || 'PRODUCT', sku: row.sku, name: row.name, category: row.category, unit_price_eur: row.unit_price_eur, tax_rate: row.tax_rate, stock_qty: row.stock_qty, description: row.description || '', specifications: row.specifications || '' })
   }
 
   const editCustomer = (row) => {
@@ -212,12 +212,13 @@ function Commercial() {
         <form className="zx-form" onSubmit={submit}>
           {tab === 'products' && (
             <>
+              <label>{t('Type')}<select {...field('kind')}><option value="PRODUCT">{t('Product')}</option><option value="SERVICE">{t('Service')}</option></select></label>
               <input required placeholder={t('SKU')} {...field('sku')} />
               <input required placeholder={t('Product name')} {...field('name')} />
               <input placeholder={t('Category')} {...field('category')} />
               <label>{t('Price (EUR)')}<input required type="number" min="0" step="0.01" {...field('unit_price_eur')} /></label>
               <label>{t('VAT %')}<input required type="number" min="0" max="100" step="0.01" {...field('tax_rate')} /></label>
-              <label>{t('Stock')}<input required type="number" min="0" step="1" {...field('stock_qty')} /></label>
+              {form.kind !== 'SERVICE' && <label>{t('Stock')}<input required type="number" min="0" step="1" {...field('stock_qty')} /></label>}
               <textarea rows="2" placeholder={t('Description')} {...field('description')} />
               <textarea rows="3" placeholder={t('Technical specifications')} {...field('specifications')} />
             </>
@@ -360,7 +361,7 @@ function Commercial() {
             {tab === 'products' && rows.map((row) => (
               <tr key={row.product_id}>
                 <td className="zx-mono">{canManage ? <button type="button" className="zx-link" onClick={() => editProduct(row)}>{row.sku}</button> : row.sku}</td><td>{row.name}</td><td>{row.category}</td><td>{euro(row.unit_price_eur)}</td>
-                <td className={row.stock_qty <= 5 ? 'zx-low' : ''}>{row.stock_qty}</td>
+                {row.kind === 'SERVICE' ? <td>{t('Service')}</td> : <td className={row.stock_qty <= 5 ? 'zx-low' : ''}>{row.stock_qty}</td>}
                 <td>
                   {canManage
                     ? <button type="button" className="zx-link" disabled={busy} onClick={() => act(() => api.patch(`/zylax/products/${row.product_id}`, { active: !row.active }), 'Product updated.')}>{t(row.active ? 'Active' : 'Inactive')}</button>

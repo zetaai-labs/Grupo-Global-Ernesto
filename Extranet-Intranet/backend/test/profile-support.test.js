@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import request from 'supertest'
 import { app, loginAs } from './helpers.js'
 import { query } from '../src/config/database.js'
+import { attachData } from '../src/zylax/storage.js'
 
 const auth = (session) => ({ Authorization: `Bearer ${session.token}` })
 // A real 1×1 PNG.
@@ -80,7 +81,7 @@ describe('Profile photo and support', () => {
       .send({ category: 'bug', subject: 'Calendar does not load', message: 'The calendar page stays empty since this morning.', page: '/intranet/calendar' })
     assert.equal(staff.status, 201)
     assert.match(staff.body.data.ref, /^ZX-HEL-/)
-    const row = (await query('SELECT record_id, module, status, data, created_by FROM zx_records WHERE ref_no = $1', [staff.body.data.ref])).rows[0]
+    const row = (await attachData({ query }, (await query('SELECT record_id, module, entity, status, created_by FROM zx_records WHERE ref_no = $1', [staff.body.data.ref])).rows))[0]
     tickets.push(row.record_id)
     assert.equal(row.module, 'helpdesk')
     assert.equal(row.status, 'OPEN')
@@ -92,7 +93,7 @@ describe('Profile photo and support', () => {
     const client = await request(app).post('/api/support/requests').set(auth(customer))
       .send({ category: 'billing', subject: 'Invoice question', message: 'The last invoice shows the wrong VAT number.' })
     assert.equal(client.status, 201)
-    const clientRow = (await query('SELECT record_id, module, customer_org_id, data FROM zx_records WHERE ref_no = $1', [client.body.data.ref])).rows[0]
+    const clientRow = (await attachData({ query }, (await query('SELECT record_id, module, entity, customer_org_id FROM zx_records WHERE ref_no = $1', [client.body.data.ref])).rows))[0]
     tickets.push(clientRow.record_id)
     assert.equal(clientRow.module, 'client_support')
     assert.equal(clientRow.customer_org_id, customer.user.org_id)
