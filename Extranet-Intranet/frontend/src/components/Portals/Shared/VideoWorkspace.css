@@ -73,6 +73,7 @@
 }
 
 .meet-tile--mirror video { transform: scaleX(-1); }
+.meet-tile--mirror.meet-tile--true-view video { transform: none; }
 .meet-tile--screen video { object-fit: contain; background: #000; }
 .meet-tile-hidden { visibility: hidden; }
 

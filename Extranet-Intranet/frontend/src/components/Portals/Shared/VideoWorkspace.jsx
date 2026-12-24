@@ -14,6 +14,7 @@ import MeetingTile from './meeting/MeetingTile'
 import MeetingPanel, { DeviceSettings } from './meeting/MeetingPanel'
 import { captionSupport, installCaptions, useCaptions, useElapsed } from './meeting/hooks'
 import { recordingSupported, useMeetingRecorder } from './meeting/useMeetingRecorder'
+import { saveBackground, savedBackground, streamWithBackground, withBackground } from './meeting/virtualBackground'
 import './VideoWorkspace.css'
 import { noticeClass, ok } from '../../../utils/notice'
 
@@ -129,6 +130,9 @@ function VideoWorkspace({ portal = 'intranet', guestRoom = '' }) {
   const [devices, setDevices] = useState([])
   const [selected, setSelected] = useState({ audioinput: '', videoinput: '', audiooutput: '' })
   const [noiseReduction, setNoiseReduction] = useState(true)
+  // Grupo Global corporate background by default, for everyone (staff and interview guests).
+  const [background, setBackground] = useState(savedBackground)
+  const backgroundRef = useRef(background)
   const [mediaError, setMediaError] = useState('')
   const [notInvited, setNotInvited] = useState(null) // null | { knock }
   const [busy, setBusy] = useState(false)
@@ -195,7 +199,8 @@ function VideoWorkspace({ portal = 'intranet', guestRoom = '' }) {
         setMediaError('This browser cannot use a camera or microphone.')
         return
       }
-      const stream = await openMedia({}, true)
+      const camera = await openMedia({}, true)
+      const stream = camera && streamWithBackground(camera, backgroundRef.current)
       if (cancelled) {
         stream?.getTracks().forEach((track) => track.stop())
         return
@@ -253,7 +258,7 @@ function VideoWorkspace({ portal = 'intranet', guestRoom = '' }) {
   }
 
   /** Swaps the microphone or camera for a different device, for everyone in the call. */
-  const changeDevice = async (kind, deviceId) => {
+  const changeDevice = async (kind, deviceId, backgroundMode = backgroundRef.current) => {
     setSelected((current) => ({ ...current, [kind]: deviceId }))
     if (kind === 'audiooutput') return
     const audio = kind === 'audioinput'
@@ -265,7 +270,7 @@ function VideoWorkspace({ portal = 'intranet', guestRoom = '' }) {
       setNotice('That device could not be used.')
       return
     }
-    const [track] = audio ? fresh.getAudioTracks() : fresh.getVideoTracks()
+    const track = audio ? fresh.getAudioTracks()[0] : withBackground(fresh.getVideoTracks()[0], backgroundMode)
     track.enabled = audio ? micOn : camOn
     const stream = streamRef.current || new MediaStream()
     const old = audio ? stream.getAudioTracks()[0] : stream.getVideoTracks()[0]
@@ -285,6 +290,14 @@ function VideoWorkspace({ portal = 'intranet', guestRoom = '' }) {
     } catch {
       setNotice('That device could not be used.')
     }
+  }
+
+  /** Grupo Global image, blurred room or the plain camera; the camera restarts with the new choice. */
+  const changeBackground = async (mode) => {
+    setBackground(mode)
+    backgroundRef.current = mode
+    saveBackground(mode)
+    if (streamRef.current?.getVideoTracks().length) await changeDevice('videoinput', selected.videoinput, mode)
   }
 
   const changeNoiseReduction = (on) => {
@@ -516,7 +529,8 @@ function VideoWorkspace({ portal = 'intranet', guestRoom = '' }) {
       }
     }
     if (!streamRef.current) {
-      const stream = await openMedia(selected, noiseReduction)
+      const camera = await openMedia(selected, noiseReduction)
+      const stream = camera && streamWithBackground(camera, backgroundRef.current)
       if (stream) {
         stream.getAudioTracks().forEach((track) => { track.enabled = micOn })
         stream.getVideoTracks().forEach((track) => { track.enabled = camOn })
@@ -923,7 +937,8 @@ function VideoWorkspace({ portal = 'intranet', guestRoom = '' }) {
             )}
             {stage !== 'waiting' && !guestMode && <button type="button" className="meet-secondary" onClick={copyLink}>{t('Copy meeting link')}</button>}
             {showDevices && (
-              <DeviceSettings devices={devices} selected={selected} onChange={changeDevice} noiseReduction={noiseReduction} onNoiseReduction={changeNoiseReduction} />
+              <DeviceSettings devices={devices} selected={selected} onChange={changeDevice} noiseReduction={noiseReduction} onNoiseReduction={changeNoiseReduction}
+                background={background} onBackground={changeBackground} />
             )}
           </div>
         </div>
@@ -1009,7 +1024,7 @@ function VideoWorkspace({ portal = 'intranet', guestRoom = '' }) {
               people={{ roster, me, host, knocks, onAnswer: answerKnock, onMute: muteOther, onRemove: removeOther, onLowerHand: lowerHand }}
               chat={{ messages, me, onSend: sendChat }}
               info={{ link: meetingLink, room, onCopy: copyLink }}
-              settings={{ devices, selected, onChange: changeDevice, noiseReduction, onNoiseReduction: changeNoiseReduction }}
+              settings={{ devices, selected, onChange: changeDevice, noiseReduction, onNoiseReduction: changeNoiseReduction, background, onBackground: changeBackground }}
             />
           )}
         </div>

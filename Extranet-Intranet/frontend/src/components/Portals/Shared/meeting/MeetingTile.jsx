@@ -30,7 +30,9 @@ function MeetingTile({
   }, [local, speakerId])
 
   const showVideo = stream && !cameraOff
-  const classes = ['meet-tile', big && 'meet-tile--big', speaking && 'meet-tile--speaking', screen && 'meet-tile--screen', local && !screen && 'meet-tile--mirror']
+  // With a virtual background my own view is not mirrored, so the Grupo Global logo reads the right way.
+  const trueView = Boolean(stream?.getVideoTracks()[0]?.ggBackground)
+  const classes = ['meet-tile', big && 'meet-tile--big', speaking && 'meet-tile--speaking', screen && 'meet-tile--screen', local && !screen && 'meet-tile--mirror', trueView && 'meet-tile--true-view']
   return (
     <div className={classes.filter(Boolean).join(' ')}>
       <video ref={videoRef} autoPlay playsInline muted={local} className={showVideo ? '' : 'meet-tile-hidden'} />

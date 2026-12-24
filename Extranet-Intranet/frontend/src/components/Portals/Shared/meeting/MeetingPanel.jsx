@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Copy, Hand, Mic, MicOff, Send, X } from 'lucide-react'
 import { useT } from '../../../../i18n'
+import { IMAGE_BACKGROUNDS, backgroundSupported } from './virtualBackground'
 
 const TITLES = { people: 'People', chat: 'In-call messages', info: 'Meeting details', settings: 'Settings' }
 
@@ -109,7 +110,7 @@ function Info({ link, room, onCopy }) {
   )
 }
 
-export function DeviceSettings({ devices, selected, onChange, noiseReduction, onNoiseReduction }) {
+export function DeviceSettings({ devices, selected, onChange, noiseReduction, onNoiseReduction, background, onBackground }) {
   const t = useT()
   const select = (kind, label) => {
     const list = devices.filter((device) => device.kind === kind)
@@ -127,6 +128,15 @@ export function DeviceSettings({ devices, selected, onChange, noiseReduction, on
       {select('audioinput', t('Microphone'))}
       {select('audiooutput', t('Speakers'))}
       {select('videoinput', t('Camera'))}
+      {onBackground && backgroundSupported() && (
+        <label className="meet-field">{t('Background')}
+          <select value={background} onChange={(event) => onBackground(event.target.value)}>
+            {IMAGE_BACKGROUNDS.map((item) => <option key={item.id} value={item.id}>{t(item.label)}</option>)}
+            <option value="blur">{t('Blur my background')}</option>
+            <option value="none">{t('No background')}</option>
+          </select>
+        </label>
+      )}
       {onNoiseReduction && (
         <label className="meet-check">
           <input type="checkbox" checked={noiseReduction} onChange={(event) => onNoiseReduction(event.target.checked)} />
