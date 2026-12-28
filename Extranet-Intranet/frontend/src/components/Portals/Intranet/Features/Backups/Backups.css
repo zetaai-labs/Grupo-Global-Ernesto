@@ -1,0 +1,31 @@
+.backup-actions,
+.backup-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.backup-actions {
+  padding: 4px 12px 18px;
+}
+
+.backup-row {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--tc-bd-e2e8f0, #e2e8f0);
+}
+
+.backup-row:last-child {
+  border-bottom: 0;
+}
+
+.backup-row button {
+  padding: 7px 12px;
+  border: 1px solid var(--tc-bd-cbd5e1, #cbd5e1);
+  border-radius: 8px;
+  background: var(--tc-bg-ffffff, #ffffff);
+  color: var(--tc-fg-4338ca, #4338ca);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}

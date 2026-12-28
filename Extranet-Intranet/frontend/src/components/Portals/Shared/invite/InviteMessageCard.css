@@ -1,0 +1,12 @@
+.invite-card { display: grid; gap: 12px; margin: 16px 0; padding: 18px; border: 1px solid var(--tc-bd-e2e8f0, #e2e8f0); border-radius: 14px; background: var(--tc-bg-ffffff, #ffffff); }
+.invite-card header { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; justify-content: space-between; }
+.invite-card h3 { margin: 0 0 4px; font-size: 16px; }
+.invite-card header p { margin: 0; color: var(--muted, #64748b); font-size: 13px; }
+.invite-langs { display: inline-flex; overflow: hidden; border: 1px solid var(--tc-bd-e2e8f0, #e2e8f0); border-radius: 10px; }
+.invite-langs button { padding: 6px 12px; border: 0; background: transparent; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+.invite-langs button.active { background: #312e81; color: #ffffff; }
+.invite-subject { margin: 0; font-size: 13px; font-weight: 600; }
+.invite-subject span { margin-inline-end: 6px; color: var(--muted, #64748b); font-weight: 500; }
+.invite-body { max-height: 360px; margin: 0; padding: 14px; overflow: auto; border-radius: 10px; background: var(--tc-bg-f8fafc, #f8fafc); font-family: inherit; font-size: 13px; line-height: 1.55; white-space: pre-wrap; }
+.invite-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.invite-actions a { text-decoration: none; }

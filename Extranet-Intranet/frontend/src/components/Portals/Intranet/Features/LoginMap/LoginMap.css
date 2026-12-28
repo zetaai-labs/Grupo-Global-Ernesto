@@ -1,0 +1,37 @@
+.login-map-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 14px; }
+.login-map-periods { display: inline-flex; gap: 6px; }
+.login-map-periods button {
+  padding: 7px 12px; border: 1px solid var(--tc-bd-e2e8f0, #e2e8f0); border-radius: 999px;
+  background: transparent; color: inherit; font: inherit; font-size: 13px; cursor: pointer;
+}
+.login-map-periods button.on { border-color: var(--purple, #6d28d9); box-shadow: 0 0 0 3px var(--purple-soft, #ede9fe); font-weight: 600; }
+.login-map-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+
+.login-map-canvas { height: 420px; border-radius: 10px; overflow: hidden; z-index: 0; }
+.login-map-canvas .leaflet-popup-content { font-size: 12px; line-height: 1.5; color: #1e293b; }
+.login-map-canvas .leaflet-popup-content strong { display: block; margin-bottom: 4px; font-size: 13px; }
+
+.login-map-warn { border-color: #dc2626; }
+.login-map-empty { margin: 0; padding: 12px; opacity: 0.75; }
+
+.login-map-table { width: 100%; font-size: 12px; }
+.login-map-row {
+  display: grid; grid-template-columns: 1fr 1.6fr 1.1fr 1.4fr 1fr; gap: 12px; padding: 10px 12px;
+  border-bottom: 1px solid var(--tc-bd-e2e8f0, #e2e8f0); align-items: start;
+}
+.login-map-row:last-child { border-bottom: 0; }
+.login-map-row small { display: block; opacity: 0.7; overflow-wrap: break-word; }
+.login-map-head { font-weight: 700; font-size: 11px; letter-spacing: 0.04em; opacity: 0.8; }
+.login-map-row.flagged { box-shadow: inset 3px 0 0 #dc2626; }
+.login-map-flags { display: flex; flex-wrap: wrap; gap: 4px; }
+.login-map-flags em { font-style: normal; padding: 2px 8px; border-radius: 999px; background: #fee2e2; color: #991b1b; font-weight: 600; }
+.login-map-ok { opacity: 0.7; }
+
+@media (max-width: 800px) {
+  .login-map-head { display: none; }
+  .login-map-row { grid-template-columns: 1fr; gap: 4px; }
+}
+.login-map-note {
+  margin: 0 0 14px; padding: 10px 14px; border: 1px solid #f59e0b; border-radius: 10px;
+  background: rgba(245, 158, 11, 0.1); font-size: 13px; line-height: 1.5;
+}

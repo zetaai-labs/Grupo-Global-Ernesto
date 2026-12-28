@@ -1,0 +1,96 @@
+/* Meeting recordings: a player on top, the list below. */
+.mrec-start,
+.mrec-play {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--tc-bg-2563eb, #2563eb);
+  color: #ffffff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.mrec-delete,
+.mrec-close {
+  padding: 9px 14px;
+  border: 1px solid var(--tc-bd-cbd5e1, #cbd5e1);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--tc-fg-1e293b, #1e293b);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.mrec-delete { color: #b91c1c; border-color: #fca5a5; }
+
+.mrec-player { margin-bottom: 20px; }
+
+.mrec-player-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.mrec-player-head small,
+.mrec-main small {
+  display: block;
+  color: var(--tc-fg-64748b, #64748b);
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.mrec-video {
+  width: 100%;
+  max-height: 70vh;
+  border-radius: 12px;
+  background: #000000;
+}
+
+.mrec-toolbar { margin-bottom: 12px; }
+
+.mrec-search {
+  width: 100%;
+  max-width: 420px;
+  padding: 10px 12px;
+  border: 1px solid var(--tc-bd-cbd5e1, #cbd5e1);
+  border-radius: 10px;
+  background: var(--tc-bg-ffffff, #ffffff);
+  color: var(--tc-fg-1e293b, #1e293b);
+  font: inherit;
+  font-size: 13px;
+}
+
+.mrec-empty {
+  margin: 0;
+  padding: 24px 8px;
+  color: var(--tc-fg-64748b, #64748b);
+  font-size: 13px;
+}
+
+.mrec-list { list-style: none; margin: 0; padding: 0; }
+
+.mrec-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 8px;
+  border-top: 1px solid var(--tc-bd-e2e8f0, #e2e8f0);
+}
+
+.mrec-list li.is-playing { background: var(--tc-bg-eff6ff, #eff6ff); }
+.mrec-main { min-width: 0; }
+.mrec-people { overflow-wrap: anywhere; }
+.mrec-actions { display: flex; gap: 8px; flex: none; }
+
+@media (max-width: 640px) {
+  .mrec-list li { flex-direction: column; align-items: flex-start; }
+}

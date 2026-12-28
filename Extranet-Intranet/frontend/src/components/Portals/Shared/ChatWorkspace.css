@@ -1,0 +1,7 @@
+.chat-empty {
+  padding: 16px;
+  color: var(--tc-fg-94a3b8, #94a3b8);
+  font-size: 12px;
+  text-align: center;
+}
+.chat-client-tag { margin-inline-start: 6px; padding: 1px 7px; border-radius: 999px; background: var(--tc-bg-eef2ff, #eef2ff); color: var(--tc-fg-3730a3, #3730a3); font-size: 10px; font-weight: 700; vertical-align: middle; }
