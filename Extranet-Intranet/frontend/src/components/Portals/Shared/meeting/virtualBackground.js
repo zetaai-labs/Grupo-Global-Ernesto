@@ -45,8 +45,21 @@ for (let i = 0; i < COLOR_WEIGHT.length; i += 1) COLOR_WEIGHT[i] = Math.exp(-(i 
  * Turns the model's small confidence map into a clean alpha mask (0-255) at the refine size:
  * scaled up, edges snapped to the colours of the camera picture, then the soft-threshold curve.
  */
+// Work buffers, kept between frames: making new ones 24 times a second filled the memory of weaker
+// laptops until the page crashed.
+const buffers = { size: 0, up: null, label: null, stack: null }
+function scratch(size) {
+  if (buffers.size !== size) {
+    buffers.size = size
+    buffers.up = new Float32Array(size)
+    buffers.label = new Int32Array(size)
+    buffers.stack = new Int32Array(size)
+  }
+  return buffers
+}
+
 export function refineMask(confidence, cw, ch, rgba, rw, rh, out) {
-  const up = new Float32Array(rw * rh)
+  const { up } = scratch(rw * rh)
   const sx = (cw - 1) / Math.max(1, rw - 1)
   const sy = (ch - 1) / Math.max(1, rh - 1)
   for (let y = 0; y < rh; y += 1) {
@@ -100,9 +113,9 @@ export function refineMask(confidence, cw, ch, rgba, rw, rh, out) {
  * drops small loose patches, such as bits of a door frame or a shelf the model half-took for a person.
  */
 function keepPeople(alpha, w, h) {
-  const label = new Int32Array(w * h)
+  const { label, stack } = scratch(w * h)
+  label.fill(0)
   const sizes = [0]
-  const stack = new Int32Array(w * h)
   for (let start = 0; start < alpha.length; start += 1) {
     if (alpha[start] < 64 || label[start]) continue
     const id = sizes.length
@@ -121,14 +134,81 @@ function keepPeople(alpha, w, h) {
     }
     sizes.push(size)
   }
-  const biggest = Math.max(0, ...sizes)
+  let biggest = 0
+  for (const size of sizes) if (size > biggest) biggest = size
   if (!biggest) return
   const keep = sizes.map((size) => size >= biggest * 0.25)
   for (let i = 0; i < alpha.length; i += 1) if (label[i] && !keep[label[i]]) alpha[i] = 0
 }
 
+/*
+ * Crash guard. While a background is running, this tab writes a heartbeat to localStorage, and removes
+ * it when the page closes normally. A heartbeat that is still there, but old, when the meeting page
+ * opens again means the page died with the background on (the browser ran out of memory, "Aw, Snap!").
+ * Then this device gets no background, so the meeting cannot keep crashing, and the person is told
+ * so; they can turn it back on in Settings.
+ */
+const RUNNING_KEY = 'gg_meeting_background_running'
+const OFF_KEY = 'gg_meeting_background_off'
+const HEARTBEAT_MS = 2000
+const DEAD_AFTER_MS = 10000
+let running = 0
+let lastBeat = 0
+
+function beat(force = false) {
+  const now = Date.now()
+  if (!force && now - lastBeat < HEARTBEAT_MS) return
+  lastBeat = now
+  try {
+    localStorage.setItem(RUNNING_KEY, String(now))
+  } catch {
+    // Private mode: no guard.
+  }
+}
+
+function clearBeat() {
+  try {
+    localStorage.removeItem(RUNNING_KEY)
+  } catch {
+    // Private mode.
+  }
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', clearBeat)
+  window.addEventListener('pageshow', () => { if (running) beat(true) })
+}
+
+function checkForCrash() {
+  try {
+    const at = Number(localStorage.getItem(RUNNING_KEY))
+    // A fresh heartbeat belongs to another open tab that is still fine.
+    if (!at || Date.now() - at < DEAD_AFTER_MS) return
+    localStorage.removeItem(RUNNING_KEY)
+    localStorage.setItem(STORAGE_KEY, 'none')
+    localStorage.setItem(OFF_KEY, '1')
+  } catch {
+    // Private mode.
+  }
+}
+
+/** True once, after the background was turned off because the page crashed with it on. */
+let turnedOff = false // the answer for this page load (React may ask twice)
+export function backgroundTurnedOffAfterCrash() {
+  try {
+    if (localStorage.getItem(OFF_KEY) === '1') {
+      localStorage.removeItem(OFF_KEY)
+      turnedOff = true
+    }
+  } catch {
+    // Private mode.
+  }
+  return turnedOff
+}
+
 /** The person's choice, Grupo Global by default. */
 export function savedBackground() {
+  checkForCrash()
   try {
     const value = localStorage.getItem(STORAGE_KEY)
     return BACKGROUNDS.includes(value) ? value : 'brand'
@@ -259,7 +339,8 @@ export function withBackground(cameraTrack, mode) {
   const mask = document.createElement('canvas')
   const maskCtx = mask.getContext('2d')
   let alpha = null
-  let previous = null
+  let previous = false // whether `steady` already holds the last frame's map
+  let steady = null
   const blurred = document.createElement('canvas') // small blurred room, for "Blur my background"
   const blurredCtx = blurred.getContext('2d')
   let maskData = null
@@ -275,8 +356,12 @@ export function withBackground(cameraTrack, mode) {
   const output = canvas.captureStream(FPS).getVideoTracks()[0]
   output.ggBackground = mode
 
+  running += 1
+  beat(true)
+
   const draw = () => {
     if (stopped) return
+    beat()
     cameraTrack.enabled = output.enabled
     if (!output.enabled || video.readyState < 2 || !video.videoWidth) return
     const width = Math.min(video.videoWidth, 1280)
@@ -305,7 +390,7 @@ export function withBackground(cameraTrack, mode) {
       mask.height = refineHeight
       maskData = maskCtx.createImageData(REFINE_WIDTH, refineHeight)
       alpha = new Float32Array(REFINE_WIDTH * refineHeight)
-      previous = null
+      previous = false
     }
     const started = performance.now()
     smallCtx.drawImage(video, 0, 0, MASK_WIDTH, maskHeight)
@@ -323,9 +408,10 @@ export function withBackground(cameraTrack, mode) {
       return
     }
     // Steady edges: blend with the last frame's map.
-    const steady = new Float32Array(confidence)
-    if (previous) for (let i = 0; i < steady.length; i += 1) steady[i] = steady[i] * (1 - SMOOTHING) + previous[i] * SMOOTHING
-    previous = steady
+    if (!steady || steady.length !== confidence.length) steady = new Float32Array(confidence.length)
+    if (previous) for (let i = 0; i < steady.length; i += 1) steady[i] = confidence[i] * (1 - SMOOTHING) + steady[i] * SMOOTHING
+    else steady.set(confidence)
+    previous = true
     guideCtx.drawImage(video, 0, 0, REFINE_WIDTH, refineHeight)
     const picture = guideCtx.getImageData(0, 0, REFINE_WIDTH, refineHeight).data
     refineMask(steady, MASK_WIDTH, maskHeight, picture, REFINE_WIDTH, refineHeight, alpha)
@@ -363,7 +449,10 @@ export function withBackground(cameraTrack, mode) {
   const stopTicker = startTicker(draw)
   const stopOutput = output.stop.bind(output)
   output.stop = () => {
+    if (stopped) return
     stopped = true
+    running = Math.max(0, running - 1)
+    if (!running) clearBeat()
     stopTicker()
     stopOutput()
     cameraTrack.stop()

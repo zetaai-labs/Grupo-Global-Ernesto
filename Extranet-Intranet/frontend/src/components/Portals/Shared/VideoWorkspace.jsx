@@ -14,7 +14,7 @@ import MeetingTile from './meeting/MeetingTile'
 import MeetingPanel, { DeviceSettings } from './meeting/MeetingPanel'
 import { captionSupport, installCaptions, useCaptions, useElapsed } from './meeting/hooks'
 import { recordingSupported, useMeetingRecorder } from './meeting/useMeetingRecorder'
-import { saveBackground, savedBackground, streamWithBackground, withBackground } from './meeting/virtualBackground'
+import { backgroundTurnedOffAfterCrash, saveBackground, savedBackground, streamWithBackground, withBackground } from './meeting/virtualBackground'
 import './VideoWorkspace.css'
 import { noticeClass, ok } from '../../../utils/notice'
 
@@ -154,7 +154,9 @@ function VideoWorkspace({ portal = 'intranet', guestRoom = '' }) {
   const [captions, setCaptions] = useState({}) // speaker -> { name, text, at }
   const [pinned, setPinned] = useState(null)
   const [menu, setMenu] = useState(null) // 'reactions' | 'more' | 'leave'
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useState(() => (backgroundTurnedOffAfterCrash()
+    ? 'The meeting page closed unexpectedly last time, so the virtual background was turned off on this device. You can turn it back on in Settings.'
+    : ''))
 
   const socketRef = useRef(null)
   const streamRef = useRef(null)

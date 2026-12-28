@@ -107,6 +107,13 @@ const TEXTS = {
   'Grupo Global (light)': ['Grupo Global (claro)', 'Grupo Global (فاتح)', 'Grupo Global (светлый)', 'Grupo Global (clair)', 'Grupo Global (हल्का)'],
   'Spain — India': ['España — India', 'إسبانيا — الهند', 'Испания — Индия', 'Espagne — Inde', 'स्पेन — भारत'],
   'Blur my background': ['Desenfocar mi fondo', 'تمويه الخلفية', 'Размыть фон', 'Flouter mon arrière-plan', 'मेरा बैकग्राउंड धुंधला करें'],
+  'The meeting page closed unexpectedly last time, so the virtual background was turned off on this device. You can turn it back on in Settings.': [
+    'La página de la reunión se cerró inesperadamente la última vez, así que se desactivó el fondo virtual en este dispositivo. Puede volver a activarlo en Ajustes.',
+    'أُغلقت صفحة الاجتماع بشكل غير متوقع في المرة الماضية، لذا تم إيقاف الخلفية الافتراضية على هذا الجهاز. يمكنك إعادة تشغيلها من الإعدادات.',
+    'В прошлый раз страница встречи неожиданно закрылась, поэтому виртуальный фон на этом устройстве отключён. Его можно снова включить в настройках.',
+    'La page de la réunion s’est fermée de façon inattendue la dernière fois, l’arrière-plan virtuel a donc été désactivé sur cet appareil. Vous pouvez le réactiver dans les paramètres.',
+    'पिछली बार मीटिंग पेज अचानक बंद हो गया था, इसलिए इस डिवाइस पर वर्चुअल बैकग्राउंड बंद कर दिया गया है। आप इसे सेटिंग्स में फिर से चालू कर सकते हैं।',
+  ],
   'No background': ['Sin fondo', 'بدون خلفية', 'Без фона', 'Aucun arrière-plan', 'कोई बैकग्राउंड नहीं'],
   'Reduce background noise': ['Reducir el ruido de fondo', 'تقليل الضوضاء الخلفية', 'Подавлять фоновый шум', 'Réduire le bruit de fond', 'पृष्ठभूमि का शोर कम करें'],
   People: ['Personas', 'الأشخاص', 'Участники', 'Participants', 'लोग'],
