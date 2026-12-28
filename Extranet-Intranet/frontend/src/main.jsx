@@ -98,6 +98,7 @@ const WebReceivedFiles = page(() => import('./components/Portals/Intranet/Featur
 const PdfLibrary = page(() => import('./components/Portals/Intranet/Features/PdfLibrary/PdfLibrary.jsx'))
 const Bookings = page(() => import('./components/Portals/Intranet/Features/Bookings/Bookings.jsx'))
 const Portfolio = page(() => import('./components/Portals/Shared/Portfolio/Portfolio.jsx'))
+const EuTenders = page(() => import('./components/Portals/Shared/EuTenders/EuTenders.jsx'))
 const MeetingRecordings = page(() => import('./components/Portals/Intranet/Features/MeetingRecordings/MeetingRecordings.jsx'))
 const AutoFlow = page(() => import('./components/Portals/Intranet/Features/AutoFlow/AutoFlow.jsx'))
 const Calendar = page(() => import('./components/Portals/Intranet/Features/Calendar/Calendar.jsx'))
@@ -200,6 +201,7 @@ const router = createBrowserRouter(
         <Route path="zylax/:module" element={<ZylaxModule />} />
         <Route path="commercial" element={<ProtectedRoute roles={['admin', 'manager', 'employee', 'finance']}><Commercial /></ProtectedRoute>} />
         <Route path="portfolio" element={<ProtectedRoute roles={['admin', 'manager', 'employee', 'finance']}><Portfolio /></ProtectedRoute>} />
+        <Route path="eu-tenders" element={<EuTenders />} />
         <Route
           path="organizations"
           element={
@@ -263,6 +265,7 @@ const router = createBrowserRouter(
         <Route path="zylax/:module" element={<ProtectedRoute roles={['client', 'partner', 'supplier']}><ZylaxModule /></ProtectedRoute>} />
         <Route path="orders" element={<ProtectedRoute roles={['client', 'partner']}><MyOrders /></ProtectedRoute>} />
         <Route path="portfolio" element={<ProtectedRoute roles={['partner']}><Portfolio /></ProtectedRoute>} />
+        <Route path="eu-tenders" element={<EuTenders />} />
         <Route path="billing" element={<ProtectedRoute roles={['client', 'partner', 'supplier', 'investor']}><MyBilling /></ProtectedRoute>} />
         <Route path="company-profile" element={<ProtectedRoute roles={['client', 'partner', 'supplier', 'investor']}><CompanyProfile /></ProtectedRoute>} />
         <Route path="members" element={<MemberDirectory />} />

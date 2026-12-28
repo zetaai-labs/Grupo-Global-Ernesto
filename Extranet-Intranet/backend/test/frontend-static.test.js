@@ -30,6 +30,8 @@ describe('single-app hosting (FRONTEND_DIST)', () => {
     assert.match(home.text, /id="root"/)
     assert.match(home.headers['content-security-policy'], /script-src 'self'/)
     assert.doesNotMatch(home.headers['content-security-policy'], /'unsafe-eval'/)
+    // Only the EU Publications Office widget may be framed (EU public tenders page).
+    assert.match(home.headers['content-security-policy'], /frame-src 'self' https:\/\/op\.europa\.eu;/)
     assert.equal(home.headers['x-frame-options'], 'DENY')
     assert.equal(home.headers['cache-control'], 'no-cache')
 

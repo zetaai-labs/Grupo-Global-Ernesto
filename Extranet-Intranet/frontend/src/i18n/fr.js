@@ -24,6 +24,7 @@ import { prospectFollowUpFr } from './prospectfollowup'
 import { pdfLibraryFr } from './pdflibrary'
 import { courseAccessFr } from './courseaccess'
 import { bookingsFr } from './bookings'
+import { euTendersFr } from './eutenders'
 import { portfolioFr } from './portfolio'
 import { recordingsFr } from './recordings'
 import { signInsFr } from './signins'
@@ -31,4 +32,4 @@ import { presidentialFr } from './presidential'
 import { extranetHubFr } from './extranethub'
 import { onboardingFormFr } from './onboardingform'
 
-export default { ...portfolioFr, ...bookingsFr, ...recordingsFr, ...signInsFr, ...courseAccessFr, ...pdfLibraryFr, ...qaFixesFr, ...fr1, ...fr2, ...fr3, ...fr4, ...fr5, ...fr6, ...privacyFr, ...membershipFr, ...assistantFr, ...auditFr, ...prospectsFr, ...simpleHomeFr, ...callCenterFr, ...privateChatFr, ...userMgmtFr, ...loginMapFr, ...meetingFr, ...accessFr, ...intranetAccessFr, ...registerPopupFr, ...prospectFollowUpFr, ...presidentialFr, ...extranetHubFr, ...onboardingFormFr }
+export default { ...portfolioFr, ...bookingsFr, ...euTendersFr, ...recordingsFr, ...signInsFr, ...courseAccessFr, ...pdfLibraryFr, ...qaFixesFr, ...fr1, ...fr2, ...fr3, ...fr4, ...fr5, ...fr6, ...privacyFr, ...membershipFr, ...assistantFr, ...auditFr, ...prospectsFr, ...simpleHomeFr, ...callCenterFr, ...privateChatFr, ...userMgmtFr, ...loginMapFr, ...meetingFr, ...accessFr, ...intranetAccessFr, ...registerPopupFr, ...prospectFollowUpFr, ...presidentialFr, ...extranetHubFr, ...onboardingFormFr }

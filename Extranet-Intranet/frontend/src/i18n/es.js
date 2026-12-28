@@ -44,6 +44,7 @@ import { prospectFollowUpEs } from './prospectfollowup'
 import { pdfLibraryEs } from './pdflibrary'
 import { courseAccessEs } from './courseaccess'
 import { bookingsEs } from './bookings'
+import { euTendersEs } from './eutenders'
 import { portfolioEs } from './portfolio'
 import { recordingsEs } from './recordings'
 import { signInsEs } from './signins'
@@ -299,4 +300,4 @@ const es = {
   'Your records will appear here.': 'Tus registros aparecerán aquí.',
 }
 
-export default { ...portfolioEs, ...bookingsEs, ...recordingsEs, ...signInsEs, ...courseAccessEs, ...pdfLibraryEs, ...qaFixesEs, ...esExtra1, ...esExtra2, ...esExtra3, ...esExtra4, ...esExtra5, ...esExtra6, ...landingEs, ...coursePackagesEs, ...orgPeopleEs, ...zylaxDepthEs, ...eventsHybridEs, ...aiEs, ...pwaEs, ...aiEngineEs, ...clockEs, ...videoEs, ...monitoringEs, ...attendanceEs, ...translateEs, ...workspaceEs, ...privacyEs, ...membershipEs, ...assistantEs, ...auditEs, ...prospectsEs, ...simpleHomeEs, ...callCenterEs, ...privateChatEs, ...userMgmtEs, ...loginMapEs, ...meetingEs, ...accessEs, ...intranetAccessEs, ...registerPopupEs, ...prospectFollowUpEs, ...presidentialEs, ...extranetHubEs, ...onboardingFormEs, ...esAccounts, ...esBilling, ...esIntegrations, ...esServer, ...esZylax, ...es }
+export default { ...portfolioEs, ...bookingsEs, ...euTendersEs, ...recordingsEs, ...signInsEs, ...courseAccessEs, ...pdfLibraryEs, ...qaFixesEs, ...esExtra1, ...esExtra2, ...esExtra3, ...esExtra4, ...esExtra5, ...esExtra6, ...landingEs, ...coursePackagesEs, ...orgPeopleEs, ...zylaxDepthEs, ...eventsHybridEs, ...aiEs, ...pwaEs, ...aiEngineEs, ...clockEs, ...videoEs, ...monitoringEs, ...attendanceEs, ...translateEs, ...workspaceEs, ...privacyEs, ...membershipEs, ...assistantEs, ...auditEs, ...prospectsEs, ...simpleHomeEs, ...callCenterEs, ...privateChatEs, ...userMgmtEs, ...loginMapEs, ...meetingEs, ...accessEs, ...intranetAccessEs, ...registerPopupEs, ...prospectFollowUpEs, ...presidentialEs, ...extranetHubEs, ...onboardingFormEs, ...esAccounts, ...esBilling, ...esIntegrations, ...esServer, ...esZylax, ...es }
